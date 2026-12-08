@@ -3,664 +3,1009 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AMLPS KARIPPUR CHIRAYIL - Phone Call Tracker</title>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+  <title>ഫോൺ വിളി ഹാജർ - AMLPS Karippur Chirayil</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Malayalam:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
   <style>
     :root {
-      --primary: #1b4332;
-      --secondary: #2d6a4f;
-      --accent: #40916c;
-      --bg: #f4f7f5;
-      --card: #ffffff;
-      --text: #1f2937;
-      --border: #d1d5db;
+      --pink: #ec4899;
+      --pink-dark: #be185d;
+      --blue: #2563eb;
+      --blue-dark: #1d4ed8;
+      --red: #ef4444;
+      --red-dark: #b91c1c;
+      --bg-grad: linear-gradient(135deg, #1d4ed8 0%, #be185d 52%, #ef4444 100%);
+      --card-bg: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
     }
-    * { box-sizing: border-box; font-family: "Segoe UI", "Noto Sans Malayalam", system-ui, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); }
-    header {
-      background: linear-gradient(135deg, var(--primary), var(--secondary));
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Noto Sans Malayalam', sans-serif; }
+
+    body {
+      min-height: 100vh;
+      background: var(--bg-grad);
+      color: var(--text);
+      padding: 16px;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    .login-wrapper {
+      max-width: 440px;
+      margin: 16px auto;
+      background: var(--card-bg);
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.35);
+      border: 3px solid rgba(255, 255, 255, 0.45);
+    }
+
+    .school-banner {
+      position: relative;
+      height: 190px;
+      background: linear-gradient(135deg, #2563eb, #ec4899, #ef4444);
+      overflow: hidden;
+    }
+
+    .school-banner img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .school-banner::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(15, 23, 42, 0.78), rgba(236, 72, 153, 0.15));
+    }
+
+    .banner-caption {
+      position: absolute;
+      z-index: 2;
+      bottom: 10px;
+      left: 12px;
+      right: 12px;
       color: #fff;
-      padding: 18px 20px;
-      text-align: center;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+      font-weight: 700;
+      font-size: 13px;
+      letter-spacing: 0.3px;
+      text-shadow: 0 2px 6px rgba(0,0,0,0.6);
     }
-    header h1 { margin: 0; font-size: 1.45rem; letter-spacing: 0.5px; }
-    header p { margin: 6px 0 0; font-size: 0.95rem; opacity: 0.92; }
-    .container { max-width: 1150px; margin: 24px auto; padding: 0 16px; }
-    .card {
-      background: var(--card);
-      border-radius: 12px;
-      padding: 20px;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.06);
-      margin-bottom: 20px;
-      border: 1px solid #e5e7eb;
+
+    .login-header-grad {
+      background: linear-gradient(90deg, var(--blue-dark), var(--pink), var(--red));
+      color: #fff;
+      padding: 16px 18px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
     }
-    .login-box { max-width: 420px; margin: 40px auto; }
-    label { display: block; font-weight: 600; margin-bottom: 6px; font-size: 0.92rem; }
+
+    .logo-circle {
+      width: 62px;
+      height: 62px;
+      border-radius: 50%;
+      background: #fff;
+      padding: 4px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.25);
+      border: 2px solid #fbcfe8;
+      overflow: hidden;
+    }
+
+    .logo-circle img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      border-radius: 50%;
+    }
+
+    .login-header-text h1 {
+      font-size: 18px;
+      font-weight: 800;
+      line-height: 1.3;
+    }
+
+    .login-header-text p {
+      font-size: 12px;
+      opacity: 0.95;
+      margin-top: 2px;
+    }
+
+    .login-body {
+      padding: 22px;
+    }
+
+    .form-group {
+      margin-bottom: 15px;
+    }
+
+    label {
+      display: block;
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: #1e293b;
+    }
+
     input, select, textarea {
       width: 100%;
-      padding: 10px 12px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      font-size: 0.95rem;
-      margin-bottom: 12px;
+      padding: 11px 13px;
+      border-radius: 12px;
+      border: 1.8px solid #cbd5e1;
+      font-size: 14px;
+      transition: all 0.2s;
+      background: #fff;
     }
-    textarea { min-height: 62px; resize: vertical; margin-bottom: 0; }
-    button {
-      background: var(--secondary);
-      color: #fff;
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--pink);
+      box-shadow: 0 0 0 3px rgba(236, 72, 153, 0.18);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 18px;
       border: none;
-      padding: 10px 16px;
-      border-radius: 8px;
-      font-weight: 600;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 700;
       cursor: pointer;
-      font-size: 0.95rem;
+      transition: transform 0.15s, box-shadow 0.2s, opacity 0.2s;
     }
-    button:hover { background: var(--primary); }
-    button.secondary-btn { background: #4b5563; }
-    button.pdf-btn { background: #b91c1c; }
-    button.pdf-btn:hover { background: #991b1b; }
-    .topbar {
+
+    .btn:hover { transform: translateY(-1px); }
+    .btn:active { transform: translateY(0); }
+
+    .btn-primary {
+      width: 100%;
+      padding: 13px;
+      font-size: 16px;
+      color: #fff;
+      background: linear-gradient(90deg, var(--blue), var(--pink), var(--red));
+      box-shadow: 0 8px 20px rgba(236, 72, 153, 0.35);
+    }
+
+    .btn-blue { background: var(--blue); color: #fff; }
+    .btn-pink { background: var(--pink); color: #fff; }
+    .btn-red { background: var(--red); color: #fff; }
+    .btn-outline { background: #f8fafc; color: var(--text); border: 1.5px solid #cbd5e1; }
+
+    .dashboard { display: none; }
+
+    .top-bar {
+      background: #fff;
+      border-radius: 20px;
+      padding: 14px 18px;
+      margin-bottom: 16px;
       display: flex;
       flex-wrap: wrap;
+      align-items: center;
       justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.2);
+      border-left: 7px solid var(--pink);
+      border-right: 7px solid var(--blue);
+    }
+
+    .top-school-info {
+      display: flex;
       align-items: center;
       gap: 12px;
-      margin-bottom: 18px;
     }
+
+    .top-school-info img {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      object-fit: contain;
+      border: 2px solid var(--pink);
+      background: #fff;
+      padding: 2px;
+    }
+
+    .school-title { font-size: 18px; font-weight: 800; color: var(--blue-dark); }
     .class-badge {
-      background: #d8f3dc;
-      color: var(--primary);
-      padding: 6px 14px;
+      display: inline-block;
+      margin-top: 3px;
+      padding: 3px 10px;
       border-radius: 999px;
+      font-size: 13px;
       font-weight: 700;
-      font-size: 1rem;
+      background: linear-gradient(90deg, #fce7f3, #dbeafe);
+      color: var(--pink-dark);
+      border: 1px solid #f9a8d4;
     }
-    table { width: 100%; border-collapse: collapse; margin-top: 12px; }
-    th, td {
-      border: 1px solid #e5e7eb;
-      padding: 10px;
-      text-align: left;
-      vertical-align: top;
-      font-size: 0.92rem;
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
     }
-    th { background: #eef6f0; color: var(--primary); font-weight: 700; }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
-    .tabs { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
-    .tab-btn { background: #e5e7eb; color: #111827; }
-    .tab-btn.active { background: var(--primary); color: #fff; }
-    .hidden { display: none; }
-    .status-msg { font-size: 0.9rem; color: var(--secondary); font-weight: 600; margin-top: 8px; }
-    .summary-strip {
+
+    .stat-card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 15px;
+      box-shadow: 0 8px 22px rgba(15, 23, 42, 0.14);
+      border-top: 5px solid var(--blue);
+    }
+
+    .stat-card:nth-child(2) { border-top-color: var(--pink); }
+    .stat-card:nth-child(3) { border-top-color: var(--red); }
+
+    .stat-label { font-size: 13px; color: var(--muted); font-weight: 600; }
+    .stat-value { font-size: 26px; font-weight: 800; margin-top: 4px; color: #0f172a; }
+
+    .panel {
+      background: #fff;
+      border-radius: 20px;
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.16);
+    }
+
+    .panel-title {
+      font-size: 16px;
+      font-weight: 800;
+      margin-bottom: 14px;
+      padding-bottom: 8px;
+      border-bottom: 2px dashed #fbcfe8;
+      color: var(--blue-dark);
       display: flex;
-      gap: 16px;
+      align-items: center;
+      justify-content: space-between;
       flex-wrap: wrap;
-      background: #f0fdf4;
-      border: 1px solid #bbf7d0;
-      padding: 12px 16px;
-      border-radius: 8px;
-      margin: 12px 0;
-      font-weight: 600;
+      gap: 8px;
+    }
+
+    .row-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    th {
+      background: linear-gradient(90deg, #1d4ed8, #be185d);
+      color: #fff;
+      padding: 11px 12px;
+      text-align: left;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    tr:nth-child(even) td { background: #fdf2f8; }
+
+    .status-pill {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .called { background: #dcfce7; color: #166534; }
+
+    .hint-box {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: #eff6ff;
+      border-left: 4px solid var(--blue);
+      font-size: 12px;
+      color: #1e3a8a;
+    }
+
+    .sync-status {
+      font-size: 12px;
+      font-weight: 700;
+      color: #be185d;
+      margin-top: 6px;
+      min-height: 18px;
+    }
+
+    #pdfReportArea {
+      background: #fff;
+      padding: 20px;
+      border-radius: 14px;
+      border: 1px solid #cbd5e1;
+    }
+
+    .pdf-header {
+      text-align: center;
+      border-bottom: 3px solid var(--pink);
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+    }
+
+    .pdf-header h2 { color: var(--blue-dark); font-size: 20px; font-weight: 800; }
+    .pdf-header p { color: var(--red-dark); font-size: 13px; font-weight: 700; margin-top: 4px; }
+
+    @media print {
+      body { background: #fff; padding: 0; }
+      .no-print { display: none !important; }
     }
   </style>
 </head>
 <body>
+  <div class="container">
+    <!-- LOGIN SECTION -->
+    <div id="loginSection" class="login-wrapper">
+      <div class="school-banner">
+        <img src="amlpskc.jpeg" alt="AMLPS Karippur Chirayil"
+             onerror="this.style.display='none';">
+        <div class="banner-caption">A.M.L.P SCHOOL KARIPPUR CHIRAYIL — ഫോൺ വിളി ഹാജർ രേഖപ്പെടുത്തൽ</div>
+      </div>
 
-<header>
-  <h1>AMLPS KARIPPUR CHIRAYIL</h1>
-  <p>വിദ്യാർത്ഥികളുടെ ഗൃഹസമ്പർക്ക ഫോൺവിളി ഹാജർ &amp; റിപ്പോർട്ട് സംവിധാനം</p>
-</header>
-
-<div class="container">
-  <!-- LOGIN VIEW -->
-  <div id="loginView" class="card login-box">
-    <h2 style="margin-top:0; color:var(--primary);">ലോഗിൻ ചെയ്യുക</h2>
-    <p style="font-size:0.88rem; color:#4b5563;">11 ക്ലാസ്സ് ടീച്ചർമാർക്കും, മോണിറ്റർക്കും, അഡ്മിനും പ്രത്യേകം ലോഗിൻ</p>
-    <label for="usernameInput">യൂസർനെയിം (Username)</label>
-    <input type="text" id="usernameInput" placeholder="ഉദാ: t1a, monitor, admin" />
-    <label for="passwordInput">പാസ്‌വേഡ് (Password)</label>
-    <input type="password" id="passwordInput" placeholder="പാസ്‌വേഡ് നൽകുക" />
-    <button style="width:100%;" onclick="handleLogin()">ലോഗിൻ</button>
-    <div id="loginError" style="color:#b91c1c; margin-top:10px; font-weight:600;"></div>
-  </div>
-
-  <!-- MAIN DASHBOARD VIEW -->
-  <div id="dashboardView" class="hidden">
-    <div class="card">
-      <div class="topbar">
-        <div>
-          <span id="roleTitle" style="font-size:1.15rem; font-weight:700; color:var(--primary);"></span>
-          <span id="activeClassBadge" class="class-badge" style="margin-left:10px;"></span>
+      <div class="login-header-grad">
+        <div class="logo-circle">
+          <img src="amlpskclogo.png" alt="School Logo"
+               onerror="this.parentElement.innerHTML='<span style=\'color:#be185d;font-weight:800;font-size:12px;\'>AMLPS</span>';">
         </div>
-        <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
-          <button class="secondary-btn" onclick="refreshData()">പുതുക്കുക (Sync)</button>
-          <button class="secondary-btn" onclick="logout()">ലോഗ് ഔട്ട്</button>
+        <div class="login-header-text">
+          <h1>ഫോൺ വിളി ഹാജർ &amp; ഫീഡ്ബാക്ക്</h1>
+          <p>AMLPS KARIPPUR CHIRAYIL • 1A മുതൽ 5C വരെ</p>
         </div>
       </div>
 
-      <!-- CLASS SELECTOR FOR MONITOR / ADMIN -->
-      <div id="classSwitcherBox" class="hidden" style="margin-bottom:14px;">
-        <label for="classSelect">ക്ലാസ്സ് തിരഞ്ഞെടുക്കുക:</label>
-        <select id="classSelect" onchange="onClassSwitch()" style="max-width:320px;"></select>
-      </div>
+      <div class="login-body">
+        <form id="loginForm">
+          <div class="form-group">
+            <label for="userIdInput">User ID</label>
+            <input type="text" id="userIdInput" placeholder="നിങ്ങളുടെ User ID നൽകുക (ഉദാ: t1a, monitor, admin)" required />
+          </div>
 
-      <!-- ROLE TABS -->
-      <div class="tabs">
-        <button id="tabAttendance" class="tab-btn active" onclick="switchTab('attendance')">ഫോൺവിളി ഹാജർ &amp; ഫീഡ്ബാക്ക്</button>
-        <button id="tabStudents" class="tab-btn" onclick="switchTab('students')">കുട്ടികളുടെ വിവരങ്ങൾ ചേർക്കുക</button>
-        <button id="tabReports" class="tab-btn hidden" onclick="switchTab('reports')">ദിവസത്തെ &amp; മാസത്തെ റിപ്പോർട്ട് (PDF)</button>
+          <div class="form-group">
+            <label for="passwordInput">Password</label>
+            <input type="password" id="passwordInput" placeholder="Password നൽകുക" required />
+          </div>
+
+          <div class="form-group">
+            <label for="loginRoleSelect">ലോഗിൻ വിഭാഗം / ക്ലാസ്സ് തിരഞ്ഞെടുക്കുക</label>
+            <select id="loginRoleSelect">
+              <option value="auto">ഓട്ടോമാറ്റിക് (User ID അനുസരിച്ച്)</option>
+              <option value="1A">1A - TF (ടീച്ചർ)</option>
+              <option value="1B">1B - TKP (ടീച്ചർ)</option>
+              <option value="2A">2A - KMC (ടീച്ചർ)</option>
+              <option value="2B">2B - MKPV (ടീച്ചർ)</option>
+              <option value="3A">3A - CR (ടീച്ചർ)</option>
+              <option value="3B">3B - SMK (ടീച്ചർ)</option>
+              <option value="4A">4A - SMC (ടീച്ചർ)</option>
+              <option value="4B">4B - FK (ടീച്ചർ)</option>
+              <option value="5A">5A - CS (ടീച്ചർ)</option>
+              <option value="5B">5B - AR (ടീച്ചർ)</option>
+              <option value="5C">5C - AS (ടീച്ചർ)</option>
+              <option value="monitor">മോണിറ്റർ ലോഗിൻ (എല്ലാ ക്ലാസ്സുകളും)</option>
+              <option value="admin">അഡ്മിൻ ലോഗിൻ (റിപ്പോർട്ട് &amp; PDF)</option>
+            </select>
+          </div>
+
+          <button type="submit" class="btn btn-primary">ലോഗിൻ ചെയ്യുക</button>
+          <div id="syncStatusText" class="sync-status"></div>
+        </form>
+
+        <div class="hint-box">
+          <strong>ഡിഫോൾട്ട് ID-കൾ:</strong><br/>
+          ടീച്ചർമാർ: <code>t1a</code>, <code>t1b</code>, <code>t2a</code>, <code>t2b</code>, <code>t3a</code>, <code>t3b</code>, <code>t4a</code>, <code>t4b</code>, <code>t5a</code>, <code>t5b</code>, <code>t5c</code> (Password: <code>1234</code>)<br/>
+          മോണിറ്റർ: <code>monitor</code> (Password: <code>mon123</code>) | അഡ്മിൻ: <code>admin</code> (Password: <code>admin123</code>)
+        </div>
       </div>
     </div>
 
-    <!-- TAB 1: DAILY CALL ATTENDANCE + FEEDBACK -->
-    <div id="attendanceSection" class="card">
-      <div class="grid-2">
-        <div>
-          <label for="callDate">തീയതി തിരഞ്ഞെടുക്കുക:</label>
-          <input type="date" id="callDate" onchange="renderAttendanceTable()" />
+    <!-- DASHBOARD SECTION -->
+    <div id="dashboardSection" class="dashboard">
+      <div class="top-bar no-print">
+        <div class="top-school-info">
+          <img src="amlpskclogo.png" alt="Logo" onerror="this.style.display='none';">
+          <div>
+            <div class="school-title">AMLPS KARIPPUR CHIRAYIL — ഫോൺ വിളി ഹാജർ</div>
+            <div id="activeSessionBadge" class="class-badge"></div>
+          </div>
         </div>
-        <div style="display:flex; align-items:flex-end;">
-          <div id="dailyCountBox" class="summary-strip" style="margin:0; width:100%;">
-            ഇന്ന് വിളിച്ചവരുടെ എണ്ണം: 0
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button id="refreshBtn" class="btn btn-outline" type="button">ഷീറ്റിൽ നിന്ന് പുതുക്കുക</button>
+          <button id="logoutBtn" class="btn btn-red" type="button">ലോഗൗട്ട്</button>
+        </div>
+      </div>
+
+      <div class="stats-grid no-print">
+        <div class="stat-card">
+          <div class="stat-label">തിരഞ്ഞെടുത്ത തീയതിയിൽ വിളിച്ചവർ</div>
+          <div class="stat-value" id="statTodayCount">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">തിരഞ്ഞെടുത്ത മാസത്തെ ആകെ വിളികൾ</div>
+          <div class="stat-value" id="statMonthCount">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">രജിസ്റ്റർ ചെയ്ത കുട്ടികൾ</div>
+          <div class="stat-value" id="statStudentsCount">0</div>
+        </div>
+      </div>
+
+      <div id="classSwitcherPanel" class="panel no-print" style="display:none;">
+        <div class="panel-title">
+          <span>ക്ലാസ്സ് തിരഞ്ഞെടുക്കുക (മോണിറ്റർ / അഡ്മിൻ ആക്സസ്)</span>
+        </div>
+        <div class="row-grid">
+          <div>
+            <label for="switcherClassSelect">ക്ലാസ്സ്</label>
+            <select id="switcherClassSelect"></select>
+          </div>
+          <div>
+            <label for="filterDateInput">തീയതി (ദിവസത്തെ റിപ്പോർട്ടിന്)</label>
+            <input type="date" id="filterDateInput" />
+          </div>
+          <div>
+            <label for="filterMonthInput">മാസം (മാസത്തെ റിപ്പോർട്ടിന്)</label>
+            <input type="month" id="filterMonthInput" />
           </div>
         </div>
       </div>
 
-      <table>
-        <thead>
-          <tr>
-            <th style="width:60px;">ക്രമം</th>
-            <th>കുട്ടിയുടെ പേര്</th>
-            <th>ഫോൺ നമ്പർ</th>
-            <th style="width:130px;">വിളിച്ചോ? (ഹാജർ)</th>
-            <th>രക്ഷിതാക്കൾ സൂചിപ്പിച്ച പ്രധാന കാര്യങ്ങൾ / ഡിസ്ക്രിപ്ഷൻ</th>
-            <th style="width:110px;">സേവ്</th>
-          </tr>
-        </thead>
-        <tbody id="attendanceBody"></tbody>
-      </table>
-      <div id="attendanceStatus" class="status-msg"></div>
-    </div>
-
-    <!-- TAB 2: ADD STUDENT -->
-    <div id="studentsSection" class="card hidden">
-      <h3 style="margin-top:0; color:var(--primary);">പുതിയ കുട്ടിയെ ചേർക്കുക (<span id="studentFormClassLabel"></span>)</h3>
-      <div class="grid-2">
-        <div>
-          <label for="newStudentName">കുട്ടിയുടെ പേര്</label>
-          <input type="text" id="newStudentName" placeholder="കുട്ടിയുടെ പൂർണ്ണരൂപം" />
+      <div id="teacherAddStudentPanel" class="panel no-print" style="display:none;">
+        <div class="panel-title">
+          <span>കുട്ടിയുടെ പേരും ഫോൺ നമ്പറും ചേർക്കുക</span>
         </div>
-        <div>
-          <label for="newStudentPhone">ഫോൺ നമ്പർ</label>
-          <input type="text" id="newStudentPhone" placeholder="10 അക്ക ഫോൺ നമ്പർ" />
-        </div>
+        <form id="addStudentForm" class="row-grid">
+          <div>
+            <label for="studentNameInput">കുട്ടിയുടെ പേര്</label>
+            <input type="text" id="studentNameInput" placeholder="കുട്ടിയുടെ പേര് നൽകുക" required />
+          </div>
+          <div>
+            <label for="studentPhoneInput">ഫോൺ നമ്പർ</label>
+            <input type="tel" id="studentPhoneInput" placeholder="10 അക്ക ഫോൺ നമ്പർ" required />
+          </div>
+          <div style="display:flex; align-items:flex-end;">
+            <button type="submit" class="btn btn-blue" style="width:100%;">വിവരങ്ങൾ സേവ് ചെയ്യുക</button>
+          </div>
+        </form>
       </div>
-      <button onclick="addStudent()">സേവ് ചെയ്യുക</button>
-      <div id="studentStatus" class="status-msg"></div>
 
-      <h4 style="margin-top:24px;">ഈ ക്ലാസ്സിലെ കുട്ടികളുടെ ലിസ്റ്റ്</h4>
-      <table>
-        <thead>
-          <tr>
-            <th>ക്രമം</th>
-            <th>കുട്ടിയുടെ പേര്</th>
-            <th>ഫോൺ നമ്പർ</th>
-          </tr>
-        </thead>
-        <tbody id="classStudentsBody"></tbody>
-      </table>
-    </div>
-
-    <!-- TAB 3: REPORTS & PDF (ADMIN) -->
-    <div id="reportsSection" class="card hidden">
-      <h3 style="margin-top:0; color:var(--primary);">റിപ്പോർട്ടുകൾ &amp; PDF ഡൗൺലോഡ്</h3>
-
-      <div class="grid-2">
-        <div>
-          <label for="reportType">റിപ്പോർട്ട് തരം</label>
-          <select id="reportType" onchange="generateReport()">
-            <option value="daily">ദിവസത്തെ റിപ്പോർട്ട് (Daily Report)</option>
-            <option value="monthly">ഒരു മാസത്തെ ആകെ റിപ്പോർട്ട് (Monthly Cumulative Report)</option>
-          </select>
+      <div id="callEntryPanel" class="panel no-print" style="display:none;">
+        <div class="panel-title">
+          <span>ഫോൺ വിളിച്ച ഹാജർ &amp; രക്ഷിതാക്കളുടെ ഫീഡ്ബാക്ക് / ഡിസ്ക്രിപ്ഷൻ</span>
+          <input type="date" id="entryDateInput" style="width:auto;" />
         </div>
-        <div id="dailyReportDateWrap">
-          <label for="reportDate">തീയതി തിരഞ്ഞെടുക്കുക</label>
-          <input type="date" id="reportDate" onchange="generateReport()" />
-        </div>
-        <div id="monthlyReportMonthWrap" class="hidden">
-          <label for="reportMonth">മാസം തിരഞ്ഞെടുക്കുക</label>
-          <input type="month" id="reportMonth" onchange="generateReport()" />
-        </div>
-        <div>
-          <label for="reportClassFilter">ക്ലാസ്സ് ഫിൽട്ടർ</label>
-          <select id="reportClassFilter" onchange="generateReport()"></select>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>കുട്ടിയുടെ പേര്</th>
+                <th>ഫോൺ നമ്പർ</th>
+                <th>വിളിച്ചോ?</th>
+                <th>പ്രധാന വിവരങ്ങൾ / ഫീഡ്ബാക്ക് (Description)</th>
+                <th>സേവ്</th>
+              </tr>
+            </thead>
+            <tbody id="callEntryTbody"></tbody>
+          </table>
         </div>
       </div>
 
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-top:8px;">
-        <div id="reportSummaryStrip" class="summary-strip"></div>
-        <div style="display:flex; gap:10px; flex-wrap:wrap;">
-          <button class="pdf-btn" onclick="downloadReportPDF()">PDF ആയി ഡൗൺലോഡ് ചെയ്യുക</button>
-          <button onclick="printReportAsPDF()" style="background:#0369a1;">മലയാളം റിപ്പോർട്ട് (Print / Save PDF)</button>
+      <div class="panel">
+        <div class="panel-title">
+          <span>റിപ്പോർട്ടുകൾ (ദിവസത്തെ റിപ്പോർട്ട് &amp; മാസത്തെ ആകെ വിളിച്ച റിപ്പോർട്ട്)</span>
+          <div class="no-print" style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button id="btnDailyView" class="btn btn-blue" type="button">ദിവസത്തെ റിപ്പോർട്ട്</button>
+            <button id="btnMonthlyView" class="btn btn-pink" type="button">മാസത്തെ ആകെ റിപ്പോർട്ട്</button>
+            <button id="btnDownloadPdf" class="btn btn-red" type="button">PDF ഡൗൺലോഡ് ചെയ്യുക</button>
+          </div>
+        </div>
+
+        <div id="pdfReportArea">
+          <div class="pdf-header">
+            <h2>AMLPS KARIPPUR CHIRAYIL</h2>
+            <p id="reportSubtitle">ഫോൺ വിളി ഹാജർ റിപ്പോർട്ട്</p>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead id="reportThead"></thead>
+              <tbody id="reportTbody"></tbody>
+            </table>
+          </div>
         </div>
       </div>
-
-      <table>
-        <thead id="reportTableHead"></thead>
-        <tbody id="reportTableBody"></tbody>
-      </table>
     </div>
   </div>
-</div>
 
-<script>
-  const API_URL = "https://script.google.com/macros/s/AKfycbyn5RQnxR9O48WtvUxF-wFpL5eOcOviKlFUhWJ0YEJ_lMGs7o_0IhZ3-scj6XGNMkF-9Q/exec";
+  <script>
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyn5RQnxR9O48WtvUxF-wFpL5eOcOviKlFUhWJ0YEJ_lMGs7o_0IhZ3-scj6XGNMkF-9Q/exec";
 
-  const CLASS_LIST = [
-    { code: "1A", label: "1A - TF" },
-    { code: "1B", label: "1B - TKP" },
-    { code: "2A", label: "2A - KMC" },
-    { code: "2B", label: "2B - MKPV" },
-    { code: "3A", label: "3A - CR" },
-    { code: "3B", label: "3B - SMK" },
-    { code: "4A", label: "4A - SMC" },
-    { code: "4B", label: "4B - FK" },
-    { code: "5A", label: "5A - CS" },
-    { code: "5B", label: "5B - AR" },
-    { code: "5C", label: "5C - AS" }
-  ];
+    const CLASS_LABELS = {
+      "1A": "1A - TF",
+      "1B": "1B - TKP",
+      "2A": "2A - KMC",
+      "2B": "2B - MKPV",
+      "3A": "3A - CR",
+      "3B": "3B - SMK",
+      "4A": "4A - SMC",
+      "4B": "4B - FK",
+      "5A": "5A - CS",
+      "5B": "5B - AR",
+      "5C": "5C - AS"
+    };
 
-  let appData = { users: [], students: [], logs: [] };
-  let currentUser = null;
-  let activeClassCode = "1A";
-  let currentReportRows = [];
-  let currentReportColumns = [];
-  let currentReportTitle = "";
+    const DEFAULT_USERS = {
+      "t1a": { role: "teacher", classCode: "1A", pass: "1234", name: "ടീച്ചർ (1A - TF)" },
+      "t1b": { role: "teacher", classCode: "1B", pass: "1234", name: "ടീച്ചർ (1B - TKP)" },
+      "t2a": { role: "teacher", classCode: "2A", pass: "1234", name: "ടീച്ചർ (2A - KMC)" },
+      "t2b": { role: "teacher", classCode: "2B", pass: "1234", name: "ടീച്ചർ (2B - MKPV)" },
+      "t3a": { role: "teacher", classCode: "3A", pass: "1234", name: "ടീച്ചർ (3A - CR)" },
+      "t3b": { role: "teacher", classCode: "3B", pass: "1234", name: "ടീച്ചർ (3B - SMK)" },
+      "t4a": { role: "teacher", classCode: "4A", pass: "1234", name: "ടീച്ചർ (4A - SMC)" },
+      "t4b": { role: "teacher", classCode: "4B", pass: "1234", name: "ടീച്ചർ (4B - FK)" },
+      "t5a": { role: "teacher", classCode: "5A", pass: "1234", name: "ടീച്ചർ (5A - CS)" },
+      "t5b": { role: "teacher", classCode: "5B", pass: "1234", name: "ടീച്ചർ (5B - AR)" },
+      "t5c": { role: "teacher", classCode: "5C", pass: "1234", name: "ടീച്ചർ (5C - AS)" },
+      "monitor": { role: "monitor", classCode: "ALL", pass: "mon123", name: "മോണിറ്റർ ലോഗിൻ" },
+      "admin": { role: "admin", classCode: "ALL", pass: "admin123", name: "അഡ്മിൻ ലോഗിൻ" }
+    };
 
-  function todayStr() {
-    return new Date().toISOString().split("T")[0];
-  }
+    let activeUsersMap = { ...DEFAULT_USERS };
+    let currentSession = null;
+    let activeClassCode = "1A";
+    let reportMode = "daily";
 
-  function currentMonthStr() {
-    return new Date().toISOString().slice(0, 7);
-  }
-
-  async function refreshData() {
-    const res = await fetch(`${API_URL}?action=getInitialData`);
-    appData = await res.json();
-    if (currentUser) {
-      renderCurrentClassView();
-      if (currentUser.role === "admin") generateReport();
-    }
-  }
-
-  async function handleLogin() {
-    const u = document.getElementById("usernameInput").value.trim();
-    const p = document.getElementById("passwordInput").value.trim();
-    const errEl = document.getElementById("loginError");
-    errEl.textContent = "";
-
-    if (!u || !p) {
-      errEl.textContent = "യൂസർനെയിമും പാസ്‌വേഡും നൽകുക.";
-      return;
+    function loadLocalData() {
+      return {
+        students: JSON.parse(localStorage.getItem("cpta_students_v1") || "[]"),
+        logs: JSON.parse(localStorage.getItem("cpta_logs_v1") || "[]")
+      };
     }
 
-    await refreshData();
-    const found = appData.users.find(
-      item => String(item.username).toLowerCase() === u.toLowerCase() && String(item.password) === p
-    );
-
-    if (!found) {
-      errEl.textContent = "തെറ്റായ യൂസർനെയിം അല്ലെങ്കിൽ പാസ്‌വേഡ്.";
-      return;
+    function saveLocalData(data) {
+      localStorage.setItem("cpta_students_v1", JSON.stringify(data.students || []));
+      localStorage.setItem("cpta_logs_v1", JSON.stringify(data.logs || []));
     }
 
-    currentUser = found;
-    setupDashboard();
-  }
-
-  function logout() {
-    currentUser = null;
-    document.getElementById("dashboardView").classList.add("hidden");
-    document.getElementById("loginView").classList.remove("hidden");
-    document.getElementById("usernameInput").value = "";
-    document.getElementById("passwordInput").value = "";
-  }
-
-  function setupDashboard() {
-    document.getElementById("loginView").classList.add("hidden");
-    document.getElementById("dashboardView").classList.remove("hidden");
-
-    document.getElementById("callDate").value = todayStr();
-    document.getElementById("reportDate").value = todayStr();
-    document.getElementById("reportMonth").value = currentMonthStr();
-
-    const switcher = document.getElementById("classSwitcherBox");
-    const classSelect = document.getElementById("classSelect");
-    const reportClassFilter = document.getElementById("reportClassFilter");
-
-    classSelect.innerHTML = CLASS_LIST.map(c => `<option value="${c.code}">${c.label}</option>`).join("");
-    reportClassFilter.innerHTML = `<option value="ALL">എല്ലാ ക്ലാസ്സുകളും (All 11 Classes)</option>` +
-      CLASS_LIST.map(c => `<option value="${c.code}">${c.label}</option>`).join("");
-
-    if (currentUser.role === "teacher") {
-      activeClassCode = currentUser.classCode;
-      switcher.classList.add("hidden");
-      document.getElementById("tabReports").classList.add("hidden");
-      document.getElementById("roleTitle").textContent = `ടീച്ചർ ലോഗിൻ (${currentUser.username})`;
-    } else if (currentUser.role === "monitor") {
-      activeClassCode = CLASS_LIST[0].code;
-      switcher.classList.remove("hidden");
-      document.getElementById("tabReports").classList.add("hidden");
-      document.getElementById("roleTitle").textContent = `മോണിറ്റർ ലോഗിൻ (${currentUser.username})`;
-    } else if (currentUser.role === "admin") {
-      activeClassCode = CLASS_LIST[0].code;
-      switcher.classList.remove("hidden");
-      document.getElementById("tabReports").classList.remove("hidden");
-      document.getElementById("roleTitle").textContent = `അഡ്മിൻ ലോഗിൻ (${currentUser.username})`;
+    async function fetchFromSheet(showMessage = false) {
+      const statusEl = document.getElementById("syncStatusText");
+      if (!APPS_SCRIPT_URL) return;
+      try {
+        if (showMessage && statusEl) statusEl.textContent = "Google Sheet-ൽ നിന്ന് വിവരങ്ങൾ എടുക്കുന്നു...";
+        const res = await fetch(APPS_SCRIPT_URL);
+        const json = await res.json();
+        if (json && json.status === "ok") {
+          saveLocalData({
+            students: Array.isArray(json.students) ? json.students : [],
+            logs: Array.isArray(json.logs) ? json.logs : []
+          });
+          if (Array.isArray(json.users) && json.users.length > 0) {
+            const map = {};
+            json.users.forEach(u => {
+              if (u.uid) {
+                map[u.uid] = {
+                  role: u.role,
+                  classCode: u.classCode,
+                  pass: String(u.pass),
+                  name: u.name || u.uid
+                };
+              }
+            });
+            if (Object.keys(map).length > 0) {
+              activeUsersMap = map;
+            }
+          }
+          if (showMessage && statusEl) statusEl.textContent = "Google Sheet-മായി കണക്ട് ചെയ്തു ✓";
+          if (currentSession) renderAll();
+        }
+      } catch (err) {
+        if (showMessage && statusEl) statusEl.textContent = "ഓഫ്‌ലൈൻ/ലോക്കൽ ഡാറ്റ ഉപയോഗിക്കുന്നു.";
+      }
     }
 
-    switchTab("attendance");
-    renderCurrentClassView();
-  }
+    async function syncToSheet(action, payload) {
+      if (!APPS_SCRIPT_URL) return;
+      try {
+        await fetch(APPS_SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action, payload })
+        });
+      } catch (err) {
+        console.warn("Sheet sync error:", err);
+      }
+    }
 
-  function onClassSwitch() {
-    activeClassCode = document.getElementById("classSelect").value;
-    renderCurrentClassView();
-  }
+    function todayStr() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
 
-  function getClassLabel(code) {
-    const found = CLASS_LIST.find(c => c.code === code);
-    return found ? found.label : code;
-  }
+    function monthStr() {
+      return todayStr().slice(0, 7);
+    }
 
-  function switchTab(tabName) {
-    document.getElementById("attendanceSection").classList.toggle("hidden", tabName !== "attendance");
-    document.getElementById("studentsSection").classList.toggle("hidden", tabName !== "students");
-    document.getElementById("reportsSection").classList.toggle("hidden", tabName !== "reports");
+    const switcherSelect = document.getElementById("switcherClassSelect");
+    switcherSelect.innerHTML = `<option value="ALL">എല്ലാ ക്ലാസ്സുകളും (All Classes)</option>` +
+      Object.entries(CLASS_LABELS).map(([k, v]) => `<option value="${k}">${v}</option>`).join("");
 
-    document.getElementById("tabAttendance").classList.toggle("active", tabName === "attendance");
-    document.getElementById("tabStudents").classList.toggle("active", tabName === "students");
-    document.getElementById("tabReports").classList.toggle("active", tabName === "reports");
+    document.getElementById("entryDateInput").value = todayStr();
+    document.getElementById("filterDateInput").value = todayStr();
+    document.getElementById("filterMonthInput").value = monthStr();
 
-    if (tabName === "reports") generateReport();
-  }
+    fetchFromSheet(true);
 
-  function renderCurrentClassView() {
-    const label = getClassLabel(activeClassCode);
-    document.getElementById("activeClassBadge").textContent = `ക്ലാസ്സ്: ${label}`;
-    document.getElementById("studentFormClassLabel").textContent = label;
-    renderAttendanceTable();
-    renderStudentsList();
-  }
-
-  function renderAttendanceTable() {
-    const selectedDate = document.getElementById("callDate").value || todayStr();
-    const students = appData.students.filter(s => String(s.classCode) === activeClassCode);
-    const tbody = document.getElementById("attendanceBody");
-    tbody.innerHTML = "";
-
-    let calledCount = 0;
-
-    students.forEach((stu, idx) => {
-      const existingLog = appData.logs.find(
-        l => String(l.date) === selectedDate && String(l.studentId) === String(stu.id)
-      );
-      const isChecked = existingLog && String(existingLog.attended).toUpperCase() === "YES";
-      if (isChecked) calledCount++;
-
-      const descVal = existingLog ? (existingLog.description || "") : "";
-      const tr = document.createElement("tr");
-      tr.innerHTML = `
-        <td>${idx + 1}</td>
-        <td><strong>${stu.name}</strong></td>
-        <td>${stu.phone}</td>
-        <td>
-          <label style="display:flex; align-items:center; gap:6px; margin:0; cursor:pointer;">
-            <input type="checkbox" id="chk_${stu.id}" ${isChecked ? "checked" : ""} style="width:auto; margin:0;" />
-            <span>വിളിച്ചു</span>
-          </label>
-        </td>
-        <td>
-          <textarea id="desc_${stu.id}" placeholder="രക്ഷിതാക്കൾ പ്രധാനപ്പെട്ടത് എന്തെങ്കിലും സൂചിപ്പിച്ചാൽ ഇവിടെ എഴുതുക...">${descVal}</textarea>
-        </td>
-        <td>
-          <button onclick="saveStudentLog('${stu.id}', '${stu.name.replace(/'/g, "\\'")}', '${stu.phone}')">സേവ്</button>
-        </td>
-      `;
-      tbody.appendChild(tr);
+    document.getElementById("refreshBtn").addEventListener("click", function () {
+      fetchFromSheet(false);
+      alert("Google Sheet-ൽ നിന്നുള്ള പുതിയ വിവരങ്ങൾ പുതുക്കി!");
     });
 
-    document.getElementById("dailyCountBox").textContent =
-      `${getClassLabel(activeClassCode)} | തീയതി: ${selectedDate} | വിളിച്ചവരുടെ എണ്ണം: ${calledCount} / ${students.length}`;
-  }
+    document.getElementById("loginForm").addEventListener("submit", async function (e) {
+      e.preventDefault();
+      await fetchFromSheet(false);
 
-  async function saveStudentLog(studentId, studentName, phone) {
-    const selectedDate = document.getElementById("callDate").value || todayStr();
-    const attended = document.getElementById(`chk_${studentId}`).checked;
-    const description = document.getElementById(`desc_${studentId}`).value.trim();
+      const uid = document.getElementById("userIdInput").value.trim().toLowerCase();
+      const pwd = document.getElementById("passwordInput").value.trim();
+      const selectedRoleOrClass = document.getElementById("loginRoleSelect").value;
 
-    document.getElementById("attendanceStatus").textContent = "സേവ് ചെയ്യുന്നു...";
+      const user = activeUsersMap[uid];
+      if (!user || String(user.pass) !== pwd) {
+        alert("തെറ്റായ User ID അല്ലെങ്കിൽ Password! ദയവായി വീണ്ടും പരിശോധിക്കുക.");
+        return;
+      }
 
-    await fetch(API_URL, {
-      method: "POST",
-      mode: "no-cors",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        action: "saveCallLog",
-        date: selectedDate,
-        classCode: activeClassCode,
-        classLabel: getClassLabel(activeClassCode),
-        studentId,
-        studentName,
-        phone,
-        attended,
-        description,
-        updatedBy: currentUser.username
-      })
+      if (selectedRoleOrClass !== "auto") {
+        if (user.role === "teacher" && selectedRoleOrClass !== user.classCode) {
+          alert(`ഈ User ID (${uid}) ${CLASS_LABELS[user.classCode]} ക്ലാസ്സിനുള്ളതാണ്.`);
+          return;
+        }
+        if ((selectedRoleOrClass === "monitor" || selectedRoleOrClass === "admin") && user.role !== selectedRoleOrClass) {
+          alert("തിരഞ്ഞെടുത്ത ലോഗിൻ വിഭാഗവും User ID-യും യോജിക്കുന്നില്ല.");
+          return;
+        }
+      }
+
+      currentSession = { uid, ...user };
+      activeClassCode = user.role === "teacher" ? user.classCode : "ALL";
+      switcherSelect.value = activeClassCode;
+
+      document.getElementById("loginSection").style.display = "none";
+      document.getElementById("dashboardSection").style.display = "block";
+
+      setupRolePanels();
+      renderAll();
     });
 
-    setTimeout(async () => {
-      await refreshData();
-      document.getElementById("attendanceStatus").textContent = `${studentName}-ന്റെ വിവരങ്ങൾ സേവ് ചെയ്തു.`;
-    }, 800);
-  }
+    function setupRolePanels() {
+      const badge = document.getElementById("activeSessionBadge");
+      const switcherPanel = document.getElementById("classSwitcherPanel");
+      const addStudentPanel = document.getElementById("teacherAddStudentPanel");
+      const callEntryPanel = document.getElementById("callEntryPanel");
 
-  async function addStudent() {
-    const name = document.getElementById("newStudentName").value.trim();
-    const phone = document.getElementById("newStudentPhone").value.trim();
-    if (!name || !phone) {
-      alert("കുട്ടിയുടെ പേരും ഫോൺ നമ്പറും നൽകുക.");
-      return;
+      if (currentSession.role === "teacher") {
+        badge.textContent = `${currentSession.name} | ക്ലാസ്സ്: ${CLASS_LABELS[currentSession.classCode]}`;
+        switcherPanel.style.display = "none";
+        addStudentPanel.style.display = "block";
+        callEntryPanel.style.display = "block";
+      } else if (currentSession.role === "monitor") {
+        badge.textContent = `മോണിറ്റർ ലോഗിൻ — എല്ലാ ക്ലാസ്സുകളും പരിശോധിക്കാം`;
+        switcherPanel.style.display = "block";
+        addStudentPanel.style.display = "none";
+        callEntryPanel.style.display = activeClassCode !== "ALL" ? "block" : "none";
+      } else {
+        badge.textContent = `അഡ്മിൻ ലോഗിൻ — മുഴുവൻ ക്ലാസ്സുകളുടെയും റിപ്പോർട്ടും PDF ഡൗൺലോഡും`;
+        switcherPanel.style.display = "block";
+        addStudentPanel.style.display = "none";
+        callEntryPanel.style.display = activeClassCode !== "ALL" ? "block" : "none";
+      }
     }
 
-    document.getElementById("studentStatus").textContent = "ചേർക്കുന്നു...";
-    await fetch(API_URL, {
-      method: "POST",
-      mode: "no-cors",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        action: "addStudent",
-        classCode: activeClassCode,
+    document.getElementById("addStudentForm").addEventListener("submit", async function (e) {
+      e.preventDefault();
+      const name = document.getElementById("studentNameInput").value.trim();
+      const phone = document.getElementById("studentPhoneInput").value.trim();
+      if (!name || !phone) return;
+
+      const data = loadLocalData();
+      const student = {
+        id: "stu_" + Date.now(),
+        classCode: currentSession.classCode,
         name,
         phone
-      })
+      };
+      data.students.push(student);
+      saveLocalData(data);
+      await syncToSheet("addStudent", student);
+
+      document.getElementById("studentNameInput").value = "";
+      document.getElementById("studentPhoneInput").value = "";
+      renderAll();
+      alert(`${name}-ന്റെ വിവരങ്ങൾ സേവ് ചെയ്തു!`);
     });
 
-    document.getElementById("newStudentName").value = "";
-    document.getElementById("newStudentPhone").value = "";
+    async function saveStudentCall(studentId) {
+      const dateVal = document.getElementById("entryDateInput").value || todayStr();
+      const statusEl = document.getElementById(`status_${studentId}`);
+      const descEl = document.getElementById(`desc_${studentId}`);
 
-    setTimeout(async () => {
-      await refreshData();
-      document.getElementById("studentStatus").textContent = "കുട്ടിയുടെ വിവരങ്ങൾ സേവ് ചെയ്തു.";
-    }, 800);
-  }
+      const data = loadLocalData();
+      const student = data.students.find(s => s.id === studentId);
+      if (!student) return;
 
-  function renderStudentsList() {
-    const students = appData.students.filter(s => String(s.classCode) === activeClassCode);
-    const tbody = document.getElementById("classStudentsBody");
-    tbody.innerHTML = students.map((s, i) => `
-      <tr>
-        <td>${i + 1}</td>
-        <td>${s.name}</td>
-        <td>${s.phone}</td>
-      </tr>
-    `).join("");
-  }
+      const called = statusEl.value === "CALLED";
+      const description = descEl.value.trim();
 
-  function generateReport() {
-    const type = document.getElementById("reportType").value;
-    const classFilter = document.getElementById("reportClassFilter").value;
-    document.getElementById("dailyReportDateWrap").classList.toggle("hidden", type !== "daily");
-    document.getElementById("monthlyReportMonthWrap").classList.toggle("hidden", type !== "monthly");
-
-    const thead = document.getElementById("reportTableHead");
-    const tbody = document.getElementById("reportTableBody");
-    const summary = document.getElementById("reportSummaryStrip");
-
-    if (type === "daily") {
-      const rDate = document.getElementById("reportDate").value || todayStr();
-      const filtered = appData.logs.filter(l =>
-        String(l.date) === rDate &&
-        String(l.attended).toUpperCase() === "YES" &&
-        (classFilter === "ALL" || String(l.classCode) === classFilter)
+      const existingIdx = data.logs.findIndex(
+        l => l.studentId === studentId && l.date === dateVal
       );
 
-      currentReportTitle = `Daily Call Report - ${rDate} (${classFilter === "ALL" ? "All Classes" : getClassLabel(classFilter)})`;
-      currentReportColumns = ["Sl No", "Class", "Student Name", "Phone", "Date", "Parent Notes / Description"];
-      currentReportRows = filtered.map((l, i) => [
-        String(i + 1),
-        String(l.classLabel || l.classCode),
-        String(l.studentName),
-        String(l.phone),
-        String(l.date),
-        String(l.description || "-")
-      ]);
+      const record = {
+        id: existingIdx >= 0 ? data.logs[existingIdx].id : "log_" + Date.now(),
+        studentId,
+        classCode: student.classCode,
+        studentName: student.name,
+        phone: student.phone,
+        date: dateVal,
+        called,
+        description,
+        updatedBy: currentSession.uid
+      };
 
-      summary.textContent = `തീയതി: ${rDate} | ആകെ വിളിച്ച കുട്ടികളുടെ എണ്ണം: ${filtered.length}`;
-      thead.innerHTML = `<tr><th>ക്രമം</th><th>ക്ലാസ്സ്</th><th>കുട്ടിയുടെ പേര്</th><th>ഫോൺ</th><th>തീയതി</th><th>രക്ഷിതാക്കൾ സൂചിപ്പിച്ച കാര്യങ്ങൾ</th></tr>`;
-      tbody.innerHTML = currentReportRows.map(r => `
-        <tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td><td>${r[5]}</td></tr>
-      `).join("");
-    } else {
-      const rMonth = document.getElementById("reportMonth").value || currentMonthStr();
-      const monthLogs = appData.logs.filter(l =>
-        String(l.date).startsWith(rMonth) &&
-        String(l.attended).toUpperCase() === "YES" &&
-        (classFilter === "ALL" || String(l.classCode) === classFilter)
-      );
+      if (existingIdx >= 0) {
+        data.logs[existingIdx] = record;
+      } else {
+        data.logs.push(record);
+      }
 
-      const mapByStudent = {};
-      monthLogs.forEach(l => {
-        const key = String(l.studentId);
-        if (!mapByStudent[key]) {
-          mapByStudent[key] = {
-            classLabel: String(l.classLabel || l.classCode),
-            studentName: String(l.studentName),
-            phone: String(l.phone),
-            count: 0,
-            details: []
-          };
+      saveLocalData(data);
+      await syncToSheet("saveCallLog", record);
+      renderAll();
+      alert(`${student.name}-ന്റെ വിവരങ്ങൾ സേവ് ചെയ്തു!`);
+    }
+
+    function renderCallEntryTable() {
+      const tbody = document.getElementById("callEntryTbody");
+      const dateVal = document.getElementById("entryDateInput").value || todayStr();
+      const data = loadLocalData();
+
+      const targetClass = currentSession.role === "teacher" ? currentSession.classCode : activeClassCode;
+      const students = data.students.filter(s => s.classCode === targetClass);
+
+      if (students.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:#64748b;">ഈ ക്ലാസ്സിൽ കുട്ടികളെ ചേർത്തിട്ടില്ല.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = students.map((s, idx) => {
+        const existingLog = data.logs.find(l => l.studentId === s.id && l.date === dateVal);
+        const isCalled = existingLog ? Boolean(existingLog.called) : false;
+        const desc = existingLog ? (existingLog.description || "") : "";
+
+        return `
+          <tr>
+            <td>${idx + 1}</td>
+            <td><strong>${s.name}</strong><br/><span style="font-size:12px;color:#be185d;">${CLASS_LABELS[s.classCode] || s.classCode}</span></td>
+            <td>${s.phone}</td>
+            <td>
+              <select id="status_${s.id}" style="min-width:125px;">
+                <option value="NOT_CALLED" ${!isCalled ? "selected" : ""}>വിളിച്ചിട്ടില്ല</option>
+                <option value="CALLED" ${isCalled ? "selected" : ""}>വിളിച്ചു (Present)</option>
+              </select>
+            </td>
+            <td>
+              <input type="text" id="desc_${s.id}" value="${desc.replace(/"/g, "&quot;")}"
+                     placeholder="രക്ഷിതാക്കൾ പറഞ്ഞ പ്രധാന കാര്യങ്ങൾ..." />
+            </td>
+            <td>
+              <button type="button" class="btn btn-pink" onclick="saveStudentCall('${s.id}')">സേവ്</button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function renderReport() {
+      const data = loadLocalData();
+      const thead = document.getElementById("reportThead");
+      const tbody = document.getElementById("reportTbody");
+      const subtitle = document.getElementById("reportSubtitle");
+
+      const filterClass = currentSession.role === "teacher" ? currentSession.classCode : activeClassCode;
+      const classText = filterClass === "ALL" ? "എല്ലാ ക്ലാസ്സുകളും (1A - 5C)" : (CLASS_LABELS[filterClass] || filterClass);
+
+      if (reportMode === "daily") {
+        const selDate = document.getElementById("filterDateInput").value || todayStr();
+        subtitle.textContent = `ദിവസത്തെ റിപ്പോർട്ട് | ക്ലാസ്സ്: ${classText} | തീയതി: ${selDate}`;
+
+        const dailyCalls = data.logs.filter(l =>
+          l.called &&
+          l.date === selDate &&
+          (filterClass === "ALL" || l.classCode === filterClass)
+        );
+
+        thead.innerHTML = `
+          <tr>
+            <th>#</th>
+            <th>ക്ലാസ്സ്</th>
+            <th>കുട്ടിയുടെ പേര്</th>
+            <th>ഫോൺ നമ്പർ</th>
+            <th>തീയതി</th>
+            <th>രക്ഷിതാക്കൾ സൂചിപ്പിച്ച കാര്യങ്ങൾ / ഫീഡ്ബാക്ക്</th>
+          </tr>
+        `;
+
+        if (dailyCalls.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:#64748b;">ഈ തീയതിയിൽ ഫോൺ വിളിച്ച രേഖകൾ ലഭ്യമല്ല.</td></tr>`;
+        } else {
+          tbody.innerHTML = dailyCalls.map((item, i) => `
+            <tr>
+              <td>${i + 1}</td>
+              <td>${CLASS_LABELS[item.classCode] || item.classCode}</td>
+              <td><strong>${item.studentName}</strong></td>
+              <td>${item.phone}</td>
+              <td>${item.date}</td>
+              <td>${item.description || "-"}</td>
+            </tr>
+          `).join("");
         }
-        mapByStudent[key].count += 1;
-        const noteText = l.description ? `${l.date}: ${l.description}` : `${l.date} (Called)`;
-        mapByStudent[key].details.push(noteText);
-      });
+      } else {
+        const selMonth = document.getElementById("filterMonthInput").value || monthStr();
+        subtitle.textContent = `മാസത്തെ ആകെ വിളിച്ച റിപ്പോർട്ട് | ക്ലാസ്സ്: ${classText} | മാസം: ${selMonth}`;
 
-      const list = Object.values(mapByStudent);
-      const totalCalls = list.reduce((acc, item) => acc + item.count, 0);
+        const monthLogs = data.logs.filter(l =>
+          l.called &&
+          String(l.date || "").startsWith(selMonth) &&
+          (filterClass === "ALL" || l.classCode === filterClass)
+        );
 
-      currentReportTitle = `Monthly Cumulative Call Report - ${rMonth} (${classFilter === "ALL" ? "All Classes" : getClassLabel(classFilter)})`;
-      currentReportColumns = ["Sl No", "Class", "Student Name", "Phone", "Times Called", "Dates & Parent Notes"];
-      currentReportRows = list.map((item, i) => [
-        String(i + 1),
-        item.classLabel,
-        item.studentName,
-        item.phone,
-        String(item.count),
-        item.details.join(" | ")
-      ]);
+        const grouped = {};
+        monthLogs.forEach(item => {
+          const key = item.studentId || `${item.classCode}_${item.studentName}`;
+          if (!grouped[key]) {
+            grouped[key] = {
+              classCode: item.classCode,
+              studentName: item.studentName,
+              phone: item.phone,
+              count: 0,
+              notes: []
+            };
+          }
+          grouped[key].count += 1;
+          grouped[key].notes.push(`[${item.date}] ${item.description || "വിളിച്ചു"}`);
+        });
 
-      summary.textContent = `മാസം: ${rMonth} | വിളിക്കപ്പെട്ട കുട്ടികൾ: ${list.length} | ആകെ വിളികൾ: ${totalCalls}`;
-      thead.innerHTML = `<tr><th>ക്രമം</th><th>ക്ലാസ്സ്</th><th>കുട്ടിയുടെ പേര്</th><th>ഫോൺ</th><th>വിളിച്ച തവണകൾ</th><th>തീയതികളും പ്രധാന വിവരങ്ങളും</th></tr>`;
-      tbody.innerHTML = currentReportRows.map(r => `
-        <tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td><strong>${r[4]}</strong></td><td>${r[5]}</td></tr>
-      `).join("");
+        const list = Object.values(grouped).sort((a, b) => b.count - a.count);
+
+        thead.innerHTML = `
+          <tr>
+            <th>#</th>
+            <th>ക്ലാസ്സ്</th>
+            <th>കുട്ടിയുടെ പേര്</th>
+            <th>ഫോൺ നമ്പർ</th>
+            <th>വിളിച്ച തവണകൾ</th>
+            <th>തീയതികളും പ്രധാന വിവരങ്ങളും / ഫീഡ്ബാക്കും</th>
+          </tr>
+        `;
+
+        if (list.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:#64748b;">ഈ മാസത്തിൽ വിളിച്ച രേഖകൾ ലഭ്യമല്ല.</td></tr>`;
+        } else {
+          tbody.innerHTML = list.map((row, i) => `
+            <tr>
+              <td>${i + 1}</td>
+              <td>${CLASS_LABELS[row.classCode] || row.classCode}</td>
+              <td><strong>${row.studentName}</strong></td>
+              <td>${row.phone}</td>
+              <td><span class="status-pill called">${row.count} തവണ</span></td>
+              <td>${row.notes.join(" | ")}</td>
+            </tr>
+          `).join("");
+        }
+      }
     }
-  }
 
-  function downloadReportPDF() {
-    if (!currentReportRows.length) {
-      alert("PDF ആയി ഡൗൺലോഡ് ചെയ്യാൻ റിപ്പോർട്ടിൽ വിവരങ്ങൾ ഇല്ല.");
-      return;
+    function updateStats() {
+      const data = loadLocalData();
+      const filterClass = currentSession.role === "teacher" ? currentSession.classCode : activeClassCode;
+      const selDate = document.getElementById("filterDateInput").value || todayStr();
+      const selMonth = document.getElementById("filterMonthInput").value || monthStr();
+
+      const todayCalled = data.logs.filter(l =>
+        l.called && l.date === selDate && (filterClass === "ALL" || l.classCode === filterClass)
+      ).length;
+
+      const monthCalled = data.logs.filter(l =>
+        l.called && String(l.date || "").startsWith(selMonth) && (filterClass === "ALL" || l.classCode === filterClass)
+      ).length;
+
+      const studentCount = data.students.filter(s =>
+        filterClass === "ALL" || s.classCode === filterClass
+      ).length;
+
+      document.getElementById("statTodayCount").textContent = todayCalled;
+      document.getElementById("statMonthCount").textContent = monthCalled;
+      document.getElementById("statStudentsCount").textContent = studentCount;
     }
-    const { jsPDF } = window.jspdf;
-    const doc = new jsPDF({ orientation: "landscape" });
 
-    doc.setFontSize(15);
-    doc.text("AMLPS KARIPPUR CHIRAYIL", 14, 15);
-    doc.setFontSize(11);
-    doc.text(currentReportTitle, 14, 23);
+    function renderAll() {
+      updateStats();
+      renderCallEntryTable();
+      renderReport();
+    }
 
-    doc.autoTable({
-      startY: 28,
-      head: [currentReportColumns],
-      body: currentReportRows,
-      styles: { fontSize: 9, cellPadding: 3 },
-      headStyles: { fillColor: [27, 67, 50] }
+    switcherSelect.addEventListener("change", function () {
+      activeClassCode = this.value;
+      if (currentSession.role !== "teacher") {
+        document.getElementById("callEntryPanel").style.display = activeClassCode !== "ALL" ? "block" : "none";
+      }
+      renderAll();
     });
 
-    doc.save("AMLPS_Karippur_Chirayil_Call_Report.pdf");
-  }
+    document.getElementById("entryDateInput").addEventListener("change", renderCallEntryTable);
+    document.getElementById("filterDateInput").addEventListener("change", renderAll);
+    document.getElementById("filterMonthInput").addEventListener("change", renderAll);
 
-  function printReportAsPDF() {
-    if (!currentReportRows.length) {
-      alert("പ്രിന്റ് ചെയ്യാൻ റിപ്പോർട്ടിൽ വിവരങ്ങൾ ഇല്ല.");
-      return;
-    }
+    document.getElementById("btnDailyView").addEventListener("click", function () {
+      reportMode = "daily";
+      renderReport();
+    });
 
-    const printWin = window.open("", "_blank");
-    const headersHtml = currentReportColumns.map(h => `<th>${h}</th>`).join("");
-    const rowsHtml = currentReportRows.map(row =>
-      `<tr>${row.map(cell => `<td>${cell}</td>`).join("")}</tr>`
-    ).join("");
+    document.getElementById("btnMonthlyView").addEventListener("click", function () {
+      reportMode = "monthly";
+      renderReport();
+    });
 
-    printWin.document.write(`
-      <!DOCTYPE html>
-      <html lang="ml">
-      <head>
-        <meta charset="UTF-8" />
-        <title>${currentReportTitle}</title>
-        <style>
-          body { font-family: "Noto Sans Malayalam", "Meera", "Rachana", sans-serif; padding: 24px; color: #111827; }
-          h2 { margin: 0 0 6px; color: #1b4332; }
-          p { margin: 0 0 16px; font-weight: 600; }
-          table { width: 100%; border-collapse: collapse; }
-          th, td { border: 1px solid #9ca3af; padding: 8px; text-align: left; font-size: 13px; vertical-align: top; }
-          th { background: #eef6f0; }
-          @media print {
-            button { display: none; }
-          }
-        </style>
-      </head>
-      <body>
-        <h2>AMLPS KARIPPUR CHIRAYIL</h2>
-        <p>${currentReportTitle}</p>
-        <table>
-          <thead><tr>${headersHtml}</tr></thead>
-          <tbody>${rowsHtml}</tbody>
-        </table>
-        <script>
-          window.onload = function() {
-            window.print();
-          };
-        <\/script>
-      </body>
-    </html>
-  `);
-    printWin.document.close();
-  }
-</script>
+    document.getElementById("btnDownloadPdf").addEventListener("click", function () {
+      const element = document.getElementById("pdfReportArea");
+      const fileName = `AMLPS_Phone_Call_Report_${reportMode}_${todayStr()}.pdf`;
+      const opt = {
+        margin: 8,
+        filename: fileName,
+        image: { type: "jpeg", quality: 0.98 },
+        html2canvas: { scale: 2, useCORS: true },
+        jsPDF: { unit: "mm", format: "a4", orientation: "portrait" }
+      };
+      html2pdf().set(opt).from(element).save();
+    });
+
+    document.getElementById("logoutBtn").addEventListener("click", function () {
+      currentSession = null;
+      document.getElementById("dashboardSection").style.display = "none";
+      document.getElementById("loginSection").style.display = "block";
+      document.getElementById("loginForm").reset();
+    });
+  </script>
 </body>
 </html>
