@@ -16,7 +16,7 @@
       --text: #1f2937;
       --border: #d1d5db;
     }
-    * { box-sizing: border-box; font-family: "Segoe UI", system-ui, sans-serif; }
+    * { box-sizing: border-box; font-family: "Segoe UI", "Noto Sans Malayalam", system-ui, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); }
     header {
       background: linear-gradient(135deg, var(--primary), var(--secondary));
@@ -240,7 +240,10 @@
 
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-top:8px;">
         <div id="reportSummaryStrip" class="summary-strip"></div>
-        <button class="pdf-btn" onclick="downloadReportPDF()">PDF ആയി ഡൗൺലോഡ് ചെയ്യുക</button>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="pdf-btn" onclick="downloadReportPDF()">PDF ആയി ഡൗൺലോഡ് ചെയ്യുക</button>
+          <button onclick="printReportAsPDF()" style="background:#0369a1;">മലയാളം റിപ്പോർട്ട് (Print / Save PDF)</button>
+        </div>
       </div>
 
       <table>
@@ -252,7 +255,6 @@
 </div>
 
 <script>
-  // നിങ്ങളുടെ Google Apps Script Web App URL താഴെ നൽകുക:
   const API_URL = "https://script.google.com/macros/s/AKfycbyn5RQnxR9O48WtvUxF-wFpL5eOcOviKlFUhWJ0YEJ_lMGs7o_0IhZ3-scj6XGNMkF-9Q/exec";
 
   const CLASS_LIST = [
@@ -285,10 +287,6 @@
   }
 
   async function refreshData() {
-    if (!API_URL || API_URL === "YOUR_APPS_SCRIPT_WEB_APP_URL_HERE") {
-      alert("ദയവായി കോഡിലെ API_URL-ൽ നിങ്ങളുടെ Google Apps Script URL നൽകുക.");
-      return;
-    }
     const res = await fetch(`${API_URL}?action=getInitialData`);
     appData = await res.json();
     if (currentUser) {
@@ -614,6 +612,54 @@
     });
 
     doc.save("AMLPS_Karippur_Chirayil_Call_Report.pdf");
+  }
+
+  function printReportAsPDF() {
+    if (!currentReportRows.length) {
+      alert("പ്രിന്റ് ചെയ്യാൻ റിപ്പോർട്ടിൽ വിവരങ്ങൾ ഇല്ല.");
+      return;
+    }
+
+    const printWin = window.open("", "_blank");
+    const headersHtml = currentReportColumns.map(h => `<th>${h}</th>`).join("");
+    const rowsHtml = currentReportRows.map(row =>
+      `<tr>${row.map(cell => `<td>${cell}</td>`).join("")}</tr>`
+    ).join("");
+
+    printWin.document.write(`
+      <!DOCTYPE html>
+      <html lang="ml">
+      <head>
+        <meta charset="UTF-8" />
+        <title>${currentReportTitle}</title>
+        <style>
+          body { font-family: "Noto Sans Malayalam", "Meera", "Rachana", sans-serif; padding: 24px; color: #111827; }
+          h2 { margin: 0 0 6px; color: #1b4332; }
+          p { margin: 0 0 16px; font-weight: 600; }
+          table { width: 100%; border-collapse: collapse; }
+          th, td { border: 1px solid #9ca3af; padding: 8px; text-align: left; font-size: 13px; vertical-align: top; }
+          th { background: #eef6f0; }
+          @media print {
+            button { display: none; }
+          }
+        </style>
+      </head>
+      <body>
+        <h2>AMLPS KARIPPUR CHIRAYIL</h2>
+        <p>${currentReportTitle}</p>
+        <table>
+          <thead><tr>${headersHtml}</tr></thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+        <script>
+          window.onload = function() {
+            window.print();
+          };
+        <\/script>
+      </body>
+    </html>
+  `);
+    printWin.document.close();
   }
 </script>
 </body>
