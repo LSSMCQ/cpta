@@ -287,7 +287,7 @@
       color: #fff;
       border-color: transparent;
     }
-    .hidden { display: none; }
+    .hidden { display: none !important; }
     .status-msg { font-size: 0.9rem; color: var(--pink); font-weight: 700; margin-top: 8px; }
     .summary-strip {
       display: flex;
@@ -1114,16 +1114,16 @@
   let currentReportTitle = "";
 
   function isArabicTeacher() {
-    return currentUser && String(currentUser.role || "").toLowerCase() === "arabic_teacher";
+    return Boolean(currentUser && String(currentUser.role || "").trim().toLowerCase() === "arabic_teacher");
   }
 
   function isMonitorUser() {
-    return currentUser && String(currentUser.role || "").toLowerCase() === "monitor";
+    return Boolean(currentUser && String(currentUser.role || "").trim().toLowerCase() === "monitor");
   }
 
   function hasAdminPrivileges() {
     if (!currentUser) return false;
-    const r = String(currentUser.role || "").toLowerCase();
+    const r = String(currentUser.role || "").trim().toLowerCase();
     return r === "admin" || r === "monitor";
   }
 
@@ -1334,7 +1334,7 @@
       switchTab("attendance");
     } else if (isArabicTeacher()) {
       const allowed = getAllowedClassesForCurrentUser();
-      activeClassCode = allowed.length ? allowed[0].code : CLASS_LIST[0].code;
+      activeClassCode = allowed.length ? allowed[0].code : "";
       classSelectLabel.textContent = "അലോട്ട് ചെയ്ത ക്ലാസ്സുകൾ തിരഞ്ഞെടുക്കുക:";
       classSelect.innerHTML = allowed.length
         ? allowed.map(c => `<option value="${c.code}">${c.label}</option>`).join("")
@@ -1344,7 +1344,7 @@
       monitorClearBox.classList.add("hidden");
       arabicAllotBox.classList.add("hidden");
       historyClassFilterWrap.classList.remove("hidden");
-      historyClassSelect.value = activeClassCode;
+      historyClassSelect.value = allowed.length ? activeClassCode : CLASS_LIST[0].code;
       document.getElementById("tabReports").classList.add("hidden");
       document.getElementById("roleTitle").textContent = `അറബിക് ടീച്ചർ ലോഗിൻ (${currentUser.username})`;
       callDateEl.removeAttribute("min");
@@ -1414,10 +1414,11 @@
       const hSel = document.getElementById("historyClassSelect");
       if (hSel && hSel.value) return hSel.value;
     }
-    return activeClassCode;
+    return activeClassCode || CLASS_LIST[0].code;
   }
 
   function getClassLabel(code) {
+    if (!code) return "അലോട്ട് ചെയ്ത ക്ലാസ്സുകൾ: 0";
     if (currentUser && currentUser.role === "teacher" && code === currentUser.classCode && currentUser.classLabel) {
       return currentUser.classLabel;
     }
@@ -1441,7 +1442,12 @@
   }
 
   function renderCurrentClassView() {
-    document.getElementById("monitorClearBox").classList.toggle("hidden", !isMonitorUser());
+    const monitorClearBox = document.getElementById("monitorClearBox");
+    if (isMonitorUser()) {
+      monitorClearBox.classList.remove("hidden");
+    } else {
+      monitorClearBox.classList.add("hidden");
+    }
 
     if (isArabicTeacher()) {
       const allowed = getAllowedClassesForCurrentUser();
@@ -1449,10 +1455,15 @@
       classSelect.innerHTML = allowed.length
         ? allowed.map(c => `<option value="${c.code}">${c.label}</option>`).join("")
         : `<option value="">അലോട്ട് ചെയ്ത ക്ലാസ്സുകൾ: 0</option>`;
-      if (allowed.length && !allowed.some(c => c.code === activeClassCode)) {
-        activeClassCode = allowed[0].code;
+      if (allowed.length) {
+        if (!allowed.some(c => c.code === activeClassCode)) {
+          activeClassCode = allowed[0].code;
+        }
+        classSelect.value = activeClassCode;
+      } else {
+        activeClassCode = "";
+        classSelect.value = "";
       }
-      if (allowed.length) classSelect.value = activeClassCode;
     }
 
     const label = getClassLabel(activeClassCode);
@@ -1462,7 +1473,8 @@
     } else if (!callDateEl.value) {
       callDateEl.value = todayStr();
     }
-    document.getElementById("activeClassBadge").textContent = `ക്ലാസ്സ്: ${label}`;
+    document.getElementById("activeClassBadge").textContent =
+      (isArabicTeacher() && !activeClassCode) ? label : `ക്ലാസ്സ്: ${label}`;
     document.getElementById("studentFormClassLabel").textContent = label;
     renderAttendanceTable();
     populateDatesAndRender();
@@ -1486,10 +1498,17 @@
   }
 
   function renderAttendanceTable() {
+    const monitorClearBox = document.getElementById("monitorClearBox");
+    if (isMonitorUser()) {
+      monitorClearBox.classList.remove("hidden");
+    } else {
+      monitorClearBox.classList.add("hidden");
+    }
+
     const tbody = document.getElementById("attendanceBody");
     if (isArabicTeacher()) {
       const allowed = getAllowedClassesForCurrentUser();
-      if (!allowed.length) {
+      if (!allowed.length || !activeClassCode) {
         tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:#991b1b; font-weight:600;">നിങ്ങൾക്ക് ക്ലാസ്സുകൾ അലോട്ട് ചെയ്തിട്ടില്ല.</td></tr>`;
         document.getElementById("dailyCountBox").textContent = `അലോട്ട് ചെയ്ത ക്ലാസ്സുകൾ: 0`;
         return;
