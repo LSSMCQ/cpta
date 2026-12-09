@@ -146,11 +146,18 @@
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
-      align-items: center;
+      align-items: flex-start;
       gap: 12px;
       margin-bottom: 18px;
     }
+    .role-heading-group {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
+    }
     .class-badge {
+      display: inline-block;
       background: linear-gradient(90deg, #dbeafe, #fce7f3, #fee2e2);
       color: var(--red-dark);
       border: 1px solid #f472b6;
@@ -159,7 +166,12 @@
       font-weight: 700;
       font-size: 1rem;
     }
-    table { width: 100%; border-collapse: collapse; margin-top: 12px; border-radius: 10px; overflow: hidden; }
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; border-radius: 10px; overflow: hidden; min-width: 640px; }
     th, td {
       border: 1px solid #fbcfe8;
       padding: 10px;
@@ -210,6 +222,11 @@
       font-size: 0.82rem;
       font-weight: 700;
     }
+    @media (max-width: 600px) {
+      .card { padding: 16px; border-radius: 14px; }
+      .banner-overlay h1 { font-size: 1.2rem; }
+      .sub-header-title { font-size: 1rem; }
+    }
   </style>
 </head>
 <body>
@@ -244,9 +261,9 @@
   <div id="dashboardView" class="hidden">
     <div class="card">
       <div class="topbar">
-        <div>
+        <div class="role-heading-group">
           <span id="roleTitle" style="font-size:1.15rem; font-weight:700; color:var(--blue-dark);"></span>
-          <span id="activeClassBadge" class="class-badge" style="margin-left:10px;"></span>
+          <span id="activeClassBadge" class="class-badge"></span>
         </div>
         <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
           <button class="secondary-btn" onclick="refreshData()">പുതുക്കുക (Sync)</button>
@@ -283,19 +300,21 @@
         </div>
       </div>
 
-      <table>
-        <thead>
-          <tr>
-            <th style="width:60px;">ക്രമം</th>
-            <th>കുട്ടിയുടെ പേര്</th>
-            <th>ഫോൺ നമ്പർ</th>
-            <th style="width:130px;">വിളിച്ചോ? (ഹാജർ)</th>
-            <th>രക്ഷിതാക്കൾ സൂചിപ്പിച്ച പ്രധാന കാര്യങ്ങൾ / ഡിസ്ക്രിപ്ഷൻ</th>
-            <th style="width:110px;">സേവ്</th>
-          </tr>
-        </thead>
-        <tbody id="attendanceBody"></tbody>
-      </table>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:60px;">ക്രമം</th>
+              <th>കുട്ടിയുടെ പേര്</th>
+              <th>ഫോൺ നമ്പർ</th>
+              <th style="width:130px;">വിളിച്ചോ? (ഹാജർ)</th>
+              <th>രക്ഷിതാക്കൾ സൂചിപ്പിച്ച പ്രധാന കാര്യങ്ങൾ / ഡിസ്ക്രിപ്ഷൻ</th>
+              <th style="width:110px;">സേവ്</th>
+            </tr>
+          </thead>
+          <tbody id="attendanceBody"></tbody>
+        </table>
+      </div>
       <div id="attendanceStatus" class="status-msg"></div>
     </div>
 
@@ -318,18 +337,20 @@
         </div>
       </div>
 
-      <table>
-        <thead>
-          <tr>
-            <th style="width:60px;">ക്രമം</th>
-            <th>കുട്ടിയുടെ പേര്</th>
-            <th>ഫോൺ നമ്പർ</th>
-            <th style="width:130px;">വിളിച്ചോ?</th>
-            <th>രക്ഷിതാക്കൾ സൂചിപ്പിച്ച പ്രധാന കാര്യങ്ങൾ / ഡിസ്ക്രിപ്ഷൻ</th>
-          </tr>
-        </thead>
-        <tbody id="historyBody"></tbody>
-      </table>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:60px;">ക്രമം</th>
+              <th>കുട്ടിയുടെ പേര്</th>
+              <th>ഫോൺ നമ്പർ</th>
+              <th style="width:130px;">വിളിച്ചോ?</th>
+              <th>രക്ഷിതാക്കൾ സൂചിപ്പിച്ച പ്രധാന കാര്യങ്ങൾ / ഡിസ്ക്രിപ്ഷൻ</th>
+            </tr>
+          </thead>
+          <tbody id="historyBody"></tbody>
+        </table>
+      </div>
     </div>
 
     <!-- TAB 3: ADD STUDENT -->
@@ -349,16 +370,18 @@
       <div id="studentStatus" class="status-msg"></div>
 
       <h4 style="margin-top:24px; color:var(--red-dark);">ഈ ക്ലാസ്സിലെ കുട്ടികളുടെ ലിസ്റ്റ്</h4>
-      <table>
-        <thead>
-          <tr>
-            <th>ക്രമം</th>
-            <th>കുട്ടിയുടെ പേര്</th>
-            <th>ഫോൺ നമ്പർ</th>
-          </tr>
-        </thead>
-        <tbody id="classStudentsBody"></tbody>
-      </table>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ക്രമം</th>
+              <th>കുട്ടിയുടെ പേര്</th>
+              <th>ഫോൺ നമ്പർ</th>
+            </tr>
+          </thead>
+          <tbody id="classStudentsBody"></tbody>
+        </table>
+      </div>
     </div>
 
     <!-- TAB 4: REPORTS & PDF (ADMIN) -->
@@ -395,10 +418,12 @@
         </div>
       </div>
 
-      <table>
-        <thead id="reportTableHead"></thead>
-        <tbody id="reportTableBody"></tbody>
-      </table>
+      <div class="table-wrap">
+        <table>
+          <thead id="reportTableHead"></thead>
+          <tbody id="reportTableBody"></tbody>
+        </table>
+      </div>
     </div>
   </div>
 </div>
