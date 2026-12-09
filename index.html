@@ -976,7 +976,7 @@
   }
 
   function getLogEntryKey(entry) {
-    const d = String(entry.date || "").trim();
+    const d = String(entry.date || "").trim().slice(0, 10);
     const sid = String(entry.studentId || entry.studentName || "").trim();
     const by = String(entry.updatedBy || "").trim().toLowerCase();
     const isArabic = by === "frc" || by === "whc" || entry.isArabicEntry;
@@ -991,21 +991,28 @@
     if (Array.isArray(remoteLogs)) {
       remoteLogs.forEach(rl => {
         if (!rl) return;
-        const d = String(rl.date || "").trim();
+        const d = String(rl.date || "").trim().slice(0, 10);
         const cls = String(rl.classCode || "").trim().toUpperCase();
         if (clearedSet.has(`${cls}__${d}`)) return;
-        mapByKey[getLogEntryKey(rl)] = { ...rl };
+        const normalizedRemote = { ...rl, date: d };
+        mapByKey[getLogEntryKey(normalizedRemote)] = normalizedRemote;
       });
     }
 
     if (Array.isArray(localLogs)) {
       localLogs.forEach(ll => {
         if (!ll) return;
-        const d = String(ll.date || "").trim();
+        const d = String(ll.date || "").trim().slice(0, 10);
         const cls = String(ll.classCode || "").trim().toUpperCase();
         if (clearedSet.has(`${cls}__${d}`)) return;
-        const k = getLogEntryKey(ll);
-        mapByKey[k] = { ...mapByKey[k], ...ll };
+        const normalizedLocal = { ...ll, date: d };
+        const k = getLogEntryKey(normalizedLocal);
+        const existing = mapByKey[k];
+        if (!existing) {
+          mapByKey[k] = normalizedLocal;
+        } else if (String(normalizedLocal.timestamp || "") > String(existing.timestamp || "")) {
+          mapByKey[k] = { ...existing, ...normalizedLocal };
+        }
       });
     }
 
@@ -1209,7 +1216,7 @@
 
   async function refreshData() {
     try {
-      const res = await fetch(`${API_URL}?action=getInitialData`);
+      const res = await fetch(`${API_URL}?action=getInitialData&_t=${Date.now()}`, { cache: "no-store" });
       const data = await res.json();
       if (data && data.status === "ok") {
         let remoteAllot = appData.arabicAllotment;
@@ -1386,6 +1393,7 @@
     }
 
     renderCurrentClassView();
+    if (hasAdminPrivileges()) generateReport();
   }
 
   function onCallDateChange() {
@@ -1612,7 +1620,7 @@
     const targetCls = getHistoryTargetClassCode();
     const datesSet = new Set();
     appData.logs.forEach(l => {
-      const d = String(l.date || "").trim();
+      const d = String(l.date || "").trim().slice(0, 10);
       const cls = String(l.classCode || "").trim().toUpperCase();
       if (d && cls === targetCls) {
         datesSet.add(d);
@@ -1667,7 +1675,7 @@
 
     tbody.innerHTML = students.map((stu, idx) => {
       const dayLogs = appData.logs.filter(
-        l => String(l.date) === selectedDate && String(l.studentId) === String(stu.id)
+        l => String(l.date).slice(0, 10) === selectedDate && String(l.studentId) === String(stu.id)
       );
       const calledLogs = !stu.isTC ? dayLogs.filter(l => String(l.attended).toUpperCase() === "YES") : [];
       const called = calledLogs.length > 0;
@@ -1890,13 +1898,15 @@
 
     const activeLogs = appData.logs.filter(l => {
       const notActive = Boolean(l.isTC) || String(l.status || "").toLowerCase() === "not active" || isStudentNotActiveById(l.studentId);
-      return !notActive && String(l.attended).toUpperCase() === "YES";
+      const isCalled = String(l.attended || "").toUpperCase() === "YES";
+      const hasFeedback = String(l.description || "").trim() !== "";
+      return !notActive && (isCalled || hasFeedback);
     });
 
     if (type === "daily") {
       const rDate = document.getElementById("reportDate").value || todayStr();
       const filtered = activeLogs.filter(l =>
-        String(l.date) === rDate &&
+        String(l.date).slice(0, 10) === rDate &&
         (classFilter === "ALL" || String(l.classCode).trim().toUpperCase() === classFilter)
       );
 
@@ -1905,32 +1915,37 @@
       currentReportRows = filtered.map((l, i) => {
         const phoneVal = getLatestPhoneForStudent(l.studentId, l.phone);
         const byVal = String(l.updatedBy || "-");
+        const isCalled = String(l.attended || "").toUpperCase() === "YES";
         return [
           String(i + 1),
           String(l.classLabel || l.classCode),
           String(l.studentName),
           String(phoneVal),
-          "YES",
+          isCalled ? "YES" : "FEEDBACK",
           String(l.timestamp || "-"),
           String(l.description || "-"),
           byVal
         ];
       });
 
+      const calledOnlyCount = filtered.filter(l => String(l.attended || "").toUpperCase() === "YES").length;
       const arabicCallsCount = filtered.filter(l => ["frc", "whc"].includes(String(l.updatedBy || "").toLowerCase())).length;
-      summary.textContent = `തീയതി: ${rDate} | വിളിച്ചു സേവ് ചെയ്ത എൻട്രികൾ: ${filtered.length} (അറബിക് ടീച്ചർ: ${arabicCallsCount})`;
+      summary.textContent = `തീയതി: ${rDate} | വിളിച്ചവർ: ${calledOnlyCount} | ആകെ എൻട്രികൾ: ${filtered.length} (അറബിക് ടീച്ചർ: ${arabicCallsCount})`;
       thead.innerHTML = `<tr><th>ക്രമം</th><th>ക്ലാസ്സ്</th><th>കുട്ടിയുടെ പേര്</th><th>ഫോൺ</th><th>വിളിച്ചോ?</th><th>Timestamp</th><th>രക്ഷിതാക്കളുടെ ഫീഡ്ബാക്ക് / ഡിസ്ക്രിപ്ഷൻ</th><th>രേഖപ്പെടുത്തിയത്</th></tr>`;
       tbody.innerHTML = currentReportRows.length
         ? currentReportRows.map(r => {
             const isArb = ["frc", "whc"].includes(String(r[7] || "").toLowerCase());
             const byCell = isArb ? `<span class="arabic-badge">${r[7]} (Arabic)</span>` : r[7];
+            const statusBadge = r[4] === "YES"
+              ? `<span class="active-badge">വിളിച്ചു (Yes)</span>`
+              : `<span class="arabic-badge">ഫീഡ്ബാക്ക്</span>`;
             return `
               <tr>
                 <td>${r[0]}</td>
                 <td><strong>${r[1]}</strong></td>
                 <td><strong>${r[2]}</strong></td>
                 <td><strong>${r[3]}</strong></td>
-                <td><span class="active-badge">വിളിച്ചു (Yes)</span></td>
+                <td>${statusBadge}</td>
                 <td><span class="ts-text">${r[5]}</span></td>
                 <td>${r[6]}</td>
                 <td>${byCell}</td>
@@ -1941,7 +1956,7 @@
     } else {
       const rMonth = document.getElementById("reportMonth").value || currentMonthStr();
       const monthLogs = activeLogs.filter(l =>
-        String(l.date).startsWith(rMonth) &&
+        String(l.date).slice(0, 7) === rMonth &&
         (classFilter === "ALL" || String(l.classCode).trim().toUpperCase() === classFilter)
       );
 
@@ -1949,6 +1964,7 @@
       monthLogs.forEach(l => {
         const key = `${String(l.studentId)}_${String(l.updatedBy || "cls").toLowerCase()}`;
         const phoneVal = getLatestPhoneForStudent(l.studentId, l.phone);
+        const isCalled = String(l.attended || "").toUpperCase() === "YES";
         if (!mapByStudent[key]) {
           mapByStudent[key] = {
             classLabel: String(l.classLabel || l.classCode),
@@ -1961,11 +1977,12 @@
           };
         }
         mapByStudent[key].phone = String(phoneVal);
-        mapByStudent[key].count += 1;
+        if (isCalled) mapByStudent[key].count += 1;
         if (l.timestamp) mapByStudent[key].lastTimestamp = String(l.timestamp);
         const tsPart = l.timestamp ? ` [${l.timestamp}]` : "";
         const byPart = l.updatedBy ? ` (${l.updatedBy})` : "";
-        const noteText = l.description ? `${l.date}${tsPart}${byPart}: ${l.description}` : `${l.date}${tsPart}${byPart} (വിളിച്ചു)`;
+        const dStr = String(l.date || "").slice(0, 10);
+        const noteText = l.description ? `${dStr}${tsPart}${byPart}: ${l.description}` : `${dStr}${tsPart}${byPart} (വിളിച്ചു)`;
         mapByStudent[key].details.push(noteText);
       });
 
