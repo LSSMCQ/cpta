@@ -144,6 +144,10 @@
       background: linear-gradient(90deg, #374151, #1e3a8a);
       box-shadow: none;
     }
+    button.danger-btn {
+      background: linear-gradient(90deg, #b91c1c, #dc2626);
+      box-shadow: 0 3px 10px rgba(185, 28, 28, 0.25);
+    }
     button.pdf-btn {
       background: linear-gradient(90deg, var(--red), var(--pink));
     }
@@ -308,11 +312,11 @@
       </div>
     </div>
 
-    <!-- TAB 1: DAILY ENTRY PAGE (TEACHERS CAN ONLY EDIT TODAY'S DATE) -->
+    <!-- TAB 1: DAILY ENTRY PAGE -->
     <div id="attendanceSection" class="card">
       <div class="grid-2">
         <div>
-          <label for="callDate">ഇന്നത്തെ തീയതി:</label>
+          <label for="callDate">തീയതി:</label>
           <input type="date" id="callDate" onchange="onCallDateChange()" />
         </div>
         <div style="display:flex; align-items:flex-end;">
@@ -320,6 +324,13 @@
             ഇന്ന് വിളിച്ചവരുടെ എണ്ണം: 0
           </div>
         </div>
+      </div>
+
+      <div id="monitorClearBox" class="hidden" style="margin:12px 0; padding:12px 14px; background:#fef2f2; border:1.5px solid #fca5a5; border-radius:12px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
+        <span style="font-size:0.88rem; color:#991b1b; font-weight:600;">
+          ട്രയൽ എൻട്രികൾ ഒഴിവാക്കാൻ: തിരഞ്ഞെടുത്ത ക്ലാസ്സിന്റെയും തീയതിയുടെയും ഹാജർ &amp; ഫീഡ്ബാക്ക് ക്ലിയർ ചെയ്യാം.
+        </span>
+        <button class="danger-btn" onclick="clearClassAttendanceForDate()">Clear Attendance &amp; Feedback</button>
       </div>
 
       <div class="table-wrap">
@@ -419,9 +430,9 @@
       </div>
     </div>
 
-    <!-- TAB 4: ADMIN REPORTS & LIVE TEACHER TICKS / FEEDBACK + TIMESTAMP -->
+    <!-- TAB 4: ADMIN & MONITOR REPORTS + LIVE TEACHER TICKS / FEEDBACK + TIMESTAMP -->
     <div id="reportsSection" class="card hidden">
-      <h3 style="margin-top:0; color:var(--blue-dark);">അഡ്മിൻ വ്യൂ — ഓരോ ക്ലാസ്സിലെയും ഫോൺവിളി, ഫീഡ്ബാക്ക് &amp; Timestamp</h3>
+      <h3 style="margin-top:0; color:var(--blue-dark);">റിപ്പോർട്ട് വ്യൂ — ഓരോ ക്ലാസ്സിലെയും ഫോൺവിളി, ഫീഡ്ബാക്ക് &amp; Timestamp</h3>
 
       <div class="grid-2">
         <div>
@@ -468,6 +479,7 @@
   const API_URL = "https://script.google.com/macros/s/AKfycbyn5RQnxR9O48WtvUxF-wFpL5eOcOviKlFUhWJ0YEJ_lMGs7o_0IhZ3-scj6XGNMkF-9Q/exec";
   const STORAGE_KEY = "amlps_kc_students_v5";
   const LOGS_STORAGE_KEY = "amlps_kc_logs_v2";
+  const CLEARED_KEYS_STORAGE = "amlps_kc_cleared_v1";
 
   const SCHOOL_PHOTO_URL = "amlpskc.jpeg";
   const SCHOOL_LOGO_URL = "amlpskclogo.png";
@@ -837,14 +849,48 @@
     } catch (e) {}
   }
 
+  function loadClearedKeys() {
+    try {
+      const raw = localStorage.getItem(CLEARED_KEYS_STORAGE);
+      return raw ? JSON.parse(raw) : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function saveClearedKeys(keys) {
+    try {
+      localStorage.setItem(CLEARED_KEYS_STORAGE, JSON.stringify(keys));
+    } catch (e) {}
+  }
+
+  function removeClearedKey(key) {
+    const current = loadClearedKeys().filter(k => k !== key);
+    saveClearedKeys(current);
+  }
+
+  function addClearedKey(key) {
+    const set = new Set(loadClearedKeys());
+    set.add(key);
+    saveClearedKeys(Array.from(set));
+  }
+
   function mergeLogsWithLocal(remoteLogs) {
     const localLogs = loadSavedLogsOverride();
+    const clearedSet = new Set(loadClearedKeys());
     const mapByKey = {};
 
     if (Array.isArray(remoteLogs)) {
       remoteLogs.forEach(rl => {
         if (!rl) return;
-        const key = `${String(rl.date || "").trim()}_${String(rl.studentId || rl.studentName || "").trim()}`;
+        const d = String(rl.date || "").trim();
+        const cls = String(rl.classCode || "").trim().toUpperCase();
+        const sid = String(rl.studentId || rl.studentName || "").trim();
+        const key = `${d}_${sid}`;
+        const classDateKey = `${cls}__${d}`;
+        if (clearedSet.has(classDateKey)) {
+          return;
+        }
         mapByKey[key] = { ...rl };
       });
     }
@@ -852,7 +898,14 @@
     if (Array.isArray(localLogs)) {
       localLogs.forEach(ll => {
         if (!ll) return;
-        const key = `${String(ll.date || "").trim()}_${String(ll.studentId || ll.studentName || "").trim()}`;
+        const d = String(ll.date || "").trim();
+        const cls = String(ll.classCode || "").trim().toUpperCase();
+        const sid = String(ll.studentId || ll.studentName || "").trim();
+        const key = `${d}_${sid}`;
+        const classDateKey = `${cls}__${d}`;
+        if (clearedSet.has(classDateKey)) {
+          return;
+        }
         mapByKey[key] = { ...mapByKey[key], ...ll };
       });
     }
@@ -957,6 +1010,12 @@
   let currentReportColumns = [];
   let currentReportTitle = "";
 
+  function hasAdminPrivileges() {
+    if (!currentUser) return false;
+    const r = String(currentUser.role || "").toLowerCase();
+    return r === "admin" || r === "monitor";
+  }
+
   function todayStr() {
     const now = new Date();
     const y = now.getFullYear();
@@ -998,7 +1057,7 @@
 
     if (currentUser) {
       renderCurrentClassView();
-      if (String(currentUser.role).toLowerCase() === "admin") generateReport();
+      if (hasAdminPrivileges()) generateReport();
     }
   }
 
@@ -1068,6 +1127,7 @@
     const switcher = document.getElementById("classSwitcherBox");
     const classSelect = document.getElementById("classSelect");
     const reportClassFilter = document.getElementById("reportClassFilter");
+    const monitorClearBox = document.getElementById("monitorClearBox");
 
     classSelect.innerHTML = CLASS_LIST.map(c => `<option value="${c.code}">${c.label}</option>`).join("");
     reportClassFilter.innerHTML = `<option value="ALL">എല്ലാ ക്ലാസ്സുകളും (All Classes)</option>` +
@@ -1077,6 +1137,7 @@
       const matchedClass = CLASS_LIST.find(c => c.code === currentUser.classCode);
       activeClassCode = matchedClass ? matchedClass.code : CLASS_LIST[0].code;
       switcher.classList.add("hidden");
+      monitorClearBox.classList.add("hidden");
       document.getElementById("tabReports").classList.add("hidden");
       document.getElementById("roleTitle").textContent = `ടീച്ചർ ലോഗിൻ (${currentUser.username})`;
       callDateEl.min = today;
@@ -1087,16 +1148,18 @@
       activeClassCode = CLASS_LIST[0].code;
       classSelect.value = activeClassCode;
       switcher.classList.remove("hidden");
-      document.getElementById("tabReports").classList.add("hidden");
+      monitorClearBox.classList.remove("hidden");
+      document.getElementById("tabReports").classList.remove("hidden");
       document.getElementById("roleTitle").textContent = `മോണിറ്റർ ലോഗിൻ (${currentUser.username})`;
       callDateEl.removeAttribute("min");
       callDateEl.removeAttribute("max");
       callDateEl.disabled = false;
-      switchTab("attendance");
+      switchTab("reports");
     } else if (currentUser.role === "admin") {
       activeClassCode = CLASS_LIST[0].code;
       classSelect.value = activeClassCode;
       switcher.classList.remove("hidden");
+      monitorClearBox.classList.add("hidden");
       document.getElementById("tabReports").classList.remove("hidden");
       document.getElementById("roleTitle").textContent = `അഡ്മിൻ ലോഗിൻ (${currentUser.username})`;
       callDateEl.removeAttribute("min");
@@ -1212,6 +1275,49 @@
       `${getClassLabel(activeClassCode)} | തീയതി: ${selectedDate} | വിളിച്ചവർ: ${calledCount} / ${activeStudents.length}`;
   }
 
+  async function clearClassAttendanceForDate() {
+    if (!currentUser || currentUser.role !== "monitor") {
+      alert("ഈ സൗകര്യം മോണിറ്റർ ലോഗിനിൽ മാത്രമേ ലഭ്യമാകൂ.");
+      return;
+    }
+
+    const selectedDate = document.getElementById("callDate").value || todayStr();
+    const clsLabel = getClassLabel(activeClassCode);
+    const confirmed = confirm(
+      `${clsLabel} ക്ലാസ്സിലെ ${selectedDate} തീയതിയിലെ എല്ലാ ഫോൺവിളി ഹാജരും ഫീഡ്ബാക്കും ക്ലിയർ ചെയ്യണോ?`
+    );
+    if (!confirmed) return;
+
+    const classDateKey = `${activeClassCode}__${selectedDate}`;
+    addClearedKey(classDateKey);
+
+    appData.logs = appData.logs.filter(
+      l => !(String(l.classCode || "").trim().toUpperCase() === activeClassCode && String(l.date || "").trim() === selectedDate)
+    );
+    saveLogsOverride(appData.logs);
+
+    renderAttendanceTable();
+    populateDatesAndRender();
+    if (hasAdminPrivileges()) generateReport();
+
+    document.getElementById("attendanceStatus").textContent =
+      `${clsLabel} (${selectedDate}) ക്ലിയർ ചെയ്തു.`;
+
+    try {
+      await fetch(API_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "clearCallLogs",
+          classCode: activeClassCode,
+          date: selectedDate,
+          clearedBy: currentUser.username
+        })
+      });
+    } catch (e) {}
+  }
+
   function populateDatesAndRender() {
     const datesSet = new Set();
     appData.logs.forEach(l => {
@@ -1301,6 +1407,8 @@
     const description = document.getElementById(`desc_${studentId}`).value.trim();
     const nowTimestamp = formatTimestamp(new Date());
 
+    removeClearedKey(`${activeClassCode}__${selectedDate}`);
+
     stu.name = updatedName;
     stu.phone = updatedPhone;
     saveStudentsOverride(appData.students);
@@ -1332,7 +1440,7 @@
     renderAttendanceTable();
     populateDatesAndRender();
     renderStudentsList();
-    if (currentUser && String(currentUser.role).toLowerCase() === "admin") generateReport();
+    if (hasAdminPrivileges()) generateReport();
 
     document.getElementById("attendanceStatus").textContent =
       `${updatedName}-ന്റെ വിവരങ്ങൾ (${nowTimestamp}) സേവ് ചെയ്യുന്നു...`;
@@ -1416,7 +1524,7 @@
     renderAttendanceTable();
     populateDatesAndRender();
     renderStudentsList();
-    if (currentUser && String(currentUser.role).toLowerCase() === "admin") generateReport();
+    if (hasAdminPrivileges()) generateReport();
 
     document.getElementById("studentStatus").textContent =
       `${stu.name}-ന്റെ നില "${stu.isTC ? "Not Active" : "Active"}" എന്ന് മാറ്റി.`;
