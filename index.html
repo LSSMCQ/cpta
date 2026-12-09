@@ -111,6 +111,11 @@
       background: #fff;
       transition: border-color 0.2s, box-shadow 0.2s;
     }
+    input[readonly] {
+      background: #f3f4f6;
+      color: #374151;
+      cursor: not-allowed;
+    }
     input:focus, select:focus, textarea:focus {
       outline: none;
       border-color: var(--blue);
@@ -195,6 +200,16 @@
       font-weight: 700;
       color: var(--blue-dark);
     }
+    .view-only-pill {
+      display: inline-block;
+      background: #fee2e2;
+      color: var(--red-dark);
+      border: 1px solid #fca5a5;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
   </style>
 </head>
 <body>
@@ -247,18 +262,19 @@
 
       <!-- ROLE TABS -->
       <div class="tabs">
-        <button id="tabAttendance" class="tab-btn active" onclick="switchTab('attendance')">ഫോൺവിളി ഹാജർ &amp; ഫീഡ്ബാക്ക്</button>
+        <button id="tabAttendance" class="tab-btn active" onclick="switchTab('attendance')">ഇന്നത്തെ ഫോൺവിളി ഹാജർ</button>
+        <button id="tabHistory" class="tab-btn" onclick="switchTab('history')">കഴിഞ്ഞ ദിവസങ്ങൾ കാണുക (View)</button>
         <button id="tabStudents" class="tab-btn" onclick="switchTab('students')">കുട്ടികളുടെ വിവരങ്ങൾ ചേർക്കുക</button>
         <button id="tabReports" class="tab-btn hidden" onclick="switchTab('reports')">ദിവസത്തെ &amp; മാസത്തെ റിപ്പോർട്ട് (PDF)</button>
       </div>
     </div>
 
-    <!-- TAB 1: DAILY CALL ATTENDANCE + FEEDBACK -->
+    <!-- TAB 1: TODAY'S CALL ATTENDANCE ONLY (LOCKED TO TODAY) -->
     <div id="attendanceSection" class="card">
       <div class="grid-2">
         <div>
-          <label for="callDate">തീയതി തിരഞ്ഞെടുക്കുക:</label>
-          <input type="date" id="callDate" onchange="renderAttendanceTable()" />
+          <label for="callDate">ഇന്നത്തെ തീയതി (മാറ്റാൻ കഴിയില്ല):</label>
+          <input type="date" id="callDate" readonly />
         </div>
         <div style="display:flex; align-items:flex-end;">
           <div id="dailyCountBox" class="summary-strip" style="margin:0; width:100%;">
@@ -283,7 +299,40 @@
       <div id="attendanceStatus" class="status-msg"></div>
     </div>
 
-    <!-- TAB 2: ADD STUDENT -->
+    <!-- TAB 2: VIEW PAST DAYS ONLY (READ-ONLY) -->
+    <div id="historySection" class="card hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+        <h3 style="margin:0; color:var(--blue-dark);">കഴിഞ്ഞ ദിവസങ്ങളിലെ ഫോൺവിളി വിവരങ്ങൾ</h3>
+        <span class="view-only-pill">കാണാൻ മാത്രം (View Only - മാറ്റാൻ കഴിയില്ല)</span>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <label for="historyDateSelect">കഴിഞ്ഞ തീയതി തിരഞ്ഞെടുക്കുക:</label>
+          <select id="historyDateSelect" onchange="renderHistoryTable()"></select>
+        </div>
+        <div style="display:flex; align-items:flex-end;">
+          <div id="historyCountBox" class="summary-strip" style="margin:0; width:100%;">
+            തിരഞ്ഞെടുത്ത ദിവസത്തെ വിവരങ്ങൾ
+          </div>
+        </div>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th style="width:60px;">ക്രമം</th>
+            <th>കുട്ടിയുടെ പേര്</th>
+            <th>ഫോൺ നമ്പർ</th>
+            <th style="width:130px;">വിളിച്ചോ?</th>
+            <th>രക്ഷിതാക്കൾ സൂചിപ്പിച്ച പ്രധാന കാര്യങ്ങൾ / ഡിസ്ക്രിപ്ഷൻ</th>
+          </tr>
+        </thead>
+        <tbody id="historyBody"></tbody>
+      </table>
+    </div>
+
+    <!-- TAB 3: ADD STUDENT -->
     <div id="studentsSection" class="card hidden">
       <h3 style="margin-top:0; color:var(--blue-dark);">പുതിയ കുട്ടിയെ ചേർക്കുക (<span id="studentFormClassLabel"></span>)</h3>
       <div class="grid-2">
@@ -312,7 +361,7 @@
       </table>
     </div>
 
-    <!-- TAB 3: REPORTS & PDF (ADMIN) -->
+    <!-- TAB 4: REPORTS & PDF (ADMIN) -->
     <div id="reportsSection" class="card hidden">
       <h3 style="margin-top:0; color:var(--blue-dark);">റിപ്പോർട്ടുകൾ &amp; PDF ഡൗൺലോഡ്</h3>
 
@@ -385,11 +434,15 @@
   let currentReportTitle = "";
 
   function todayStr() {
-    return new Date().toISOString().split("T")[0];
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, "0");
+    const d = String(now.getDate()).padStart(2, "0");
+    return `${y}-${m}-${d}`;
   }
 
   function currentMonthStr() {
-    return new Date().toISOString().slice(0, 7);
+    return todayStr().slice(0, 7);
   }
 
   async function refreshData() {
@@ -516,26 +569,33 @@
 
   function switchTab(tabName) {
     document.getElementById("attendanceSection").classList.toggle("hidden", tabName !== "attendance");
+    document.getElementById("historySection").classList.toggle("hidden", tabName !== "history");
     document.getElementById("studentsSection").classList.toggle("hidden", tabName !== "students");
     document.getElementById("reportsSection").classList.toggle("hidden", tabName !== "reports");
 
     document.getElementById("tabAttendance").classList.toggle("active", tabName === "attendance");
+    document.getElementById("tabHistory").classList.toggle("active", tabName === "history");
     document.getElementById("tabStudents").classList.toggle("active", tabName === "students");
     document.getElementById("tabReports").classList.toggle("active", tabName === "reports");
 
+    if (tabName === "history") populatePastDatesAndRender();
     if (tabName === "reports") generateReport();
   }
 
   function renderCurrentClassView() {
     const label = getClassLabel(activeClassCode);
+    document.getElementById("callDate").value = todayStr();
     document.getElementById("activeClassBadge").textContent = `ക്ലാസ്സ്: ${label}`;
     document.getElementById("studentFormClassLabel").textContent = label;
     renderAttendanceTable();
+    populatePastDatesAndRender();
     renderStudentsList();
   }
 
   function renderAttendanceTable() {
-    const selectedDate = document.getElementById("callDate").value || todayStr();
+    const lockedToday = todayStr();
+    document.getElementById("callDate").value = lockedToday;
+
     const students = appData.students.filter(s => String(s.classCode).trim().toUpperCase() === activeClassCode);
     const tbody = document.getElementById("attendanceBody");
     tbody.innerHTML = "";
@@ -544,7 +604,7 @@
 
     students.forEach((stu, idx) => {
       const existingLog = appData.logs.find(
-        l => String(l.date) === selectedDate && String(l.studentId) === String(stu.id)
+        l => String(l.date) === lockedToday && String(l.studentId) === String(stu.id)
       );
       const isChecked = existingLog && String(existingLog.attended).toUpperCase() === "YES";
       if (isChecked) calledCount++;
@@ -572,11 +632,79 @@
     });
 
     document.getElementById("dailyCountBox").textContent =
-      `${getClassLabel(activeClassCode)} | തീയതി: ${selectedDate} | വിളിച്ചവരുടെ എണ്ണം: ${calledCount} / ${students.length}`;
+      `${getClassLabel(activeClassCode)} | ഇന്ന് (${lockedToday}) | വിളിച്ചവരുടെ എണ്ണം: ${calledCount} / ${students.length}`;
+  }
+
+  function populatePastDatesAndRender() {
+    const lockedToday = todayStr();
+    const pastDatesSet = new Set();
+
+    appData.logs.forEach(l => {
+      const d = String(l.date || "").trim();
+      const cls = String(l.classCode || "").trim().toUpperCase();
+      if (d && d < lockedToday && cls === activeClassCode) {
+        pastDatesSet.add(d);
+      }
+    });
+
+    const pastDates = Array.from(pastDatesSet).sort().reverse();
+    const selectEl = document.getElementById("historyDateSelect");
+
+    if (!pastDates.length) {
+      selectEl.innerHTML = `<option value="">കഴിഞ്ഞ ദിവസങ്ങളിലെ രേഖകൾ ഇല്ല</option>`;
+      document.getElementById("historyBody").innerHTML =
+        `<tr><td colspan="5" style="text-align:center; color:#6b7280;">ഈ ക്ലാസ്സിൽ കഴിഞ്ഞ ദിവസങ്ങളിലെ ഫോൺവിളി വിവരങ്ങൾ ലഭ്യമല്ല.</td></tr>`;
+      document.getElementById("historyCountBox").textContent =
+        `${getClassLabel(activeClassCode)} | കഴിഞ്ഞ ദിവസങ്ങൾ: 0`;
+      return;
+    }
+
+    const prevSelected = selectEl.value;
+    selectEl.innerHTML = pastDates.map(d => `<option value="${d}">${d}</option>`).join("");
+    if (pastDates.includes(prevSelected)) {
+      selectEl.value = prevSelected;
+    }
+    renderHistoryTable();
+  }
+
+  function renderHistoryTable() {
+    const selectedPastDate = document.getElementById("historyDateSelect").value;
+    const tbody = document.getElementById("historyBody");
+    const countBox = document.getElementById("historyCountBox");
+
+    if (!selectedPastDate) {
+      tbody.innerHTML = "";
+      return;
+    }
+
+    const students = appData.students.filter(s => String(s.classCode).trim().toUpperCase() === activeClassCode);
+    let calledCount = 0;
+
+    tbody.innerHTML = students.map((stu, idx) => {
+      const log = appData.logs.find(
+        l => String(l.date) === selectedPastDate && String(l.studentId) === String(stu.id)
+      );
+      const called = log && String(log.attended).toUpperCase() === "YES";
+      if (called) calledCount++;
+      const note = log && log.description ? log.description : "-";
+
+      return `
+        <tr>
+          <td>${idx + 1}</td>
+          <td><strong>${stu.name}</strong></td>
+          <td>${stu.phone}</td>
+          <td>${called ? "<strong style='color:#15803d;'>വിളിച്ചു (Yes)</strong>" : "<span style='color:#6b7280;'>ഇല്ല (No)</span>"}</td>
+          <td>${note}</td>
+        </tr>
+      `;
+    }).join("");
+
+    countBox.textContent =
+      `${getClassLabel(activeClassCode)} | തീയതി: ${selectedPastDate} | വിളിച്ചവർ: ${calledCount} / ${students.length} (View Only)`;
   }
 
   async function saveStudentLog(studentId, studentName, phone) {
-    const selectedDate = document.getElementById("callDate").value || todayStr();
+    const lockedToday = todayStr();
     const attended = document.getElementById(`chk_${studentId}`).checked;
     const description = document.getElementById(`desc_${studentId}`).value.trim();
 
@@ -588,7 +716,7 @@
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         action: "saveCallLog",
-        date: selectedDate,
+        date: lockedToday,
         classCode: activeClassCode,
         classLabel: getClassLabel(activeClassCode),
         studentId,
@@ -602,7 +730,7 @@
 
     setTimeout(async () => {
       await refreshData();
-      document.getElementById("attendanceStatus").textContent = `${studentName}-ന്റെ വിവരങ്ങൾ സേവ് ചെയ്തു.`;
+      document.getElementById("attendanceStatus").textContent = `${studentName}-ന്റെ ഇന്നത്തെ വിവരങ്ങൾ സേവ് ചെയ്തു.`;
     }, 800);
   }
 
