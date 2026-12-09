@@ -272,7 +272,7 @@
     <h2 style="margin-top:0; color:var(--red-dark);">ലോഗിൻ ചെയ്യുക</h2>
     <p style="font-size:0.88rem; color:#4b5563;">User ID നൽകുമ്പോൾ ക്ലാസ്സും വിഭാഗവും ഓട്ടോമാറ്റിക്കായി ലഭിക്കും</p>
     <label for="usernameInput">യൂസർനെയിം (User ID)</label>
-    <input type="text" id="usernameInput" placeholder="ഉദാ: 1a, 1b, 5c, monitor, hm" />
+    <input type="text" id="usernameInput" placeholder="ഉദാ: 1a, 2b, 3b, 5c, monitor, hm" />
     <label for="passwordInput">പാസ്‌വേഡ് (Password)</label>
     <input type="password" id="passwordInput" placeholder="പാസ്‌വേഡ് നൽകുക" />
     <button id="loginBtn" style="width:100%;" onclick="handleLogin()">ലോഗിൻ ചെയ്യുക</button>
@@ -466,7 +466,7 @@
 
 <script>
   const API_URL = "https://script.google.com/macros/s/AKfycbyn5RQnxR9O48WtvUxF-wFpL5eOcOviKlFUhWJ0YEJ_lMGs7o_0IhZ3-scj6XGNMkF-9Q/exec";
-  const STORAGE_KEY = "amlps_kc_students_v4";
+  const STORAGE_KEY = "amlps_kc_students_v5";
   const LOGS_STORAGE_KEY = "amlps_kc_logs_v2";
 
   const SCHOOL_PHOTO_URL = "amlpskc.jpeg";
@@ -576,6 +576,47 @@
       ["5934", "NASEEF MUHAMMED KALATHODI"],
       ["5965", "TABARAK MANSUR"]
     ],
+    "2B": [
+      ["5911", "ASMA RIZA V K"],
+      ["5913", "AYISHA MARHA K K"],
+      ["5914", "AYISHA NAZAHA K T"],
+      ["5915", "AYISHA ZEHRA C P"],
+      ["5919", "FAHIMA NASIRIN M V"],
+      ["5916", "FATHIMA FILZA P P"],
+      ["5917", "FATHIMA HALNA K"],
+      ["5918", "FATHIMA LAIBA K P"],
+      ["5922", "FATHIMA MEHANIYA A M"],
+      ["5921", "FATHIMA NAULA P P"],
+      ["5920", "FATHIMA NIDHA C V"],
+      ["5926", "FATHIMA NIHALA A"],
+      ["5923", "FATHIMA RIZWA P"],
+      ["5924", "FATHIMA SHAHZIN A"],
+      ["5925", "FATHIMA SHERIN VAKAYIL"],
+      ["5927", "FATHIMATH ZUHRA EDAYATT"],
+      ["5928", "FELLA K T"],
+      ["5932", "IFZA FATHIMA P T"],
+      ["5930", "JEZA MEHAK K T"],
+      ["5933", "LIYA MARIYAM"],
+      ["5961", "RAYANA FATHIMA M T"],
+      ["5952", "RIYA MEHARIN K"],
+      ["5955", "THOIBA K T"],
+      ["5905", "ABDUL HANI K"],
+      ["5963", "ARUSH C P"],
+      ["5931", "HISHAM RAHIMAN ALLIPPARA"],
+      ["5936", "MOHAMMED RAZAN V K"],
+      ["5938", "MUHAMMAD ZAYAN T"],
+      ["5942", "MUHAMMED AZMIL A"],
+      ["5943", "MUHAMMED FAYAN K"],
+      ["5944", "MUHAMMED HASHIM K P"],
+      ["5945", "MUHAMMED HYZIN K P"],
+      ["5946", "MUHAMMED MAZIN THOTTOLI"],
+      ["5948", "MUHAMMED RABEEH KOTTAPARAMBIL"],
+      ["5939", "MUHAMMED RABEEH P K"],
+      ["5950", "MUHAMMED RIHAN A"],
+      ["5969", "MUHAMMED UWAISE C P"],
+      ["5959", "MUHAMMED ZAYAN T"],
+      ["5954", "SHIBILE SHAN P P"]
+    ],
     "3A": [
       ["5894", "ADIYA A T"],
       ["5839", "ANFA P"],
@@ -590,6 +631,42 @@
       ["5895", "MUHAMMED NASIM"],
       ["5882", "MUHAMMED RAHZAN T"],
       ["5862", "NAZAL SHAN M"]
+    ],
+    "3B": [
+      ["5842", "AIYSHA ANOON P T"],
+      ["5838", "AJMILA K"],
+      ["5840", "ANFA FATHIMA P P"],
+      ["5960", "AYISHA NAJWAAN K"],
+      ["5843", "FATHIMA AMNA E K"],
+      ["5844", "FATHIMA AZMI A"],
+      ["5890", "FATHIMA JAZA C P"],
+      ["5847", "FATHIMA SANHA A N"],
+      ["5877", "FATHIMA SHANZA V A"],
+      ["5848", "FELLA AMRIN M K"],
+      ["5851", "ISHA MEHARIN M"],
+      ["5852", "ISHAL V K"],
+      ["5853", "JAZHA FATHIMA M T"],
+      ["5861", "NAJAL FATHIMA K"],
+      ["5891", "NAJVA MARIYAM T P"],
+      ["5863", "NOOHA RAFI C P"],
+      ["5865", "SANHA JAHAN P K"],
+      ["5864", "SANHA P"],
+      ["5887", "SHAZA MEHR V K"],
+      ["5881", "ZAHRA BATHOOL K T"],
+      ["5884", "ADHYUTH V"],
+      ["5888", "HADI MUHAMMED V K"],
+      ["5850", "IHAN LATHEEF C"],
+      ["5854", "MOIDEEN ANFAS E K"],
+      ["5859", "MUHAMMAD NIHAL A P"],
+      ["5968", "MUHAMMED HAMDAN K T"],
+      ["5855", "MUHAMMED JASIM P"],
+      ["5856", "MUHAMMED MINAN M C"],
+      ["5879", "MUHAMMED MINHAL M"],
+      ["5858", "MUHAMMED NASIH T"],
+      ["5893", "MUHAMMED RAZAL K"],
+      ["6014", "MUHAMMED SWALAH K P"],
+      ["5860", "MUHAMMED ZIYAN T K"],
+      ["5866", "SHABIN K P"]
     ],
     "4A": [
       ["5801", "FUVAITHIMA E"],
@@ -715,9 +792,11 @@
     const list = [];
     Object.keys(RAW_CLASS_ROSTERS).forEach(cls => {
       RAW_CLASS_ROSTERS[cls].forEach(([adm, name], index) => {
+        const cleanAdm = String(adm || "").trim();
+        const uniqueSuffix = cleanAdm ? `${cleanAdm}_${index + 1}` : `${index + 1}`;
         list.push({
-          id: `${cls}_${adm || (index + 1)}`,
-          admNo: adm || "",
+          id: `${cls}_${uniqueSuffix}`,
+          admNo: cleanAdm,
           classCode: cls,
           name: name,
           phone: "",
