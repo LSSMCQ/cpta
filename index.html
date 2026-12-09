@@ -3,590 +3,1271 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AMLPS KARIPPUR CHIRAYIL — ഫോൺവിളി & ഫീഡ്ബാക്ക് സിസ്റ്റം</title>
+  <title>AMLPS KARIPPUR CHIRAYIL - Phone Call Tracker</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
   <style>
     :root {
-      --bg: #fff5f8;
+      --blue: #1d4ed8;
+      --blue-dark: #1e3a8a;
+      --red: #dc2626;
+      --red-dark: #991b1b;
+      --pink: #ec4899;
+      --pink-soft: #fdf2f8;
+      --bg: linear-gradient(135deg, #eff6ff 0%, #fdf2f8 50%, #fef2f2 100%);
       --card: #ffffff;
-      --primary: #d81b60;
-      --primary-dark: #ad1457;
-      --primary-soft: #fce4ec;
-      --border: #f4b6cc;
-      --text: #222222;
-      --muted: #666666;
-      --success: #1b5e20;
-      --success-bg: #e8f5e9;
-      --warn: #6a1b9a;
-      --warn-bg: #f3e5f5;
+      --text: #1f2937;
+      --border: #e5e7eb;
     }
+    * { box-sizing: border-box; font-family: "Segoe UI", "Noto Sans Malayalam", system-ui, sans-serif; }
+    body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--text); }
 
-    * { box-sizing: border-box; }
-
-    body {
+    .school-banner {
+      position: relative;
+      max-height: 240px;
+      overflow: hidden;
+      background: linear-gradient(120deg, var(--blue-dark), var(--red), var(--pink));
+      box-shadow: 0 4px 16px rgba(29, 78, 216, 0.18);
+    }
+    .school-banner img.banner-img {
+      width: 100%;
+      height: 240px;
+      object-fit: cover;
+      display: block;
+      opacity: 0.78;
+    }
+    .banner-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(30, 58, 138, 0.86), rgba(236, 72, 153, 0.28), rgba(220, 38, 38, 0.25));
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 18px 24px;
+      color: #fff;
+    }
+    .banner-overlay h1 {
       margin: 0;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Malayalam", sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      padding: 16px;
+      font-size: 1.5rem;
+      letter-spacing: 0.5px;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+    }
+    .banner-overlay p {
+      margin: 5px 0 0;
+      font-size: 0.96rem;
+      color: #fbcfe8;
+      font-weight: 600;
     }
 
-    .container {
-      max-width: 1200px;
-      margin: 0 auto;
+    .sub-header {
+      background: linear-gradient(90deg, var(--blue), var(--red), var(--pink));
+      color: #fff;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      box-shadow: 0 3px 10px rgba(236, 72, 153, 0.2);
+    }
+    .sub-header img.logo-img {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: #fff;
+      border: 3px solid #fbcfe8;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+    }
+    .sub-header-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
     }
 
-    .header-card, .card {
+    .container { max-width: 1220px; margin: 24px auto; padding: 0 16px; }
+    .card {
       background: var(--card);
-      border: 1.5px solid var(--border);
       border-radius: 16px;
-      padding: 18px 20px;
-      margin-bottom: 18px;
-      box-shadow: 0 4px 14px rgba(216, 27, 96, 0.06);
+      padding: 22px;
+      box-shadow: 0 8px 24px rgba(29, 78, 216, 0.08);
+      margin-bottom: 20px;
+      border: 1px solid #fbcfe8;
+      border-top: 5px solid var(--pink);
     }
-
-    .top-bar {
+    .login-box {
+      max-width: 420px;
+      margin: 32px auto;
+      border-top-color: var(--red);
+      box-shadow: 0 10px 28px rgba(236, 72, 153, 0.14);
+    }
+    label { display: block; font-weight: 600; margin-bottom: 6px; font-size: 0.92rem; color: var(--blue-dark); }
+    input, select, textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1.5px solid #f9a8d4;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      margin-bottom: 10px;
+      background: #fff;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    input[readonly], input:disabled {
+      background: #f3f4f6;
+      color: #374151;
+      cursor: not-allowed;
+    }
+    .cell-input {
+      margin-bottom: 0;
+      padding: 7px 9px;
+      font-size: 0.88rem;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.14);
+    }
+    textarea { min-height: 56px; resize: vertical; margin-bottom: 0; }
+    button {
+      background: linear-gradient(90deg, var(--blue), var(--pink), var(--red));
+      color: #fff;
+      border: none;
+      padding: 9px 15px;
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.92rem;
+      box-shadow: 0 3px 10px rgba(220, 38, 38, 0.2);
+      transition: transform 0.15s, opacity 0.2s;
+    }
+    button:hover { opacity: 0.94; transform: translateY(-1px); }
+    button.secondary-btn {
+      background: linear-gradient(90deg, #374151, #1e3a8a);
+      box-shadow: none;
+    }
+    button.danger-btn {
+      background: linear-gradient(90deg, #b91c1c, #dc2626);
+      box-shadow: 0 3px 10px rgba(185, 28, 28, 0.25);
+    }
+    button.pdf-btn {
+      background: linear-gradient(90deg, var(--red), var(--pink));
+    }
+    .topbar {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
-      align-items: center;
+      align-items: flex-start;
       gap: 12px;
+      margin-bottom: 18px;
     }
-
-    .school-title {
-      margin: 0;
-      font-size: 1.25rem;
-      color: var(--primary-dark);
+    .role-heading-group {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
     }
-
-    .badge {
+    .class-badge {
       display: inline-block;
-      background: var(--primary-soft);
-      color: var(--primary-dark);
-      border: 1px solid var(--border);
-      padding: 5px 12px;
+      background: linear-gradient(90deg, #dbeafe, #fce7f3, #fee2e2);
+      color: var(--red-dark);
+      border: 1px solid #f472b6;
+      padding: 6px 14px;
       border-radius: 999px;
       font-weight: 700;
-      font-size: 0.9rem;
+      font-size: 1rem;
     }
-
-    .login-box {
-      max-width: 420px;
-      margin: 40px auto;
+    .allot-box {
+      margin: 14px 0;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: #eff6ff;
+      border: 1.5px solid #93c5fd;
     }
-
-    .form-group {
-      margin-bottom: 14px;
+    .allot-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+      margin-top: 10px;
     }
-
-    label {
-      display: block;
-      font-weight: 700;
-      margin-bottom: 6px;
-      color: var(--primary-dark);
+    .allot-card {
+      background: #ffffff;
+      border: 1px solid #bfdbfe;
+      border-radius: 12px;
+      padding: 12px;
     }
-
-    input[type="text"],
-    input[type="password"],
-    input[type="date"],
-    select,
-    textarea {
-      width: 100%;
-      padding: 10px 12px;
-      border: 1.5px solid var(--border);
-      border-radius: 10px;
-      font-size: 0.98rem;
-      background: #fff;
-      color: var(--text);
-    }
-
-    textarea {
-      min-height: 54px;
-      resize: vertical;
-    }
-
-    button {
-      border: none;
-      border-radius: 10px;
-      padding: 10px 16px;
-      font-weight: 700;
-      font-size: 0.95rem;
-      cursor: pointer;
-      transition: opacity 0.15s ease;
-    }
-
-    button:hover { opacity: 0.92; }
-
-    .btn-primary {
-      background: linear-gradient(135deg, #ec407a, #c2185b);
-      color: #fff;
-    }
-
-    .btn-outline {
-      background: #fff;
-      color: var(--primary-dark);
-      border: 1.5px solid var(--border);
-    }
-
-    .btn-dark {
-      background: #2c3e50;
-      color: #fff;
-    }
-
-    .nav-tabs {
+    .class-checks {
       display: flex;
       flex-wrap: wrap;
-      gap: 10px;
-      margin-top: 14px;
+      gap: 8px;
+      margin: 8px 0 12px;
     }
-
-    .nav-tabs button.active {
-      background: linear-gradient(135deg, #ec407a, #c2185b);
-      color: #fff;
-      border-color: transparent;
+    .class-check-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #fdf2f8;
+      border: 1px solid #f9a8d4;
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--blue-dark);
+      cursor: pointer;
+      margin: 0;
     }
-
-    .controls-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 14px;
-      align-items: end;
-      margin-bottom: 14px;
+    .class-check-item input {
+      width: auto;
+      margin: 0;
     }
-
-    .summary-pill {
-      display: inline-block;
-      background: var(--primary-soft);
-      border: 1.5px solid var(--primary);
-      color: var(--primary-dark);
-      padding: 8px 16px;
-      border-radius: 12px;
-      font-weight: 700;
-      margin-bottom: 14px;
-    }
-
     .table-wrap {
       width: 100%;
       overflow-x: auto;
-      border: 1px solid var(--border);
-      border-radius: 12px;
+      -webkit-overflow-scrolling: touch;
     }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      min-width: 780px;
-      background: #fff;
-    }
-
-    th {
-      background: #fce4ec;
-      color: var(--primary-dark);
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; border-radius: 10px; overflow: hidden; min-width: 820px; }
+    th, td {
+      border: 1px solid #fbcfe8;
+      padding: 9px;
       text-align: left;
-      padding: 12px;
-      border-bottom: 1.5px solid var(--border);
-      font-size: 0.92rem;
-    }
-
-    td {
-      padding: 10px 12px;
-      border-bottom: 1px solid #f6d5e0;
       vertical-align: middle;
-      font-size: 0.94rem;
+      font-size: 0.9rem;
     }
-
-    .status-yes {
-      background: var(--success-bg);
-      color: var(--success);
-      padding: 4px 10px;
-      border-radius: 999px;
+    th {
+      background: linear-gradient(90deg, #dbeafe, #fce7f3);
+      color: var(--blue-dark);
       font-weight: 700;
-      font-size: 0.85rem;
-      display: inline-block;
     }
-
-    .status-fb {
-      background: var(--warn-bg);
-      color: var(--warn);
-      padding: 4px 10px;
+    tr:nth-child(even) td { background: #fffafd; }
+    tr.not-active-row td { background: #fef2f2; opacity: 0.9; }
+    .not-active-badge {
+      display: inline-block;
+      background: #fee2e2;
+      color: #b91c1c;
+      border: 1px solid #fca5a5;
+      padding: 3px 9px;
       border-radius: 999px;
+      font-size: 0.78rem;
       font-weight: 700;
-      font-size: 0.85rem;
-      display: inline-block;
     }
-
-    .toast {
-      position: fixed;
-      bottom: 18px;
-      right: 18px;
-      background: #222;
+    .active-badge {
+      display: inline-block;
+      background: #dcfce7;
+      color: #15803d;
+      border: 1px solid #86efac;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+    .arabic-badge {
+      display: inline-block;
+      background: #ede9fe;
+      color: #5b21b6;
+      border: 1px solid #c4b5fd;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+    .ts-text {
+      font-size: 0.82rem;
+      color: #1e3a8a;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .tabs { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+    .tab-btn {
+      background: #fce7f3;
+      color: var(--blue-dark);
+      box-shadow: none;
+      border: 1px solid #f9a8d4;
+    }
+    .tab-btn.active {
+      background: linear-gradient(90deg, var(--blue), var(--pink), var(--red));
       color: #fff;
-      padding: 12px 18px;
-      border-radius: 12px;
-      font-weight: 600;
-      z-index: 9999;
-      display: none;
-      max-width: 360px;
+      border-color: transparent;
     }
-
     .hidden { display: none !important; }
-
-    .checkbox-group {
+    .status-msg { font-size: 0.9rem; color: var(--pink); font-weight: 700; margin-top: 8px; }
+    .summary-strip {
       display: flex;
+      gap: 16px;
       flex-wrap: wrap;
-      gap: 12px;
-      margin: 10px 0 14px;
+      background: linear-gradient(90deg, #eff6ff, var(--pink-soft));
+      border: 1.5px solid #f472b6;
+      padding: 12px 16px;
+      border-radius: 10px;
+      margin: 12px 0;
+      font-weight: 700;
+      color: var(--blue-dark);
     }
-
-    .checkbox-group label {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      margin: 0;
-      font-weight: 600;
-      color: var(--text);
-      background: #fff8fa;
-      border: 1px solid var(--border);
-      padding: 6px 10px;
-      border-radius: 8px;
-    }
-
-    @media print {
-      .no-print { display: none !important; }
-      body { background: #fff; padding: 0; }
-      .header-card, .card { box-shadow: none; border: 1px solid #ccc; }
+    @media (max-width: 600px) {
+      .card { padding: 16px; border-radius: 14px; }
+      .banner-overlay h1 { font-size: 1.2rem; }
+      .sub-header-title { font-size: 1rem; }
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <!-- LOGIN VIEW -->
-    <div id="loginView" class="card login-box">
-      <h2 class="school-title" style="text-align:center;">AMLPS KARIPPUR CHIRAYIL</h2>
-      <p style="text-align:center; color:var(--muted); margin-top:4px;">ഫോൺവിളി ഹാജർ &amp; ഫീഡ്ബാക്ക് ലോഗിൻ</p>
 
-      <div class="form-group">
-        <label for="loginUser">യൂസർനെയിം (Username)</label>
-        <input type="text" id="loginUser" placeholder="ഉദാ: t4a, hm, monitor, frc" autocomplete="username" />
+<div class="school-banner" id="schoolBannerBox">
+  <img id="schoolBannerImg" class="banner-img" src="amlpskc.jpeg" alt="AMLPS Karippur Chirayil" onerror="this.style.display='none'" />
+  <div class="banner-overlay">
+    <h1>A.M.L.P SCHOOL KARIPPUR CHIRAYIL</h1>
+    <p>വിദ്യാർത്ഥികളുടെ ഗൃഹസമ്പർക്ക ഫോൺവിളി ഹാജർ &amp; ഫീഡ്ബാക്ക് സംവിധാനം</p>
+  </div>
+</div>
+
+<div class="sub-header">
+  <img id="schoolLogoImg" class="logo-img" src="amlpskclogo.png" alt="School Logo" onerror="this.style.display='none'" />
+  <div class="sub-header-title">ഫോൺ വിളി ഹാജർ &amp; ഫീഡ്ബാക്ക് പോർട്ടൽ</div>
+</div>
+
+<div class="container">
+  <!-- LOGIN VIEW -->
+  <div id="loginView" class="card login-box">
+    <h2 style="margin-top:0; color:var(--red-dark);">ലോഗിൻ ചെയ്യുക</h2>
+    <p style="font-size:0.88rem; color:#4b5563;">User ID നൽകുമ്പോൾ ക്ലാസ്സും വിഭാഗവും ഓട്ടോമാറ്റിക്കായി ലഭിക്കും</p>
+    <label for="usernameInput">യൂസർനെയിം (User ID)</label>
+    <input type="text" id="usernameInput" placeholder="നിങ്ങളുടെ യൂസർനെയിം" />
+    <label for="passwordInput">പാസ്‌വേഡ് (Password)</label>
+    <input type="password" id="passwordInput" placeholder="പാസ്‌വേഡ് നൽകുക" />
+    <button id="loginBtn" style="width:100%;" onclick="handleLogin()">ലോഗിൻ ചെയ്യുക</button>
+    <div id="loginError" style="color:var(--red); margin-top:10px; font-weight:600;"></div>
+  </div>
+
+  <!-- MAIN DASHBOARD VIEW -->
+  <div id="dashboardView" class="hidden">
+    <div class="card">
+      <div class="topbar">
+        <div class="role-heading-group">
+          <span id="roleTitle" style="font-size:1.15rem; font-weight:700; color:var(--blue-dark);"></span>
+          <span id="activeClassBadge" class="class-badge"></span>
+        </div>
+        <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+          <button class="secondary-btn" onclick="refreshData()">പുതുക്കുക (Sync)</button>
+          <button class="secondary-btn" onclick="logout()">ലോഗ് ഔട്ട്</button>
+        </div>
       </div>
 
-      <div class="form-group">
-        <label for="loginPass">പാസ്‌വേഡ് (Password)</label>
-        <input type="password" id="loginPass" placeholder="പാസ്‌വേഡ് നൽകുക" autocomplete="current-password" />
+      <!-- ARABIC TEACHER CLASS ALLOTMENT BOX (MONITOR LOGIN ONLY) -->
+      <div id="arabicAllotBox" class="allot-box hidden">
+        <div style="font-weight:700; color:var(--blue-dark); font-size:0.98rem;">
+          അറബിക് ടീച്ചർ ക്ലാസ്സ് അലോട്ട്‌മെന്റ് (frc &amp; whc — ഒന്നിലധികം ക്ലാസ്സുകൾ തിരഞ്ഞെടുക്കാം)
+        </div>
+        <div class="allot-grid">
+          <div class="allot-card">
+            <div style="font-weight:700; color:var(--red-dark); margin-bottom:4px;">അറബിക് ടീച്ചർ: frc</div>
+            <div id="allotChecks_frc" class="class-checks"></div>
+            <button onclick="saveArabicAllotment('frc')">frc അലോട്ട് സേവ് ചെയ്യുക</button>
+          </div>
+          <div class="allot-card">
+            <div style="font-weight:700; color:var(--red-dark); margin-bottom:4px;">അറബിക് ടീച്ചർ: whc</div>
+            <div id="allotChecks_whc" class="class-checks"></div>
+            <button onclick="saveArabicAllotment('whc')">whc അലോട്ട് സേവ് ചെയ്യുക</button>
+          </div>
+        </div>
+        <div id="allotStatus" class="status-msg"></div>
       </div>
 
-      <button class="btn-primary" style="width:100%;" onclick="handleLogin()">ലോഗിൻ ചെയ്യുക</button>
-      <p id="loginError" style="color:#c62828; font-weight:700; margin-top:10px; text-align:center;"></p>
+      <!-- CLASS SELECTOR FOR MONITOR / ADMIN / ARABIC TEACHER -->
+      <div id="classSwitcherBox" class="hidden" style="margin-bottom:14px;">
+        <label for="classSelect" id="classSelectLabel">ക്ലാസ്സ് തിരഞ്ഞെടുക്കുക:</label>
+        <select id="classSelect" onchange="onClassSwitch()" style="max-width:320px;"></select>
+      </div>
+
+      <!-- ROLE TABS -->
+      <div class="tabs">
+        <button id="tabAttendance" class="tab-btn active" onclick="switchTab('attendance')">ഫോൺവിളി ഹാജർ &amp; ഫീഡ്ബാക്ക്</button>
+        <button id="tabHistory" class="tab-btn" onclick="switchTab('history')">കഴിഞ്ഞ ദിവസങ്ങൾ (View)</button>
+        <button id="tabStudents" class="tab-btn" onclick="switchTab('students')">കുട്ടികളുടെ ലിസ്റ്റ് &amp; പുതിയ കുട്ടിയെ ചേർക്കുക</button>
+        <button id="tabReports" class="tab-btn hidden" onclick="switchTab('reports')">അഡ്മിൻ റിപ്പോർട്ട് &amp; ഫീഡ്ബാക്ക് (PDF)</button>
+      </div>
     </div>
 
-    <!-- APP VIEW -->
-    <div id="appView" class="hidden">
-      <div class="header-card no-print">
-        <div class="top-bar">
-          <div>
-            <h2 class="school-title">AMLPS KARIPPUR CHIRAYIL</h2>
-            <div style="margin-top:6px;">
-              <span class="badge" id="activeRoleBadge">ക്ലാസ്സ്: -</span>
-              <span id="syncIndicator" style="margin-left:10px; font-size:0.9rem; color:var(--muted);">തയ്യാറാണ്</span>
-            </div>
-          </div>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button class="btn-outline" onclick="syncFromSheet(true)">പുതുക്കുക (Sync)</button>
-            <button class="btn-dark" onclick="handleLogout()">ലോഗൗട്ട്</button>
-          </div>
+    <!-- TAB 1: DAILY ENTRY PAGE -->
+    <div id="attendanceSection" class="card">
+      <div class="grid-2">
+        <div>
+          <label for="callDate">തീയതി:</label>
+          <input type="date" id="callDate" onchange="onCallDateChange()" />
         </div>
-
-        <div class="form-group" style="max-width:260px; margin-top:14px; margin-bottom:4px;">
-          <label for="classSelector">ക്ലാസ്സ് തിരഞ്ഞെടുക്കുക:</label>
-          <select id="classSelector" onchange="onClassSelectorChange()"></select>
-        </div>
-
-        <div class="nav-tabs" id="navTabs">
-          <button id="tabEntryBtn" class="btn-primary active" onclick="switchTab('entry')">ഫോൺവിളി ഹാജർ &amp; ഫീഡ്ബാക്ക്</button>
-          <button id="tabHistoryBtn" class="btn-outline" onclick="switchTab('history')">കഴിഞ്ഞ ദിവസങ്ങൾ (View)</button>
-          <button id="tabStudentsBtn" class="btn-outline" onclick="switchTab('students')">കുട്ടികളുടെ ലിസ്റ്റ് &amp; പുതിയ കുട്ടിയെ ചേർക്കുക</button>
-          <button id="tabReportBtn" class="btn-outline" onclick="switchTab('report')">അഡ്മിൻ റിപ്പോർട്ട് &amp; ഫീഡ്ബാക്ക് (PDF)</button>
-          <button id="tabAllotmentBtn" class="btn-outline hidden" onclick="switchTab('allotment')">അറബിക് ക്ലാസ്സ് അലോട്ട്മെന്റ്</button>
+        <div style="display:flex; align-items:flex-end;">
+          <div id="dailyCountBox" class="summary-strip" style="margin:0; width:100%;">
+            ഇന്ന് വിളിച്ചവരുടെ എണ്ണം: 0
+          </div>
         </div>
       </div>
 
-      <!-- TAB 1: DAILY CALL ENTRY -->
-      <div id="tabEntry" class="card">
-        <div class="controls-grid no-print">
-          <div class="form-group" style="margin:0;">
-            <label for="entryDate">തീയതി:</label>
-            <input type="date" id="entryDate" onchange="renderEntryTable()" />
-          </div>
+      <div id="monitorClearBox" class="hidden" style="margin:12px 0; padding:12px 14px; background:#fef2f2; border:1.5px solid #fca5a5; border-radius:12px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
+        <span style="font-size:0.88rem; color:#991b1b; font-weight:600;">
+          ട്രയൽ എൻട്രികൾ ഒഴിവാക്കാൻ: തിരഞ്ഞെടുത്ത ക്ലാസ്സിന്റെയും തീയതിയുടെയും ഹാജർ &amp; ഫീഡ്ബാക്ക് ക്ലിയർ ചെയ്യാം.
+        </span>
+        <button class="danger-btn" onclick="clearClassAttendanceForDate()">Clear Attendance &amp; Feedback</button>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:55px;">ക്രമം</th>
+              <th style="min-width:210px;">കുട്ടിയുടെ പേര് (Edit ചെയ്യാം)</th>
+              <th style="width:145px;">ഫോൺ നമ്പർ</th>
+              <th style="width:110px;">വിളിച്ചോ?</th>
+              <th>രക്ഷിതാക്കൾ സൂചിപ്പിച്ച പ്രധാന കാര്യങ്ങൾ / ഡിസ്ക്രിപ്ഷൻ</th>
+              <th style="width:95px;">സേവ്</th>
+            </tr>
+          </thead>
+          <tbody id="attendanceBody"></tbody>
+        </table>
+      </div>
+      <div id="attendanceStatus" class="status-msg"></div>
+    </div>
+
+    <!-- TAB 2: VIEW PAST DAYS (READ-ONLY VIEW FOR ALL CLASSES INCLUDING PHONE NUMBERS) -->
+    <div id="historySection" class="card hidden">
+      <h3 style="margin-top:0; color:var(--blue-dark);">കഴിഞ്ഞ ദിവസങ്ങളിലെ ഫോൺവിളി വിവരങ്ങൾ (View)</h3>
+
+      <div class="grid-2">
+        <div id="historyClassFilterWrap" class="hidden">
+          <label for="historyClassSelect">ക്ലാസ്സ് തിരഞ്ഞെടുക്കുക (എല്ലാ ക്ലാസ്സുകളുടെയും ഫോൺ നമ്പർ ഉൾപ്പെടെ View ചെയ്യാം):</label>
+          <select id="historyClassSelect" onchange="onHistoryClassChange()"></select>
         </div>
-
-        <div class="summary-pill" id="entrySummary">4A - SMC | തീയതി: - | വിളിച്ചവർ: 0 / 0</div>
-
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th style="width:60px;">ക്രമം</th>
-                <th>കുട്ടിയുടെ പേര് (Edit ചെയ്യാം)</th>
-                <th style="width:170px;">ഫോൺ നമ്പർ</th>
-                <th style="width:120px;">വിളിച്ചോ?</th>
-                <th>രക്ഷിതാക്കൾ സൂചിപ്പിച്ച പ്രധാന കാര്യങ്ങൾ / ഡിസ്ക്രിപ്ഷൻ</th>
-                <th style="width:110px;">സേവ്</th>
-              </tr>
-            </thead>
-            <tbody id="entryTableBody"></tbody>
-          </table>
+        <div>
+          <label for="historyDateSelect">തീയതി തിരഞ്ഞെടുക്കുക:</label>
+          <select id="historyDateSelect" onchange="renderHistoryTable()"></select>
+        </div>
+        <div style="display:flex; align-items:flex-end;">
+          <div id="historyCountBox" class="summary-strip" style="margin:0; width:100%;">
+            തിരഞ്ഞെടുത്ത ദിവസത്തെ വിവരങ്ങൾ
+          </div>
         </div>
       </div>
 
-      <!-- TAB 2: HISTORY VIEW -->
-      <div id="tabHistory" class="card hidden">
-        <h3>കഴിഞ്ഞ ദിവസങ്ങളിലെ എൻട്രികൾ</h3>
-        <div class="controls-grid no-print">
-          <div class="form-group" style="margin:0;">
-            <label for="historyDate">തീയതി തിരഞ്ഞെടുക്കുക:</label>
-            <input type="date" id="historyDate" onchange="renderHistoryTable()" />
-          </div>
-        </div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>ക്രമം</th>
-                <th>കുട്ടിയുടെ പേര്</th>
-                <th>ഫോൺ</th>
-                <th>വിളിച്ചോ?</th>
-                <th>Timestamp</th>
-                <th>ഫീഡ്ബാക്ക് / ഡിസ്ക്രിപ്ഷൻ</th>
-                <th>രേഖപ്പെടുത്തിയത്</th>
-              </tr>
-            </thead>
-            <tbody id="historyTableBody"></tbody>
-          </table>
-        </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:55px;">ക്രമം</th>
+              <th>കുട്ടിയുടെ പേര്</th>
+              <th>ഫോൺ നമ്പർ</th>
+              <th style="width:115px;">നില</th>
+              <th style="width:110px;">വിളിച്ചോ?</th>
+              <th style="width:120px;">രേഖപ്പെടുത്തിയത്</th>
+              <th style="width:165px;">Timestamp (സമയം)</th>
+              <th>രക്ഷിതാക്കൾ സൂചിപ്പിച്ച പ്രധാന കാര്യങ്ങൾ / ഡിസ്ക്രിപ്ഷൻ</th>
+            </tr>
+          </thead>
+          <tbody id="historyBody"></tbody>
+        </table>
       </div>
+    </div>
 
-      <!-- TAB 3: STUDENTS -->
-      <div id="tabStudents" class="card hidden">
-        <h3>കുട്ടികളുടെ ലിസ്റ്റ് &amp; പുതിയ കുട്ടിയെ ചേർക്കുക</h3>
-        <div class="controls-grid no-print">
-          <div class="form-group" style="margin:0;">
-            <label for="newStudentName">കുട്ടിയുടെ പേര്</label>
-            <input type="text" id="newStudentName" placeholder="പൂർണ്ണമായ പേര്" />
-          </div>
-          <div class="form-group" style="margin:0;">
-            <label for="newStudentAdmNo">അഡ്മിഷൻ നമ്പർ</label>
-            <input type="text" id="newStudentAdmNo" placeholder="Adm No" />
-          </div>
-          <div class="form-group" style="margin:0;">
-            <label for="newStudentPhone">ഫോൺ നമ്പർ</label>
-            <input type="text" id="newStudentPhone" placeholder="98XXXXXXXX" />
-          </div>
-          <div class="form-group" style="margin:0;">
-            <label for="newStudentStatus">സ്റ്റാറ്റസ്</label>
-            <select id="newStudentStatus">
-              <option value="Active">Active</option>
-              <option value="TC">TC</option>
-            </select>
-          </div>
+    <!-- TAB 3: ADD NEW STUDENT & STUDENT LIST (TC / NOT ACTIVE MANAGED HERE) -->
+    <div id="studentsSection" class="card hidden">
+      <h3 style="margin-top:0; color:var(--blue-dark);">പുതിയ കുട്ടിയെ ചേർക്കുക (<span id="studentFormClassLabel"></span>)</h3>
+      <div class="grid-2">
+        <div>
+          <label for="newStudentAdm">അഡ്മിഷൻ നമ്പർ (ഐച്ഛികം)</label>
+          <input type="text" id="newStudentAdm" placeholder="ഉദാ: 6020" />
         </div>
-        <button class="btn-primary no-print" style="margin-bottom:16px;" onclick="handleAddStudent()">കുട്ടിയെ ചേർക്കുക</button>
-
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>ക്രമം</th>
-                <th>Student ID</th>
-                <th>Adm No</th>
-                <th>പേര്</th>
-                <th>ഫോൺ</th>
-                <th>സ്റ്റാറ്റസ്</th>
-              </tr>
-            </thead>
-            <tbody id="studentsTableBody"></tbody>
-          </table>
+        <div>
+          <label for="newStudentName">കുട്ടിയുടെ പേര്</label>
+          <input type="text" id="newStudentName" placeholder="കുട്ടിയുടെ പൂർണ്ണരൂപം" />
         </div>
-      </div>
-
-      <!-- TAB 4: ADMIN / MONITOR REPORT -->
-      <div id="tabReport" class="card hidden">
-        <h3 style="margin-top:0; color:var(--primary-dark);">റിപ്പോർട്ട് വ്യൂ — ഓരോ ക്ലാസ്സിലെയും ഫോൺവിളി, ഫീഡ്ബാക്ക് &amp; Timestamp</h3>
-
-        <div class="controls-grid no-print">
-          <div class="form-group" style="margin:0;">
-            <label for="reportType">റിപ്പോർട്ട് തരം</label>
-            <select id="reportType" onchange="renderReportTable()">
-              <option value="daily">ദിവസത്തെ റിപ്പോർട്ട് (Daily Report)</option>
-              <option value="all">എല്ലാ എൻട്രികളും (All Logs)</option>
-            </select>
-          </div>
-
-          <div class="form-group" style="margin:0;">
-            <label for="reportDate">തീയതി തിരഞ്ഞെടുക്കുക</label>
-            <input type="date" id="reportDate" onchange="renderReportTable()" />
-          </div>
-
-          <div class="form-group" style="margin:0;">
-            <label for="reportClassFilter">ക്ലാസ്സ് ഫിൽട്ടർ</label>
-            <select id="reportClassFilter" onchange="renderReportTable()">
-              <option value="ALL">എല്ലാ ക്ലാസ്സുകളും (All Classes)</option>
-            </select>
-          </div>
+        <div>
+          <label for="newStudentPhone">ഫോൺ നമ്പർ</label>
+          <input type="text" id="newStudentPhone" placeholder="10 അക്ക ഫോൺ നമ്പർ" />
         </div>
-
-        <div class="summary-pill" id="reportSummary">തീയതി: - | വിളിച്ചവർ: 0 | ആകെ എൻട്രികൾ: 0 (അറബിക് ടീച്ചർ: 0)</div>
-
-        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px;" class="no-print">
-          <button class="btn-dark" onclick="syncFromSheet(true)">പുതുക്കുക (Sync)</button>
-          <button class="btn-primary" onclick="downloadReportCSV()">PDF / CSV ഡൗൺലോഡ് ചെയ്യുക</button>
-          <button class="btn-primary" onclick="window.print()">മലയാളം റിപ്പോർട്ട് (Print / Save PDF)</button>
-        </div>
-
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th style="width:60px;">ക്രമം</th>
-                <th style="width:120px;">ക്ലാസ്സ്</th>
-                <th>കുട്ടിയുടെ പേര്</th>
-                <th style="width:140px;">ഫോൺ</th>
-                <th style="width:120px;">വിളിച്ചോ?</th>
-                <th style="width:170px;">Timestamp</th>
-                <th>രക്ഷിതാക്കളുടെ ഫീഡ്ബാക്ക് / ഡിസ്ക്രിപ്ഷൻ</th>
-                <th style="width:130px;">രേഖപ്പെടുത്തിയത്</th>
-              </tr>
-            </thead>
-            <tbody id="reportTableBody"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <!-- TAB 5: ARABIC ALLOTMENT -->
-      <div id="tabAllotment" class="card hidden">
-        <h3>അറബിക് ടീച്ചർ ക്ലാസ്സ് അലോട്ട്മെന്റ് (frc / whc)</h3>
-        <div class="form-group" style="max-width:280px;">
-          <label for="allotmentTeacher">അറബിക് ടീച്ചർ</label>
-          <select id="allotmentTeacher" onchange="renderAllotmentCheckboxes()">
-            <option value="frc">frc</option>
-            <option value="whc">whc</option>
+        <div>
+          <label for="newStudentStatus">നില (Status)</label>
+          <select id="newStudentStatus">
+            <option value="ACTIVE">Active</option>
+            <option value="TC">TC (Not Active)</option>
           </select>
         </div>
-        <div id="allotmentCheckboxes" class="checkbox-group"></div>
-        <button class="btn-primary" onclick="handleSaveAllotment()">അലോട്ട്മെന്റ് സേവ് ചെയ്യുക</button>
+      </div>
+      <button onclick="addStudent()">സേവ് ചെയ്യുക</button>
+      <div id="studentStatus" class="status-msg"></div>
+
+      <h4 style="margin-top:24px; color:var(--red-dark);">ഈ ക്ലാസ്സിലെ കുട്ടികളുടെ ലിസ്റ്റ് (TC / Not Active മാറ്റാം)</h4>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:55px;">ക്രമം</th>
+              <th style="width:90px;">Adm No</th>
+              <th>കുട്ടിയുടെ പേര്</th>
+              <th style="width:140px;">ഫോൺ നമ്പർ</th>
+              <th style="width:130px;">നില</th>
+              <th style="width:155px;">TC / നില മാറ്റുക</th>
+            </tr>
+          </thead>
+          <tbody id="classStudentsBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TAB 4: ADMIN & MONITOR REPORTS + LIVE TEACHER / ARABIC TICKS / FEEDBACK + TIMESTAMP -->
+    <div id="reportsSection" class="card hidden">
+      <h3 style="margin-top:0; color:var(--blue-dark);">റിപ്പോർട്ട് വ്യൂ — ഓരോ ക്ലാസ്സിലെയും ഫോൺവിളി, ഫീഡ്ബാക്ക് &amp; Timestamp</h3>
+
+      <div class="grid-2">
+        <div>
+          <label for="reportType">റിപ്പോർട്ട് തരം</label>
+          <select id="reportType" onchange="generateReport()">
+            <option value="daily">ദിവസത്തെ റിപ്പോർട്ട് (Daily Report)</option>
+            <option value="monthly">ഒരു മാസത്തെ ആകെ റിപ്പോർട്ട് (Monthly Cumulative Report)</option>
+          </select>
+        </div>
+        <div id="dailyReportDateWrap">
+          <label for="reportDate">തീയതി തിരഞ്ഞെടുക്കുക</label>
+          <input type="date" id="reportDate" onchange="generateReport()" />
+        </div>
+        <div id="monthlyReportMonthWrap" class="hidden">
+          <label for="reportMonth">മാസം തിരഞ്ഞെടുക്കുക</label>
+          <input type="month" id="reportMonth" onchange="generateReport()" />
+        </div>
+        <div>
+          <label for="reportClassFilter">ക്ലാസ്സ് ഫിൽട്ടർ</label>
+          <select id="reportClassFilter" onchange="generateReport()"></select>
+        </div>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-top:8px;">
+        <div id="reportSummaryStrip" class="summary-strip"></div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="secondary-btn" onclick="refreshData()">പുതുക്കുക (Sync)</button>
+          <button class="pdf-btn" onclick="downloadReportPDF()">PDF ആയി ഡൗൺലോഡ് ചെയ്യുക</button>
+          <button onclick="printReportAsPDF()" style="background:linear-gradient(90deg, #1d4ed8, #ec4899);">മലയാളം റിപ്പോർട്ട് (Print / Save PDF)</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead id="reportTableHead"></thead>
+          <tbody id="reportTableBody"></tbody>
+        </table>
       </div>
     </div>
   </div>
+</div>
 
-  <div id="toast" class="toast"></div>
+<script>
+  const API_URL = "https://script.google.com/macros/s/AKfycbyn5RQnxR9O48WtvUxF-wFpL5eOcOviKlFUhWJ0YEJ_lMGs7o_0IhZ3-scj6XGNMkF-9Q/exec";
+  const STORAGE_KEY = "amlps_kc_students_v5";
+  const LOGS_STORAGE_KEY = "amlps_kc_logs_v2";
+  const CLEARED_KEYS_STORAGE = "amlps_kc_cleared_v1";
+  const ARABIC_ALLOT_STORAGE = "amlps_kc_arabic_allot_v1";
 
-  <script>
-    const API_URL = "https://script.google.com/macros/s/AKfycbyn5RQnxR9O48WtvUxF-wFpL5eOcOviKlFUhWJ0YEJ_lMGs7o_0IhZ3-scj6XGNMkF-9Q/exec";
+  const SCHOOL_PHOTO_URL = "amlpskc.jpeg";
+  const SCHOOL_LOGO_URL = "amlpskclogo.png";
 
-    const CLASS_LIST = [
-      { code: "1A", label: "1A - TF" },
-      { code: "1B", label: "1B - TKP" },
-      { code: "2A", label: "2A - KMC" },
-      { code: "2B", label: "2B - MKPV" },
-      { code: "3A", label: "3A - CR" },
-      { code: "3B", label: "3B - SMK" },
-      { code: "4A", label: "4A - SMC" },
-      { code: "4B", label: "4B - FK" },
-      { code: "5A", label: "5A - CS" },
-      { code: "5B", label: "5B - AR" },
-      { code: "5C", label: "5C - AS" }
-    ];
+  document.getElementById("schoolBannerImg").src = SCHOOL_PHOTO_URL;
+  document.getElementById("schoolLogoImg").src = SCHOOL_LOGO_URL;
 
-    const FALLBACK_USERS = [
-      { username: "t1a", password: "123", role: "teacher", classCode: "1A", classLabel: "1A - TF" },
-      { username: "t1b", password: "123", role: "teacher", classCode: "1B", classLabel: "1B - TKP" },
-      { username: "t2a", password: "123", role: "teacher", classCode: "2A", classLabel: "2A - KMC" },
-      { username: "t2b", password: "123", role: "teacher", classCode: "2B", classLabel: "2B - MKPV" },
-      { username: "t3a", password: "123", role: "teacher", classCode: "3A", classLabel: "3A - CR" },
-      { username: "t3b", password: "123", role: "teacher", classCode: "3B", classLabel: "3B - SMK" },
-      { username: "t4a", password: "123", role: "teacher", classCode: "4A", classLabel: "4A - SMC" },
-      { username: "t4b", password: "123", role: "teacher", classCode: "4B", classLabel: "4B - FK" },
-      { username: "t5a", password: "123", role: "teacher", classCode: "5A", classLabel: "5A - CS" },
-      { username: "t5b", password: "123", role: "teacher", classCode: "5B", classLabel: "5B - AR" },
-      { username: "t5c", password: "123", role: "teacher", classCode: "5C", classLabel: "5C - AS" },
-      { username: "monitor", password: "123", role: "monitor", classCode: "ALL", classLabel: "All Classes" },
-      { username: "admin", password: "123", role: "admin", classCode: "ALL", classLabel: "All Classes" },
-      { username: "hm", password: "321", role: "admin", classCode: "ALL", classLabel: "All Classes" },
-      { username: "frc", password: "123", role: "arabic_teacher", classCode: "ALL", classLabel: "Arabic Teacher (frc)" },
-      { username: "whc", password: "123", role: "arabic_teacher", classCode: "ALL", classLabel: "Arabic Teacher (whc)" }
-    ];
+  const CLASS_LIST = [
+    { code: "1A", label: "1A - TF" },
+    { code: "1B", label: "1B - TKP" },
+    { code: "2A", label: "2A - KMC" },
+    { code: "2B", label: "2B - MKPV" },
+    { code: "3A", label: "3A - CR" },
+    { code: "3B", label: "3B - SMK" },
+    { code: "4A", label: "4A - SMC" },
+    { code: "4B", label: "4B - FK" },
+    { code: "5A", label: "5A - CS" },
+    { code: "5B", label: "5B - AR" },
+    { code: "5C", label: "5C - AS" }
+  ];
 
-    let state = {
-      currentUser: null,
-      users: [...FALLBACK_USERS],
-      students: [],
-      logs: [],
-      arabicAllotment: { frc: [], whc: [] },
-      selectedClassCode: "4A",
-      activeTab: "entry"
-    };
+  const DEFAULT_USERS = [
+    { username: "1a", password: "123", role: "teacher", classCode: "1A", classLabel: "1A - TF" },
+    { username: "1b", password: "123", role: "teacher", classCode: "1B", classLabel: "1B - TKP" },
+    { username: "2a", password: "123", role: "teacher", classCode: "2A", classLabel: "2A - KMC" },
+    { username: "2b", password: "123", role: "teacher", classCode: "2B", classLabel: "2B - MKPV" },
+    { username: "3a", password: "123", role: "teacher", classCode: "3A", classLabel: "3A - CR" },
+    { username: "3b", password: "123", role: "teacher", classCode: "3B", classLabel: "3B - SMK" },
+    { username: "4a", password: "123", role: "teacher", classCode: "4A", classLabel: "4A - SMC" },
+    { username: "4b", password: "123", role: "teacher", classCode: "4B", classLabel: "4B - FK" },
+    { username: "5a", password: "123", role: "teacher", classCode: "5A", classLabel: "5A - CS" },
+    { username: "5b", password: "123", role: "teacher", classCode: "5B", classLabel: "5B - AR" },
+    { username: "5c", password: "123", role: "teacher", classCode: "5C", classLabel: "5C - AS" },
+    { username: "frc", password: "123", role: "arabic_teacher", classCode: "ALL", classLabel: "Arabic Teacher (frc)" },
+    { username: "whc", password: "123", role: "arabic_teacher", classCode: "ALL", classLabel: "Arabic Teacher (whc)" },
+    { username: "monitor", password: "123", role: "monitor", classCode: "ALL", classLabel: "All Classes" },
+    { username: "hm", password: "321", role: "admin", classCode: "ALL", classLabel: "All Classes" }
+  ];
 
-    function getTodayISO() {
-      const now = new Date();
-      const y = now.getFullYear();
-      const m = String(now.getMonth() + 1).padStart(2, "0");
-      const d = String(now.getDate()).padStart(2, "0");
-      return `${y}-${m}-${d}`;
+  const RAW_CLASS_ROSTERS = {
+    "1A": [
+      ["5981", "FATHIMA FEMI K P"],
+      ["6015", "ISHA V"],
+      ["6001", "RABIHA P P"],
+      ["6002", "RANZA FATHIMA A"],
+      ["6010", "UMMUSALMA A"],
+      ["5993", "MOHAMMED RABEEH V K"],
+      ["6013", "MUHAMMAD ZAMAN T K"],
+      ["5994", "MUHAMMED MISHAL K"]
+    ],
+    "1B": [
+      ["5974", "AISHA DIYANA K"],
+      ["5977", "ANAMIKA"],
+      ["5979", "AYISHA MEHZIN A"],
+      ["5978", "AYISHA SAFA E K"],
+      ["5982", "FATHIMA MARZOOQA K T"],
+      ["5983", "FATHIMA SHAZA T K"],
+      ["5984", "FATHIMA ZAHRA A"],
+      ["5985", "FIYAZA M K"],
+      ["6012", "HAYA MEHZIN K"],
+      ["5986", "HELENA GHAZLA P T"],
+      ["5987", "HEZA A"],
+      ["5988", "INSHA LATHEEF CHEMBAN"],
+      ["6016", "IZZA FATHIMA K K"],
+      ["5989", "LIYA K"],
+      ["5990", "MARWA K"],
+      ["5991", "MEHZA A"],
+      ["5992", "MINHA SHERI M K"],
+      ["5999", "NILAH FATHIMA K"],
+      ["6000", "NUHA AMEENA M C"],
+      ["6018", "NYLA HEZAL T P"],
+      ["6005", "SAFA K"],
+      ["6006", "SANVIKA P"],
+      ["6008", "SHAZA MEHAR A"],
+      ["6009", "SHENSA FATHIMA N"],
+      ["5975", "ALEN OZIL A"],
+      ["5976", "AMIR ZAYAN K"],
+      ["5980", "DRUVIN V"],
+      ["6017", "EWAN ZAFAR T P"],
+      ["6011", "MUHAMMED AFRAH E K"],
+      ["6019", "MUHAMMED NAZEL A"],
+      ["5995", "MUHAMMED RAYAN A"],
+      ["5996", "MUHAMMED RAYYAN P"],
+      ["5997", "MUHAMMED RAYYAN T"],
+      ["5998", "MUHAMMED SHADIN M K"],
+      ["6003", "RAZAL RAIHAN M"],
+      ["6004", "RAZAN A"],
+      ["6007", "SHAHZIN MUHAMMED P K"]
+    ],
+    "2A": [
+      ["5907", "ABHIRAMI A"],
+      ["5910", "ANOUKA ARUN C K"],
+      ["5966", "ASHMIN KHATHOON"],
+      ["5912", "AVANIKA C K"],
+      ["5964", "DHRISHYA V"],
+      ["5929", "FILZA FATHIMA A"],
+      ["5935", "NASHA AMREEN K K"],
+      ["5956", "VYGA C K"],
+      ["5904", "ABDUL HADI A P"],
+      ["5908", "AHMMED MUBEEN E"],
+      ["5909", "ALOOF PALLIYALI"],
+      ["5940", "MUHAMMAD NAHEEL A P"],
+      ["5937", "MUHAMMAD SHAHINSHA K"],
+      ["5941", "MUHAMMAD SWABEEH P"],
+      ["5947", "MUHAMMED MIQDAD M V"],
+      ["5949", "MUHAMMED RAFEEH K"],
+      ["5951", "MUHAMMED SHIBILI A"],
+      ["5934", "NASEEF MUHAMMED KALATHODI"],
+      ["5965", "TABARAK MANSUR"]
+    ],
+    "2B": [
+      ["5911", "ASMA RIZA V K"],
+      ["5913", "AYISHA MARHA K K"],
+      ["5914", "AYISHA NAZAHA K T"],
+      ["5915", "AYISHA ZEHRA C P"],
+      ["5919", "FAHIMA NASIRIN M V"],
+      ["5916", "FATHIMA FILZA P P"],
+      ["5917", "FATHIMA HALNA K"],
+      ["5918", "FATHIMA LAIBA K P"],
+      ["5922", "FATHIMA MEHANIYA A M"],
+      ["5921", "FATHIMA NAULA P P"],
+      ["5920", "FATHIMA NIDHA C V"],
+      ["5926", "FATHIMA NIHALA A"],
+      ["5923", "FATHIMA RIZWA P"],
+      ["5924", "FATHIMA SHAHZIN A"],
+      ["5925", "FATHIMA SHERIN VAKAYIL"],
+      ["5927", "FATHIMATH ZUHRA EDAYATT"],
+      ["5928", "FELLA K T"],
+      ["5932", "IFZA FATHIMA P T"],
+      ["5930", "JEZA MEHAK K T"],
+      ["5933", "LIYA MARIYAM"],
+      ["5961", "RAYANA FATHIMA M T"],
+      ["5952", "RIYA MEHARIN K"],
+      ["5955", "THOIBA K T"],
+      ["5905", "ABDUL HANI K"],
+      ["5963", "ARUSH C P"],
+      ["5931", "HISHAM RAHIMAN ALLIPPARA"],
+      ["5936", "MOHAMMED RAZAN V K"],
+      ["5938", "MUHAMMAD ZAYAN T"],
+      ["5942", "MUHAMMED AZMIL A"],
+      ["5943", "MUHAMMED FAYAN K"],
+      ["5944", "MUHAMMED HASHIM K P"],
+      ["5945", "MUHAMMED HYZIN K P"],
+      ["5946", "MUHAMMED MAZIN THOTTOLI"],
+      ["5948", "MUHAMMED RABEEH KOTTAPARAMBIL"],
+      ["5939", "MUHAMMED RABEEH P K"],
+      ["5950", "MUHAMMED RIHAN A"],
+      ["5969", "MUHAMMED UWAISE C P"],
+      ["5959", "MUHAMMED ZAYAN T"],
+      ["5954", "SHIBILE SHAN P P"]
+    ],
+    "3A": [
+      ["5894", "ADIYA A T"],
+      ["5839", "ANFA P"],
+      ["5841", "AVANNI C K"],
+      ["5846", "FATHIMA NAJEEBA"],
+      ["5892", "MEHANA SADHAF T"],
+      ["5886", "MINHA FATHIMA THOTTOLI"],
+      ["5899", "SHIYA MEHAKH A M"],
+      ["5837", "ADITHYAN C P"],
+      ["5885", "MUHAMMAD SHARAFATH MUHSIN A"],
+      ["5857", "MUHAMMED MUFZIR M"],
+      ["5895", "MUHAMMED NASIM"],
+      ["5882", "MUHAMMED RAHZAN T"],
+      ["5862", "NAZAL SHAN M"]
+    ],
+    "3B": [
+      ["5842", "AIYSHA ANOON P T"],
+      ["5838", "AJMILA K"],
+      ["5840", "ANFA FATHIMA P P"],
+      ["5960", "AYISHA NAJWAAN K"],
+      ["5843", "FATHIMA AMNA E K"],
+      ["5844", "FATHIMA AZMI A"],
+      ["5890", "FATHIMA JAZA C P"],
+      ["5847", "FATHIMA SANHA A N"],
+      ["5877", "FATHIMA SHANZA V A"],
+      ["5848", "FELLA AMRIN M K"],
+      ["5851", "ISHA MEHARIN M"],
+      ["5852", "ISHAL V K"],
+      ["5853", "JAZHA FATHIMA M T"],
+      ["5861", "NAJAL FATHIMA K"],
+      ["5891", "NAJVA MARIYAM T P"],
+      ["5863", "NOOHA RAFI C P"],
+      ["5865", "SANHA JAHAN P K"],
+      ["5864", "SANHA P"],
+      ["5887", "SHAZA MEHR V K"],
+      ["5881", "ZAHRA BATHOOL K T"],
+      ["5884", "ADHYUTH V"],
+      ["5888", "HADI MUHAMMED V K"],
+      ["5850", "IHAN LATHEEF C"],
+      ["5854", "MOIDEEN ANFAS E K"],
+      ["5859", "MUHAMMAD NIHAL A P"],
+      ["5968", "MUHAMMED HAMDAN K T"],
+      ["5855", "MUHAMMED JASIM P"],
+      ["5856", "MUHAMMED MINAN M C"],
+      ["5879", "MUHAMMED MINHAL M"],
+      ["5858", "MUHAMMED NASIH T"],
+      ["5893", "MUHAMMED RAZAL K"],
+      ["6014", "MUHAMMED SWALAH K P"],
+      ["5860", "MUHAMMED ZIYAN T K"],
+      ["5866", "SHABIN K P"]
+    ],
+    "4A": [
+      ["5801", "FUVAITHIMA E"],
+      ["5819", "SUHADA BATHOOL A"],
+      ["5821", "FEZIN SHA AC"],
+      ["5834", "MUHAMMAD SAHL P"],
+      ["5809", "MUHAMMED BISHR T P"],
+      ["5870", "RAKHSHAN AAHIL K"],
+      ["5818", "SHADIL SHAD A M"],
+      ["5790", "AMNA FATHIMA K T (4B)"],
+      ["5793", "FATHIMA AMANA THUPPILIKKADAN (4B)"],
+      ["5799", "FATHIMA SANHA K (4B)"],
+      ["5822", "FATHIMA ZIYA T K (4B)"],
+      ["5805", "LUTHUFIYA N H (4B)"],
+      ["5816", "RUSHDA NAJIYA K (4B)"],
+      ["5817", "SALMINA SALEEM V P (4B)"],
+      ["5800", "FAYAD P (4B)"],
+      ["5811", "MUHAMMED HISHAM CHEMBAN (4B)"]
+    ],
+    "4B": [
+      ["5792", "DEVATHEERTHA P"],
+      ["5794", "FATHIMA FAIZA A"],
+      ["5795", "FATHIMA HANNA P K"],
+      ["5796", "FATHIMA MUSLIHA"],
+      ["5797", "FATHIMA NIHVA"],
+      ["5798", "FATHIMA SAHNA"],
+      ["5802", "FATHIMA SHAMHA.A"],
+      ["5820", "HAFNA AC"],
+      ["5804", "LIYA V K"],
+      ["5806", "MAHRA NEYYAN"],
+      ["5957", "SHADHA FATHIMA C P"],
+      ["5789", "ABDUL HAYY"],
+      ["5788", "ABDUL HAYY K P"],
+      ["5791", "ARON K"],
+      ["5808", "MUHAMMED AYAAN T K"],
+      ["5810", "MUHAMMED FAID"],
+      ["5874", "MUHAMMED RIZAN P"],
+      ["5813", "MUHAMMED SHEHIN C"],
+      ["5814", "MUHAMMED ZAYAAN T K"],
+      ["5815", "MUHAMMED ZAYED P T"]
+    ],
+    "5A": [
+      ["5724", "BISHARA BAHJA N"],
+      ["5897", "FATHIMA MINNA K"],
+      ["5710", "FATHIMA SANOOFA.K.T"],
+      ["5714", "MUHRIZA T P"],
+      ["5719", "AHMAD SWABEEH.C.P"],
+      ["5709", "ANSHIDU RAHMAN CHOCKLY"],
+      ["5711", "HANAN YASIR T"],
+      ["5746", "MOHAMMED RAZAL.A"],
+      ["5713", "MUHAMMAD FAHEEM K K"],
+      ["5876", "MUHAMMAD HADI A"],
+      ["5712", "MUHAMMED AFHAN E"],
+      ["5755", "MUHAMMED SADIN A"],
+      ["5751", "MUHAMMED ZAHAN A"],
+      ["5761", "NUHMAN M K"],
+      ["5830", "NUZAIH MUHAMMED KALATHODI"]
+    ],
+    "5B": [
+      ["5720", "ALFIYA.M"],
+      ["5729", "FATHIMA FARHA A"],
+      ["5728", "FATHIMA FILZA K C"],
+      ["5732", "FATHIMA MINHA P T"],
+      ["5731", "FATHIMA RABEEHA MANITHODIKA"],
+      ["5735", "FATHIMA RANA P T"],
+      ["5873", "FATHIMA SANA. K"],
+      ["5739", "HAMNA"],
+      ["5836", "HUSNA NASRIN O"],
+      ["5741", "JASEERA.A"],
+      ["5743", "JIMNA SHERIN"],
+      ["5744", "MAHROSHA.A"],
+      ["5871", "NASHWA FATHIMA C"],
+      ["5763", "NASIFA M V"],
+      ["5823", "ABDULLAH. C"],
+      ["5723", "AMJAD P P"],
+      ["5883", "MUHAMMAD AMIR"],
+      ["5758", "MUHAMMAD NIDAL P P"],
+      ["5748", "MUHAMMED AJFAN.C"],
+      ["5752", "MUHAMMED FARHAN A"],
+      ["5780", "MUHAMMED NAFIL T"],
+      ["5872", "MUHAMMED RABEEH.A"],
+      ["5756", "MUHAMMED RAZI"],
+      ["5754", "MUHAMMED SHAHAL"],
+      ["5747", "MUHAMMEDALI JAUHAR O"],
+      ["5781", "RISIL THOTTOLI"],
+      ["5773", "SALEEK AHMED.C"],
+      ["5769", "SHAAN AMAN P"]
+    ],
+    "5C": [
+      ["5722", "AYISHA HUSNA"],
+      ["5718", "AYISHA ISHAL .T.K"],
+      ["5730", "FANHA FATHIMA K"],
+      ["5727", "FATHIMA HUDA K T"],
+      ["5726", "FATHIMA JIFNA K K"],
+      ["5725", "FATHIMA MIRZA A"],
+      ["5733", "FATHIMA NIHALA K T"],
+      ["5734", "FATHIMA RAJA P P"],
+      ["5736", "FATHIMA SANHA K T"],
+      ["5771", "FATHIMMA FILZA K T"],
+      ["5867", "HALA SHAHIN MATTIL"],
+      ["5764", "NAINA JAHAN P A"],
+      ["5765", "RISHWA A"],
+      ["5766", "RIYA A"],
+      ["5770", "RIZA MEHRIN K T"],
+      ["5767", "SAJA FATHIMA V A"],
+      ["5768", "SHANZIYA C"],
+      ["5721", "ALOSH C"],
+      ["5740", "ISHAM M"],
+      ["5715", "MUHAMMAD RABEEH.T"],
+      ["5753", "MUHAMMAD SHAMNAD K"],
+      ["5759", "MUHAMMED HANAN A"],
+      ["5745", "MUHAMMED JAZLAAN"],
+      ["5757", "MUHAMMED RISHAN K K"],
+      ["5750", "MUHAMMED SHAMIL CP"]
+    ]
+  };
+
+  function stripClassTag(name) {
+    return String(name || "").replace(/\s*\(4B\)\s*$/i, "").trim().toUpperCase();
+  }
+
+  function buildDefaultStudents() {
+    const list = [];
+    Object.keys(RAW_CLASS_ROSTERS).forEach(cls => {
+      RAW_CLASS_ROSTERS[cls].forEach(([adm, name], index) => {
+        const cleanAdm = String(adm || "").trim();
+        const uniqueSuffix = cleanAdm ? `${cleanAdm}_${index + 1}` : `${index + 1}`;
+        list.push({
+          id: `${cls}_${uniqueSuffix}`,
+          admNo: cleanAdm,
+          classCode: cls,
+          name: name,
+          phone: "",
+          isTC: false
+        });
+      });
+    });
+    return list;
+  }
+
+  function loadArabicAllotment() {
+    try {
+      const raw = localStorage.getItem(ARABIC_ALLOT_STORAGE);
+      const parsed = raw ? JSON.parse(raw) : {};
+      return {
+        frc: Array.isArray(parsed.frc) ? parsed.frc.map(c => String(c).toUpperCase()) : [],
+        whc: Array.isArray(parsed.whc) ? parsed.whc.map(c => String(c).toUpperCase()) : []
+      };
+    } catch (e) {
+      return { frc: [], whc: [] };
+    }
+  }
+
+  function saveArabicAllotmentLocal(allotObj) {
+    try {
+      localStorage.setItem(ARABIC_ALLOT_STORAGE, JSON.stringify(allotObj));
+    } catch (e) {}
+  }
+
+  function loadSavedStudentsOverride() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function saveStudentsOverride(studentsList) {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(studentsList));
+    } catch (e) {}
+  }
+
+  function loadSavedLogsOverride() {
+    try {
+      const raw = localStorage.getItem(LOGS_STORAGE_KEY);
+      return raw ? JSON.parse(raw) : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function saveLogsOverride(logsList) {
+    try {
+      localStorage.setItem(LOGS_STORAGE_KEY, JSON.stringify(logsList));
+    } catch (e) {}
+  }
+
+  function loadClearedKeys() {
+    try {
+      const raw = localStorage.getItem(CLEARED_KEYS_STORAGE);
+      return raw ? JSON.parse(raw) : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function saveClearedKeys(keys) {
+    try {
+      localStorage.setItem(CLEARED_KEYS_STORAGE, JSON.stringify(keys));
+    } catch (e) {}
+  }
+
+  function removeClearedKey(key) {
+    const current = loadClearedKeys().filter(k => k !== key);
+    saveClearedKeys(current);
+  }
+
+  function addClearedKey(key) {
+    const set = new Set(loadClearedKeys());
+    set.add(key);
+    saveClearedKeys(Array.from(set));
+  }
+
+  function getLogEntryKey(entry) {
+    const d = String(entry.date || "").trim().slice(0, 10);
+    const sid = String(entry.studentId || entry.studentName || "").trim();
+    const by = String(entry.updatedBy || "").trim().toLowerCase();
+    const isArabic = by === "frc" || by === "whc" || entry.isArabicEntry;
+    return isArabic ? `${d}_${sid}_AR_${by || "arb"}` : `${d}_${sid}_CLS`;
+  }
+
+  function mergeLogsWithLocal(remoteLogs) {
+    const localLogs = loadSavedLogsOverride();
+    const clearedSet = new Set(loadClearedKeys());
+    const mapByKey = {};
+
+    if (Array.isArray(remoteLogs)) {
+      remoteLogs.forEach(rl => {
+        if (!rl) return;
+        const d = String(rl.date || "").trim().slice(0, 10);
+        const cls = String(rl.classCode || "").trim().toUpperCase();
+        if (clearedSet.has(`${cls}__${d}`)) return;
+        const normalizedRemote = { ...rl, date: d };
+        mapByKey[getLogEntryKey(normalizedRemote)] = normalizedRemote;
+      });
     }
 
-    function getNowTimestamp() {
-      const now = new Date();
-      const y = now.getFullYear();
-      const mo = String(now.getMonth() + 1).padStart(2, "0");
-      const d = String(now.getDate()).padStart(2, "0");
-      const h = String(now.getHours()).padStart(2, "0");
-      const mi = String(now.getMinutes()).padStart(2, "0");
-      const s = String(now.getSeconds()).padStart(2, "0");
-      return `${y}-${mo}-${d} ${h}:${mi}:${s}`;
+    if (Array.isArray(localLogs)) {
+      localLogs.forEach(ll => {
+        if (!ll) return;
+        const d = String(ll.date || "").trim().slice(0, 10);
+        const cls = String(ll.classCode || "").trim().toUpperCase();
+        if (clearedSet.has(`${cls}__${d}`)) return;
+        const normalizedLocal = { ...ll, date: d };
+        const k = getLogEntryKey(normalizedLocal);
+        const existing = mapByKey[k];
+        if (!existing) {
+          mapByKey[k] = normalizedLocal;
+        } else if (String(normalizedLocal.timestamp || "") > String(existing.timestamp || "")) {
+          mapByKey[k] = { ...existing, ...normalizedLocal };
+        }
+      });
     }
 
-    function showToast(msg) {
-      const el = document.getElementById("toast");
-      el.textContent = msg;
-      el.style.display = "block";
-      clearTimeout(window.__toastTimer);
-      window.__toastTimer = setTimeout(() => {
-        el.style.display = "none";
-      }, 3000);
+    const merged = Object.values(mapByKey);
+    saveLogsOverride(merged);
+    return merged;
+  }
+
+  function mergeStudentsWithDefaults(remoteStudents) {
+    const defaults = buildDefaultStudents();
+    const localOverride = loadSavedStudentsOverride();
+    const mapById = {};
+
+    defaults.forEach(s => {
+      mapById[s.id] = { ...s };
+    });
+
+    if (Array.isArray(remoteStudents)) {
+      remoteStudents.forEach(rs => {
+        if (!rs || !rs.name) return;
+        const cls = String(rs.classCode || "").trim().toUpperCase();
+        const cleanName = String(rs.name).trim();
+        const baseName = stripClassTag(cleanName);
+        const matchDefault = defaults.find(
+          d => stripClassTag(d.name) === baseName && (d.classCode === cls || (cls === "4B" && d.classCode === "4A"))
+        );
+        const id = matchDefault ? matchDefault.id : String(rs.id || `${cls}_${cleanName}`);
+        mapById[id] = {
+          id,
+          admNo: String(rs.admNo || (matchDefault ? matchDefault.admNo : "")).trim(),
+          classCode: matchDefault ? matchDefault.classCode : cls,
+          name: matchDefault ? matchDefault.name : cleanName,
+          phone: String(rs.phone || "").trim(),
+          isTC: Boolean(rs.isTC) || String(rs.status || "").toUpperCase().includes("NOT ACTIVE") || String(rs.status || "").toUpperCase() === "TC"
+        };
+      });
     }
 
-    function getClassLabel(code) {
-      const found = CLASS_LIST.find(c => c.code === String(code || "").toUpperCase());
-      return found ? found.label : String(code || "");
+    if (Array.isArray(localOverride)) {
+      localOverride.forEach(ls => {
+        if (!ls || !ls.id) return;
+        if (mapById[ls.id]) {
+          mapById[ls.id] = {
+            ...mapById[ls.id],
+            name: ls.name !== undefined ? String(ls.name) : mapById[ls.id].name,
+            phone: ls.phone !== undefined ? String(ls.phone) : mapById[ls.id].phone,
+            isTC: ls.isTC !== undefined ? Boolean(ls.isTC) : mapById[ls.id].isTC,
+            admNo: ls.admNo !== undefined ? String(ls.admNo) : mapById[ls.id].admNo
+          };
+        } else {
+          mapById[ls.id] = { ...ls };
+        }
+      });
     }
 
-    function isArabicUser(user) {
-      if (!user) return false;
-      const r = String(user.role || "").toLowerCase();
-      const u = String(user.username || "").toLowerCase();
-      return r === "arabic_teacher" || ["frc", "whc"].includes(u);
+    const merged = Object.values(mapById);
+    saveStudentsOverride(merged);
+    return merged;
+  }
+
+  function normalizeUsersList(remoteUsers) {
+    const mapByUsername = {};
+    DEFAULT_USERS.forEach(du => {
+      mapByUsername[du.username.toLowerCase()] = { ...du };
+    });
+
+    if (Array.isArray(remoteUsers)) {
+      remoteUsers.forEach(ru => {
+        if (!ru || !ru.username) return;
+        let uname = String(ru.username).trim().toLowerCase();
+        if (/^t[1-5][a-c]$/.test(uname)) {
+          uname = uname.slice(1);
+        }
+        if (uname === "admin") {
+          return;
+        }
+        let role = String(ru.role || "teacher").trim().toLowerCase();
+        if (uname === "frc" || uname === "whc") {
+          role = "arabic_teacher";
+        }
+        const classCode = String(ru.classCode || (role === "arabic_teacher" ? "ALL" : uname.toUpperCase())).trim().toUpperCase();
+        const defaultMatch = mapByUsername[uname];
+        mapByUsername[uname] = {
+          username: uname,
+          password: uname === "hm" ? "321" : String(ru.password || (defaultMatch ? defaultMatch.password : "123")).trim(),
+          role: uname === "hm" ? "admin" : role,
+          classCode: classCode,
+          classLabel: String(ru.classLabel || (defaultMatch ? defaultMatch.classLabel : "")).trim()
+        };
+      });
     }
 
-    function isAdminOrMonitor(user) {
-      if (!user) return false;
-      const r = String(user.role || "").toLowerCase();
-      return ["admin", "hm", "monitor"].includes(r) || ["hm", "admin", "monitor"].includes(String(user.username || "").toLowerCase());
+    return Object.values(mapByUsername);
+  }
+
+  let appData = {
+    users: normalizeUsersList([]),
+    students: mergeStudentsWithDefaults([]),
+    logs: mergeLogsWithLocal([]),
+    arabicAllotment: loadArabicAllotment()
+  };
+  let currentUser = null;
+  let activeClassCode = "1A";
+  let currentReportRows = [];
+  let currentReportColumns = [];
+  let currentReportTitle = "";
+
+  function isArabicTeacher() {
+    return Boolean(currentUser && String(currentUser.role || "").trim().toLowerCase() === "arabic_teacher");
+  }
+
+  function isMonitorUser() {
+    return Boolean(currentUser && String(currentUser.role || "").trim().toLowerCase() === "monitor");
+  }
+
+  function hasAdminPrivileges() {
+    if (!currentUser) return false;
+    const r = String(currentUser.role || "").trim().toLowerCase();
+    return r === "admin" || r === "monitor";
+  }
+
+  function getAllowedClassesForCurrentUser() {
+    if (!currentUser) return CLASS_LIST;
+    if (currentUser.role === "teacher") {
+      return CLASS_LIST.filter(c => c.code === currentUser.classCode);
+    }
+    if (isArabicTeacher()) {
+      const assigned = appData.arabicAllotment[currentUser.username.toLowerCase()] || [];
+      return CLASS_LIST.filter(c => assigned.includes(c.code));
+    }
+    return CLASS_LIST;
+  }
+
+  function todayStr() {
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, "0");
+    const d = String(now.getDate()).padStart(2, "0");
+    return `${y}-${m}-${d}`;
+  }
+
+  function currentMonthStr() {
+    return todayStr().slice(0, 7);
+  }
+
+  function formatTimestamp(dateObj = new Date()) {
+    const y = dateObj.getFullYear();
+    const m = String(dateObj.getMonth() + 1).padStart(2, "0");
+    const d = String(dateObj.getDate()).padStart(2, "0");
+    const hh = String(dateObj.getHours()).padStart(2, "0");
+    const mm = String(dateObj.getMinutes()).padStart(2, "0");
+    const ss = String(dateObj.getSeconds()).padStart(2, "0");
+    return `${y}-${m}-${d} ${hh}:${mm}:${ss}`;
+  }
+
+  function renderArabicAllotmentControls() {
+    const allot = appData.arabicAllotment || { frc: [], whc: [] };
+    ["frc", "whc"].forEach(tUser => {
+      const container = document.getElementById(`allotChecks_${tUser}`);
+      if (!container) return;
+      const selected = new Set((allot[tUser] || []).map(c => String(c).toUpperCase()));
+      container.innerHTML = CLASS_LIST.map(c => `
+        <label class="class-check-item">
+          <input type="checkbox" id="allot_${tUser}_${c.code}" value="${c.code}" ${selected.has(c.code) ? "checked" : ""} />
+          <span>${c.code}</span>
+        </label>
+      `).join("");
+    });
+  }
+
+  async function saveArabicAllotment(tUser) {
+    if (!isMonitorUser()) {
+      alert("അറബിക് ടീച്ചർക്ക് ക്ലാസ്സ് അലോട്ട് ചെയ്യാനുള്ള സൗകര്യം മോണിറ്റർ ലോഗിനിൽ മാത്രമേയുള്ളൂ.");
+      return;
     }
 
-    async function handleLogin() {
-      const uInput = document.getElementById("loginUser").value.trim();
-      const pInput = document.getElementById("loginPass").value.trim();
-      const errEl = document.getElementById("loginError");
-      errEl.textContent = "";
+    const chosen = CLASS_LIST
+      .filter(c => document.getElementById(`allot_${tUser}_${c.code}`)?.checked)
+      .map(c => c.code);
 
-      if (!uInput || !pInput) {
-        errEl.textContent = "യൂസർനെയിമും പാസ്‌വേഡും നൽകുക.";
-        return;
+    appData.arabicAllotment[tUser] = chosen;
+    saveArabicAllotmentLocal(appData.arabicAllotment);
+
+    document.getElementById("allotStatus").textContent =
+      `${tUser} അറബിക് ടീച്ചർക്ക് ക്ലാസ്സുകൾ (${chosen.length ? chosen.join(", ") : "ഒന്നുമില്ല"}) അലോട്ട് ചെയ്തു.`;
+
+    try {
+      await fetch(API_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "saveArabicAllotment",
+          teacherUsername: tUser,
+          classes: chosen,
+          allottedBy: currentUser.username
+        })
+      });
+    } catch (e) {}
+  }
+
+  async function refreshData() {
+    try {
+      const res = await fetch(`${API_URL}?action=getInitialData&_t=${Date.now()}`, { cache: "no-store" });
+      const data = await res.json();
+      if (data && data.status === "ok") {
+        let remoteAllot = appData.arabicAllotment;
+        if (data.arabicAllotment && typeof data.arabicAllotment === "object") {
+          remoteAllot = {
+            frc: Array.isArray(data.arabicAllotment.frc) ? data.arabicAllotment.frc.map(c => String(c).toUpperCase()) : (remoteAllot.frc || []),
+            whc: Array.isArray(data.arabicAllotment.whc) ? data.arabicAllotment.whc.map(c => String(c).toUpperCase()) : (remoteAllot.whc || [])
+          };
+          saveArabicAllotmentLocal(remoteAllot);
+        }
+        appData = {
+          users: normalizeUsersList(data.users),
+          students: mergeStudentsWithDefaults(data.students),
+          logs: mergeLogsWithLocal(data.logs),
+          arabicAllotment: remoteAllot
+        };
       }
+    } catch (e) {
+      appData.users = normalizeUsersList(appData.users);
+      appData.students = mergeStudentsWithDefaults(appData.students);
+      appData.logs = mergeLogsWithLocal(appData.logs);
+    }
 
-      await syncFromSheet(false);
+    if (currentUser) {
+      renderArabicAllotmentControls();
+      renderCurrentClassView();
+      if (hasAdminPrivileges()) generateReport();
+    }
+  }
 
-      const found = state.users.find(
-        u => String(u.username || "").trim().toLowerCase() === uInput.toLowerCase() &&
-             String(u.password || "").trim() === pInput
+  async function handleLogin() {
+    const u = document.getElementById("usernameInput").value.trim().toLowerCase();
+    const p = document.getElementById("passwordInput").value.trim();
+    const errEl = document.getElementById("loginError");
+    const btn = document.getElementById("loginBtn");
+    errEl.textContent = "";
+
+    if (!u || !p) {
+      errEl.textContent = "യൂസർനെയിമും പാസ്‌വേഡും നൽകുക.";
+      return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = "പരിശോധിക്കുന്നു...";
+
+    try {
+      await refreshData();
+      const found = appData.users.find(
+        item =>
+          String(item.username || "").trim().toLowerCase() === u &&
+          String(item.password || "").trim() === p
       );
 
       if (!found) {
@@ -594,581 +1275,813 @@
         return;
       }
 
-      state.currentUser = found;
-      setupSessionUI();
-      await syncFromSheet(true);
+      currentUser = {
+        username: String(found.username).trim(),
+        role: String(found.role || "teacher").trim().toLowerCase(),
+        classCode: String(found.classCode || "1A").trim().toUpperCase(),
+        classLabel: String(found.classLabel || "").trim()
+      };
+
+      setupDashboard();
+    } catch (e) {
+      errEl.textContent = "സെർവറുമായി ബന്ധപ്പെടാൻ കഴിഞ്ഞില്ല. ഇന്റർനെറ്റ് പരിശോധിക്കുക.";
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "ലോഗിൻ ചെയ്യുക";
+    }
+  }
+
+  function logout() {
+    currentUser = null;
+    document.getElementById("dashboardView").classList.add("hidden");
+    document.getElementById("loginView").classList.remove("hidden");
+    document.getElementById("usernameInput").value = "";
+    document.getElementById("passwordInput").value = "";
+    document.getElementById("loginError").textContent = "";
+  }
+
+  function setupDashboard() {
+    document.getElementById("loginView").classList.add("hidden");
+    document.getElementById("dashboardView").classList.remove("hidden");
+
+    const today = todayStr();
+    const callDateEl = document.getElementById("callDate");
+    callDateEl.value = today;
+    document.getElementById("reportDate").value = today;
+    document.getElementById("reportMonth").value = currentMonthStr();
+
+    const switcher = document.getElementById("classSwitcherBox");
+    const classSelect = document.getElementById("classSelect");
+    const classSelectLabel = document.getElementById("classSelectLabel");
+    const reportClassFilter = document.getElementById("reportClassFilter");
+    const monitorClearBox = document.getElementById("monitorClearBox");
+    const arabicAllotBox = document.getElementById("arabicAllotBox");
+    const historyClassFilterWrap = document.getElementById("historyClassFilterWrap");
+    const historyClassSelect = document.getElementById("historyClassSelect");
+
+    reportClassFilter.innerHTML = `<option value="ALL">എല്ലാ ക്ലാസ്സുകളും (All Classes)</option>` +
+      CLASS_LIST.map(c => `<option value="${c.code}">${c.label}</option>`).join("");
+
+    historyClassSelect.innerHTML = CLASS_LIST.map(c => `<option value="${c.code}">${c.label}</option>`).join("");
+
+    renderArabicAllotmentControls();
+
+    if (currentUser.role === "teacher") {
+      const matchedClass = CLASS_LIST.find(c => c.code === currentUser.classCode);
+      activeClassCode = matchedClass ? matchedClass.code : CLASS_LIST[0].code;
+      switcher.classList.add("hidden");
+      monitorClearBox.classList.add("hidden");
+      arabicAllotBox.classList.add("hidden");
+      historyClassFilterWrap.classList.add("hidden");
+      document.getElementById("tabReports").classList.add("hidden");
+      document.getElementById("roleTitle").textContent = `ടീച്ചർ ലോഗിൻ (${currentUser.username})`;
+      callDateEl.min = today;
+      callDateEl.max = today;
+      callDateEl.disabled = true;
+      switchTab("attendance");
+    } else if (isArabicTeacher()) {
+      const allowed = getAllowedClassesForCurrentUser();
+      activeClassCode = allowed.length ? allowed[0].code : "";
+      classSelectLabel.textContent = "അലോട്ട് ചെയ്ത ക്ലാസ്സുകൾ തിരഞ്ഞെടുക്കുക:";
+      classSelect.innerHTML = allowed.length
+        ? allowed.map(c => `<option value="${c.code}">${c.label}</option>`).join("")
+        : `<option value="">അലോട്ട് ചെയ്ത ക്ലാസ്സുകൾ: 0</option>`;
+      classSelect.value = allowed.length ? activeClassCode : "";
+      switcher.classList.remove("hidden");
+      monitorClearBox.classList.add("hidden");
+      arabicAllotBox.classList.add("hidden");
+      historyClassFilterWrap.classList.remove("hidden");
+      historyClassSelect.value = allowed.length ? activeClassCode : CLASS_LIST[0].code;
+      document.getElementById("tabReports").classList.add("hidden");
+      document.getElementById("roleTitle").textContent = `അറബിക് ടീച്ചർ ലോഗിൻ (${currentUser.username})`;
+      callDateEl.removeAttribute("min");
+      callDateEl.removeAttribute("max");
+      callDateEl.disabled = false;
+      switchTab("attendance");
+    } else if (isMonitorUser()) {
+      activeClassCode = CLASS_LIST[0].code;
+      classSelectLabel.textContent = "ക്ലാസ്സ് തിരഞ്ഞെടുക്കുക:";
+      classSelect.innerHTML = CLASS_LIST.map(c => `<option value="${c.code}">${c.label}</option>`).join("");
+      classSelect.value = activeClassCode;
+      switcher.classList.remove("hidden");
+      monitorClearBox.classList.remove("hidden");
+      arabicAllotBox.classList.remove("hidden");
+      historyClassFilterWrap.classList.remove("hidden");
+      historyClassSelect.value = activeClassCode;
+      document.getElementById("tabReports").classList.remove("hidden");
+      document.getElementById("roleTitle").textContent = `മോണിറ്റർ ലോഗിൻ (${currentUser.username})`;
+      callDateEl.removeAttribute("min");
+      callDateEl.removeAttribute("max");
+      callDateEl.disabled = false;
+      switchTab("reports");
+    } else if (currentUser.role === "admin") {
+      activeClassCode = CLASS_LIST[0].code;
+      classSelectLabel.textContent = "ക്ലാസ്സ് തിരഞ്ഞെടുക്കുക:";
+      classSelect.innerHTML = CLASS_LIST.map(c => `<option value="${c.code}">${c.label}</option>`).join("");
+      classSelect.value = activeClassCode;
+      switcher.classList.remove("hidden");
+      monitorClearBox.classList.add("hidden");
+      arabicAllotBox.classList.add("hidden");
+      historyClassFilterWrap.classList.remove("hidden");
+      historyClassSelect.value = activeClassCode;
+      document.getElementById("tabReports").classList.remove("hidden");
+      document.getElementById("roleTitle").textContent = `അഡ്മിൻ ലോഗിൻ (${currentUser.username})`;
+      callDateEl.removeAttribute("min");
+      callDateEl.removeAttribute("max");
+      callDateEl.disabled = false;
+      switchTab("reports");
     }
 
-    function handleLogout() {
-      state.currentUser = null;
-      document.getElementById("loginPass").value = "";
-      document.getElementById("appView").classList.add("hidden");
-      document.getElementById("loginView").classList.remove("hidden");
+    renderCurrentClassView();
+    if (hasAdminPrivileges()) generateReport();
+  }
+
+  function onCallDateChange() {
+    const callDateEl = document.getElementById("callDate");
+    if (currentUser && currentUser.role === "teacher") {
+      callDateEl.value = todayStr();
+    }
+    renderAttendanceTable();
+  }
+
+  function onClassSwitch() {
+    const val = document.getElementById("classSelect").value;
+    if (!val) return;
+    activeClassCode = val;
+    const hSel = document.getElementById("historyClassSelect");
+    if (hSel) hSel.value = activeClassCode;
+    renderCurrentClassView();
+  }
+
+  function onHistoryClassChange() {
+    populateDatesAndRender();
+  }
+
+  function getHistoryTargetClassCode() {
+    if (isArabicTeacher() || hasAdminPrivileges()) {
+      const hSel = document.getElementById("historyClassSelect");
+      if (hSel && hSel.value) return hSel.value;
+    }
+    return activeClassCode || CLASS_LIST[0].code;
+  }
+
+  function getClassLabel(code) {
+    if (!code) return "അലോട്ട് ചെയ്ത ക്ലാസ്സുകൾ: 0";
+    if (currentUser && currentUser.role === "teacher" && code === currentUser.classCode && currentUser.classLabel) {
+      return currentUser.classLabel;
+    }
+    const found = CLASS_LIST.find(c => c.code === code);
+    return found ? found.label : code;
+  }
+
+  function switchTab(tabName) {
+    document.getElementById("attendanceSection").classList.toggle("hidden", tabName !== "attendance");
+    document.getElementById("historySection").classList.toggle("hidden", tabName !== "history");
+    document.getElementById("studentsSection").classList.toggle("hidden", tabName !== "students");
+    document.getElementById("reportsSection").classList.toggle("hidden", tabName !== "reports");
+
+    document.getElementById("tabAttendance").classList.toggle("active", tabName === "attendance");
+    document.getElementById("tabHistory").classList.toggle("active", tabName === "history");
+    document.getElementById("tabStudents").classList.toggle("active", tabName === "students");
+    document.getElementById("tabReports").classList.toggle("active", tabName === "reports");
+
+    if (tabName === "history") populateDatesAndRender();
+    if (tabName === "reports") generateReport();
+  }
+
+  function renderCurrentClassView() {
+    const monitorClearBox = document.getElementById("monitorClearBox");
+    if (isMonitorUser()) {
+      monitorClearBox.classList.remove("hidden");
+    } else {
+      monitorClearBox.classList.add("hidden");
     }
 
-    function setupSessionUI() {
-      document.getElementById("loginView").classList.add("hidden");
-      document.getElementById("appView").classList.remove("hidden");
-
-      const today = getTodayISO();
-      document.getElementById("entryDate").value = today;
-      document.getElementById("historyDate").value = today;
-      document.getElementById("reportDate").value = today;
-
-      const user = state.currentUser;
-      const selector = document.getElementById("classSelector");
-      const reportFilter = document.getElementById("reportClassFilter");
-
-      selector.innerHTML = "";
-      reportFilter.innerHTML = `<option value="ALL">എല്ലാ ക്ലാസ്സുകളും (All Classes)</option>`;
-
-      CLASS_LIST.forEach(c => {
-        const opt1 = document.createElement("option");
-        opt1.value = c.code;
-        opt1.textContent = c.label;
-        selector.appendChild(opt1);
-
-        const opt2 = document.createElement("option");
-        opt2.value = c.code;
-        opt2.textContent = c.label;
-        reportFilter.appendChild(opt2);
-      });
-
-      const tabEntryBtn = document.getElementById("tabEntryBtn");
-      const tabHistoryBtn = document.getElementById("tabHistoryBtn");
-      const tabStudentsBtn = document.getElementById("tabStudentsBtn");
-      const tabReportBtn = document.getElementById("tabReportBtn");
-      const tabAllotmentBtn = document.getElementById("tabAllotmentBtn");
-
-      if (isAdminOrMonitor(user)) {
-        document.getElementById("activeRoleBadge").textContent = `റോൾ: ${user.username.toUpperCase()} (All Classes)`;
-        selector.disabled = false;
-        state.selectedClassCode = "4A";
-        selector.value = "4A";
-        tabEntryBtn.classList.remove("hidden");
-        tabHistoryBtn.classList.remove("hidden");
-        tabStudentsBtn.classList.remove("hidden");
-        tabReportBtn.classList.remove("hidden");
-        tabAllotmentBtn.classList.toggle("hidden", String(user.username).toLowerCase() !== "monitor");
-        switchTab("report");
-      } else if (isArabicUser(user)) {
-        const uname = user.username.toLowerCase();
-        const allowed = state.arabicAllotment[uname] || [];
-        document.getElementById("activeRoleBadge").textContent = `അറബിക് ടീച്ചർ: ${uname.toUpperCase()}`;
-        selector.innerHTML = "";
-        const listToShow = allowed.length > 0 ? CLASS_LIST.filter(c => allowed.includes(c.code)) : CLASS_LIST;
-        listToShow.forEach(c => {
-          const opt = document.createElement("option");
-          opt.value = c.code;
-          opt.textContent = c.label;
-          selector.appendChild(opt);
-        });
-        state.selectedClassCode = listToShow[0] ? listToShow[0].code : "4A";
-        selector.value = state.selectedClassCode;
-        tabEntryBtn.classList.remove("hidden");
-        tabHistoryBtn.classList.remove("hidden");
-        tabStudentsBtn.classList.add("hidden");
-        tabReportBtn.classList.add("hidden");
-        tabAllotmentBtn.classList.add("hidden");
-        switchTab("entry");
+    if (isArabicTeacher()) {
+      const allowed = getAllowedClassesForCurrentUser();
+      const classSelect = document.getElementById("classSelect");
+      classSelect.innerHTML = allowed.length
+        ? allowed.map(c => `<option value="${c.code}">${c.label}</option>`).join("")
+        : `<option value="">അലോട്ട് ചെയ്ത ക്ലാസ്സുകൾ: 0</option>`;
+      if (allowed.length) {
+        if (!allowed.some(c => c.code === activeClassCode)) {
+          activeClassCode = allowed[0].code;
+        }
+        classSelect.value = activeClassCode;
       } else {
-        const cCode = String(user.classCode || "4A").toUpperCase();
-        const cLabel = user.classLabel || getClassLabel(cCode);
-        document.getElementById("activeRoleBadge").textContent = `ക്ലാസ്സ്: ${cLabel}`;
-        state.selectedClassCode = cCode;
-        selector.value = cCode;
-        selector.disabled = true;
-        tabEntryBtn.classList.remove("hidden");
-        tabHistoryBtn.classList.remove("hidden");
-        tabStudentsBtn.classList.remove("hidden");
-        tabReportBtn.classList.add("hidden");
-        tabAllotmentBtn.classList.add("hidden");
-        switchTab("entry");
+        activeClassCode = "";
+        classSelect.value = "";
       }
     }
 
-    function onClassSelectorChange() {
-      state.selectedClassCode = document.getElementById("classSelector").value;
-      renderAllActiveViews();
+    const label = getClassLabel(activeClassCode);
+    const callDateEl = document.getElementById("callDate");
+    if (currentUser && currentUser.role === "teacher") {
+      callDateEl.value = todayStr();
+    } else if (!callDateEl.value) {
+      callDateEl.value = todayStr();
+    }
+    document.getElementById("activeClassBadge").textContent =
+      (isArabicTeacher() && !activeClassCode) ? label : `ക്ലാസ്സ്: ${label}`;
+    document.getElementById("studentFormClassLabel").textContent = label;
+    renderAttendanceTable();
+    populateDatesAndRender();
+    renderStudentsList();
+  }
+
+  function findLogForAttendanceRow(selectedDate, studentId) {
+    const actor = currentUser ? String(currentUser.username).toLowerCase() : "";
+    if (isArabicTeacher()) {
+      return appData.logs.find(
+        l => String(l.date) === selectedDate &&
+          String(l.studentId) === String(studentId) &&
+          String(l.updatedBy || "").toLowerCase() === actor
+      );
+    }
+    return appData.logs.find(
+      l => String(l.date) === selectedDate &&
+        String(l.studentId) === String(studentId) &&
+        !["frc", "whc"].includes(String(l.updatedBy || "").toLowerCase())
+    );
+  }
+
+  function renderAttendanceTable() {
+    const monitorClearBox = document.getElementById("monitorClearBox");
+    if (isMonitorUser()) {
+      monitorClearBox.classList.remove("hidden");
+    } else {
+      monitorClearBox.classList.add("hidden");
     }
 
-    function switchTab(tabName) {
-      state.activeTab = tabName;
-      ["entry", "history", "students", "report", "allotment"].forEach(t => {
-        const el = document.getElementById("tab" + t.charAt(0).toUpperCase() + t.slice(1));
-        if (el) el.classList.toggle("hidden", t !== tabName);
-      });
-
-      document.getElementById("tabEntryBtn").classList.toggle("active", tabName === "entry");
-      document.getElementById("tabHistoryBtn").classList.toggle("active", tabName === "history");
-      document.getElementById("tabStudentsBtn").classList.toggle("active", tabName === "students");
-      document.getElementById("tabReportBtn").classList.toggle("active", tabName === "report");
-      document.getElementById("tabAllotmentBtn").classList.toggle("active", tabName === "allotment");
-
-      renderAllActiveViews();
-    }
-
-    function renderAllActiveViews() {
-      renderEntryTable();
-      renderHistoryTable();
-      renderStudentsTable();
-      renderReportTable();
-      renderAllotmentCheckboxes();
-    }
-
-    async function syncFromSheet(showMessage = true) {
-      const ind = document.getElementById("syncIndicator");
-      if (ind) ind.textContent = "Sync ചെയ്യുന്നു...";
-
-      try {
-        const res = await fetch(`${API_URL}?action=getInitialData&t=${Date.now()}`, {
-          method: "GET",
-          cache: "no-store"
-        });
-        const data = await res.json();
-
-        if (data && data.status === "ok") {
-          if (Array.isArray(data.users) && data.users.length > 0) {
-            state.users = data.users;
-          }
-          if (Array.isArray(data.students)) {
-            state.students = data.students;
-          }
-          if (Array.isArray(data.logs)) {
-            state.logs = data.logs;
-          }
-          if (data.arabicAllotment) {
-            state.arabicAllotment = {
-              frc: Array.isArray(data.arabicAllotment.frc) ? data.arabicAllotment.frc : [],
-              whc: Array.isArray(data.arabicAllotment.whc) ? data.arabicAllotment.whc : []
-            };
-          }
-          renderAllActiveViews();
-          if (ind) ind.textContent = `അപ്ഡേറ്റ് ചെയ്തു (${new Date().toLocaleTimeString()})`;
-          if (showMessage) showToast("ഡാറ്റ പുതുക്കി (Synced)");
-        } else {
-          if (ind) ind.textContent = "Sync പിശക്";
-          if (showMessage) showToast("ഡാറ്റ എടുക്കാൻ കഴിഞ്ഞില്ല: " + (data.message || ""));
-        }
-      } catch (err) {
-        if (ind) ind.textContent = "നെറ്റ്‌വർക്ക് പിശക്";
-        if (showMessage) showToast("സെർവറുമായി ബന്ധപ്പെടാൻ കഴിഞ്ഞില്ല.");
+    const tbody = document.getElementById("attendanceBody");
+    if (isArabicTeacher()) {
+      const allowed = getAllowedClassesForCurrentUser();
+      if (!allowed.length || !activeClassCode) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:#991b1b; font-weight:600;">നിങ്ങൾക്ക് ക്ലാസ്സുകൾ അലോട്ട് ചെയ്തിട്ടില്ല.</td></tr>`;
+        document.getElementById("dailyCountBox").textContent = `അലോട്ട് ചെയ്ത ക്ലാസ്സുകൾ: 0`;
+        return;
       }
     }
 
-    function getStudentsForSelectedClass() {
-      const cCode = String(state.selectedClassCode || "").toUpperCase();
-      return state.students.filter(s => String(s.classCode || "").toUpperCase() === cCode && !s.isTC);
+    const selectedDate = (currentUser && currentUser.role === "teacher")
+      ? todayStr()
+      : (document.getElementById("callDate").value || todayStr());
+
+    const activeStudents = appData.students.filter(
+      s => String(s.classCode).trim().toUpperCase() === activeClassCode && !s.isTC
+    );
+    tbody.innerHTML = "";
+
+    let calledCount = 0;
+
+    activeStudents.forEach((stu, idx) => {
+      const existingLog = findLogForAttendanceRow(selectedDate, stu.id);
+      const isChecked = existingLog && String(existingLog.attended).toUpperCase() === "YES";
+      if (isChecked) calledCount++;
+
+      const descVal = existingLog ? (existingLog.description || "") : "";
+      const safeName = String(stu.name || "").replace(/"/g, "&quot;");
+      const safePhone = String(stu.phone || "").replace(/"/g, "&quot;");
+
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${idx + 1}</td>
+        <td>
+          <input type="text" id="name_${stu.id}" class="cell-input" value="${safeName}" />
+        </td>
+        <td>
+          <input type="text" id="phone_${stu.id}" class="cell-input" value="${safePhone}" placeholder="ഫോൺ നമ്പർ" />
+        </td>
+        <td>
+          <label style="display:flex; align-items:center; gap:6px; margin:0; cursor:pointer;">
+            <input type="checkbox" id="chk_${stu.id}" ${isChecked ? "checked" : ""} style="width:auto; margin:0;" />
+            <span>വിളിച്ചു</span>
+          </label>
+        </td>
+        <td>
+          <textarea id="desc_${stu.id}" placeholder="രക്ഷിതാക്കൾ സൂചിപ്പിച്ച പ്രധാന കാര്യങ്ങൾ...">${descVal}</textarea>
+        </td>
+        <td>
+          <button onclick="saveStudentLog('${stu.id}')">സേവ്</button>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    });
+
+    const roleTag = isArabicTeacher() ? ` [Arabic: ${currentUser.username}]` : "";
+    document.getElementById("dailyCountBox").textContent =
+      `${getClassLabel(activeClassCode)}${roleTag} | തീയതി: ${selectedDate} | വിളിച്ചവർ: ${calledCount} / ${activeStudents.length}`;
+  }
+
+  async function clearClassAttendanceForDate() {
+    if (!isMonitorUser()) {
+      alert("ഈ സൗകര്യം മോണിറ്റർ ലോഗിനിൽ മാത്രമേ ലഭ്യമാകൂ.");
+      return;
     }
 
-    function findMatchingLog(dateStr, student, isArabicMode, username) {
-      const d = String(dateStr || "").trim();
-      const sid = String(student.id || "").trim();
-      const sname = String(student.name || "").trim();
-      const uname = String(username || "").trim().toLowerCase();
+    const selectedDate = document.getElementById("callDate").value || todayStr();
+    const clsLabel = getClassLabel(activeClassCode);
+    const confirmed = confirm(
+      `${clsLabel} ക്ലാസ്സിലെ ${selectedDate} തീയതിയിലെ എല്ലാ ഫോൺവിളി ഹാജരും ഫീഡ്ബാക്കും ക്ലിയർ ചെയ്യണോ?`
+    );
+    if (!confirmed) return;
 
-      return state.logs.find(l => {
-        if (String(l.date || "").trim() !== d) return false;
-        const matchStudent = (sid && String(l.studentId || "").trim() === sid) ||
-                             (!sid && String(l.studentName || "").trim() === sname);
-        if (!matchStudent) return false;
-        const logIsAr = Boolean(l.isArabicEntry) || ["frc", "whc"].includes(String(l.updatedBy || "").toLowerCase());
-        if (isArabicMode) {
-          return logIsAr && String(l.updatedBy || "").trim().toLowerCase() === uname;
-        }
-        return !logIsAr;
+    const classDateKey = `${activeClassCode}__${selectedDate}`;
+    addClearedKey(classDateKey);
+
+    appData.logs = appData.logs.filter(
+      l => !(String(l.classCode || "").trim().toUpperCase() === activeClassCode && String(l.date || "").trim() === selectedDate)
+    );
+    saveLogsOverride(appData.logs);
+
+    renderAttendanceTable();
+    populateDatesAndRender();
+    if (hasAdminPrivileges()) generateReport();
+
+    document.getElementById("attendanceStatus").textContent =
+      `${clsLabel} (${selectedDate}) ക്ലിയർ ചെയ്തു.`;
+
+    try {
+      await fetch(API_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "clearCallLogs",
+          classCode: activeClassCode,
+          date: selectedDate,
+          clearedBy: currentUser.username
+        })
       });
+    } catch (e) {}
+  }
+
+  function populateDatesAndRender() {
+    const targetCls = getHistoryTargetClassCode();
+    const datesSet = new Set();
+    appData.logs.forEach(l => {
+      const d = String(l.date || "").trim().slice(0, 10);
+      const cls = String(l.classCode || "").trim().toUpperCase();
+      if (d && cls === targetCls) {
+        datesSet.add(d);
+      }
+    });
+
+    const dates = Array.from(datesSet).sort().reverse();
+    const selectEl = document.getElementById("historyDateSelect");
+
+    if (!dates.length) {
+      selectEl.innerHTML = `<option value="">രേഖകൾ ലഭ്യമല്ല</option>`;
+      const students = appData.students.filter(s => String(s.classCode).trim().toUpperCase() === targetCls);
+      document.getElementById("historyBody").innerHTML = students.length
+        ? students.map((stu, idx) => `
+            <tr class="${stu.isTC ? "not-active-row" : ""}">
+              <td>${idx + 1}</td>
+              <td><strong>${stu.name}</strong></td>
+              <td><strong>${stu.phone || "-"}</strong></td>
+              <td>${stu.isTC ? `<span class="not-active-badge">Not Active</span>` : `<span class="active-badge">Active</span>`}</td>
+              <td><span style="color:#6b7280;">ഇല്ല (No)</span></td>
+              <td>-</td>
+              <td>-</td>
+              <td>-</td>
+            </tr>
+          `).join("")
+        : `<tr><td colspan="8" style="text-align:center; color:#6b7280;">ഈ ക്ലാസ്സിൽ വിവരങ്ങൾ ലഭ്യമല്ല.</td></tr>`;
+      document.getElementById("historyCountBox").textContent =
+        `${getClassLabel(targetCls)} | രേഖപ്പെടുത്തിയ ദിവസങ്ങൾ: 0 | കുട്ടികൾ: ${students.length}`;
+      return;
     }
 
-    function renderEntryTable() {
-      const tbody = document.getElementById("entryTableBody");
-      if (!tbody) return;
+    const prevSelected = selectEl.value;
+    selectEl.innerHTML = dates.map(d => `<option value="${d}">${d}</option>`).join("");
+    if (dates.includes(prevSelected)) {
+      selectEl.value = prevSelected;
+    }
+    renderHistoryTable();
+  }
 
-      const dateVal = document.getElementById("entryDate").value || getTodayISO();
-      const cCode = String(state.selectedClassCode || "4A").toUpperCase();
-      const cLabel = getClassLabel(cCode);
-      const students = getStudentsForSelectedClass();
-      const arabicMode = isArabicUser(state.currentUser);
-      const uname = state.currentUser ? state.currentUser.username : "";
+  function renderHistoryTable() {
+    const targetCls = getHistoryTargetClassCode();
+    const selectedDate = document.getElementById("historyDateSelect").value;
+    const tbody = document.getElementById("historyBody");
+    const countBox = document.getElementById("historyCountBox");
 
-      let calledCount = 0;
-      tbody.innerHTML = "";
+    if (!selectedDate) {
+      return;
+    }
 
-      students.forEach((stu, idx) => {
-        const existing = findMatchingLog(dateVal, stu, arabicMode, uname);
-        const isChecked = existing ? String(existing.attended || "").toUpperCase() === "YES" : false;
-        if (isChecked) calledCount++;
+    const students = appData.students.filter(s => String(s.classCode).trim().toUpperCase() === targetCls);
+    let calledCount = 0;
 
-        const displayName = existing && existing.studentName ? existing.studentName : stu.name;
-        const displayPhone = existing && existing.phone !== undefined && existing.phone !== "" ? existing.phone : (stu.phone || "");
-        const displayDesc = existing && existing.description ? existing.description : "";
+    tbody.innerHTML = students.map((stu, idx) => {
+      const dayLogs = appData.logs.filter(
+        l => String(l.date).slice(0, 10) === selectedDate && String(l.studentId) === String(stu.id)
+      );
+      const calledLogs = !stu.isTC ? dayLogs.filter(l => String(l.attended).toUpperCase() === "YES") : [];
+      const called = calledLogs.length > 0;
+      if (called) calledCount++;
 
-        const tr = document.createElement("tr");
-        tr.innerHTML = `
+      const latestLog = dayLogs.length ? dayLogs[dayLogs.length - 1] : null;
+      const notes = dayLogs.map(l => {
+        const byTag = l.updatedBy ? `[${l.updatedBy}] ` : "";
+        return l.description ? `${byTag}${l.description}` : (String(l.attended).toUpperCase() === "YES" ? `${byTag}വിളിച്ചു` : "");
+      }).filter(Boolean).join(" | ") || "-";
+
+      const byLabel = dayLogs.map(l => String(l.updatedBy || "").trim()).filter(Boolean);
+      const uniqueBy = Array.from(new Set(byLabel)).join(", ") || "-";
+      const ts = latestLog && latestLog.timestamp ? latestLog.timestamp : "-";
+
+      return `
+        <tr class="${stu.isTC ? "not-active-row" : ""}">
           <td>${idx + 1}</td>
-          <td><input type="text" id="name_${idx}" value="${escapeHtml(displayName)}" /></td>
-          <td><input type="text" id="phone_${idx}" value="${escapeHtml(displayPhone)}" placeholder="ഫോൺ നമ്പർ" /></td>
-          <td>
-            <label style="display:inline-flex; align-items:center; gap:6px; margin:0; color:var(--text); font-weight:600;">
-              <input type="checkbox" id="chk_${idx}" ${isChecked ? "checked" : ""} onchange="updateEntryCounter()" />
-              വിളിച്ചു
-            </label>
-          </td>
-          <td><textarea id="desc_${idx}" placeholder="രക്ഷിതാക്കൾ സൂചിപ്പിച്ച പ്രധാന കാര്യങ്ങൾ...">${escapeHtml(displayDesc)}</textarea></td>
-          <td><button class="btn-primary" onclick="saveRow(${idx}, '${escapeAttr(stu.id)}', '${escapeAttr(stu.status || "Active")}')">സേവ്</button></td>
-        `;
-        tbody.appendChild(tr);
+          <td><strong>${stu.name}</strong></td>
+          <td><strong>${stu.phone || "-"}</strong></td>
+          <td>${stu.isTC ? `<span class="not-active-badge">Not Active</span>` : `<span class="active-badge">Active</span>`}</td>
+          <td>${called ? "<strong style='color:#15803d;'>വിളിച്ചു (Yes)</strong>" : "<span style='color:#6b7280;'>ഇല്ല (No)</span>"}</td>
+          <td>${uniqueBy}</td>
+          <td><span class="ts-text">${ts}</span></td>
+          <td>${notes}</td>
+        </tr>
+      `;
+    }).join("");
+
+    countBox.textContent =
+      `${getClassLabel(targetCls)} | തീയതി: ${selectedDate} | വിളിച്ചവർ: ${calledCount} | ആകെ ലിസ്റ്റ്: ${students.length}`;
+  }
+
+  async function saveStudentLog(studentId) {
+    const today = todayStr();
+    const selectedDate = (currentUser && currentUser.role === "teacher")
+      ? today
+      : (document.getElementById("callDate").value || today);
+
+    if (currentUser && currentUser.role === "teacher" && selectedDate !== today) {
+      alert("കഴിഞ്ഞ ദിവസങ്ങളിലെ വിവരങ്ങൾ എഡിറ്റ് ചെയ്യാൻ കഴിയില്ല. ഇന്നത്തെ തീയതിയിലെ വിവരങ്ങൾ മാത്രമേ സേവ് ചെയ്യാൻ സാധിക്കൂ.");
+      return;
+    }
+
+    const stu = appData.students.find(s => String(s.id) === String(studentId));
+    if (!stu) return;
+
+    const updatedName = document.getElementById(`name_${studentId}`).value.trim() || stu.name;
+    const updatedPhone = document.getElementById(`phone_${studentId}`).value.trim();
+    const attended = stu.isTC ? false : document.getElementById(`chk_${studentId}`).checked;
+    const description = document.getElementById(`desc_${studentId}`).value.trim();
+    const nowTimestamp = formatTimestamp(new Date());
+    const actor = currentUser ? String(currentUser.username).trim() : "user";
+    const arabicMode = isArabicTeacher();
+
+    removeClearedKey(`${activeClassCode}__${selectedDate}`);
+
+    stu.name = updatedName;
+    stu.phone = updatedPhone;
+    saveStudentsOverride(appData.students);
+
+    const logObj = {
+      date: selectedDate,
+      timestamp: nowTimestamp,
+      classCode: activeClassCode,
+      classLabel: getClassLabel(activeClassCode),
+      studentId: stu.id,
+      studentName: updatedName,
+      phone: updatedPhone,
+      status: stu.isTC ? "Not Active" : "Active",
+      attended: attended ? "YES" : "NO",
+      description,
+      updatedBy: actor,
+      isArabicEntry: arabicMode
+    };
+
+    const existingIdx = appData.logs.findIndex(
+      l => getLogEntryKey(l) === getLogEntryKey(logObj)
+    );
+
+    if (existingIdx >= 0) {
+      appData.logs[existingIdx] = logObj;
+    } else {
+      appData.logs.push(logObj);
+    }
+    saveLogsOverride(appData.logs);
+
+    renderAttendanceTable();
+    populateDatesAndRender();
+    renderStudentsList();
+    if (hasAdminPrivileges()) generateReport();
+
+    document.getElementById("attendanceStatus").textContent =
+      `${updatedName}-ന്റെ വിവരങ്ങൾ (${nowTimestamp}) സേവ് ചെയ്യുന്നു...`;
+
+    try {
+      await fetch(API_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "saveCallLog",
+          ...logObj
+        })
       });
+      document.getElementById("attendanceStatus").textContent =
+        `${updatedName}-ന്റെ വിവരങ്ങൾ (${nowTimestamp}) സേവ് ചെയ്തു.`;
+    } catch (e) {
+      document.getElementById("attendanceStatus").textContent =
+        `${updatedName}-ന്റെ വിവരങ്ങൾ (${nowTimestamp}) സേവ് ചെയ്തു.`;
+    }
+  }
 
-      document.getElementById("entrySummary").textContent =
-        `${cLabel} | തീയതി: ${dateVal} | വിളിച്ചവർ: ${calledCount} / ${students.length}`;
+  async function addStudent() {
+    const admNo = document.getElementById("newStudentAdm").value.trim();
+    const name = document.getElementById("newStudentName").value.trim();
+    const phone = document.getElementById("newStudentPhone").value.trim();
+    const statusVal = document.getElementById("newStudentStatus").value;
+    const isTC = statusVal === "TC";
+
+    if (!name) {
+      alert("കുട്ടിയുടെ പേര് നൽകുക.");
+      return;
     }
 
-    function updateEntryCounter() {
-      const students = getStudentsForSelectedClass();
-      const dateVal = document.getElementById("entryDate").value || getTodayISO();
-      const cLabel = getClassLabel(state.selectedClassCode);
-      let checked = 0;
-      for (let i = 0; i < students.length; i++) {
-        const cb = document.getElementById(`chk_${i}`);
-        if (cb && cb.checked) checked++;
-      }
-      document.getElementById("entrySummary").textContent =
-        `${cLabel} | തീയതി: ${dateVal} | വിളിച്ചവർ: ${checked} / ${students.length}`;
-    }
+    const newStu = {
+      id: `${activeClassCode}_${Date.now()}`,
+      admNo,
+      classCode: activeClassCode,
+      name,
+      phone,
+      isTC
+    };
 
-    async function saveRow(idx, studentId, studentStatus) {
-      const dateVal = document.getElementById("entryDate").value || getTodayISO();
-      const cCode = String(state.selectedClassCode || "4A").toUpperCase();
-      const cLabel = getClassLabel(cCode);
-      const nameVal = document.getElementById(`name_${idx}`).value.trim();
-      const phoneVal = document.getElementById(`phone_${idx}`).value.trim();
-      const attendedVal = document.getElementById(`chk_${idx}`).checked ? "YES" : "NO";
-      const descVal = document.getElementById(`desc_${idx}`).value;
-      const updatedByVal = state.currentUser ? state.currentUser.username : "teacher";
-      const isArabicVal = isArabicUser(state.currentUser);
-      const tsVal = getNowTimestamp();
+    appData.students.push(newStu);
+    saveStudentsOverride(appData.students);
 
-      const payload = {
-        action: "saveCallLog",
-        date: dateVal,
-        timestamp: tsVal,
-        classCode: cCode,
-        classLabel: cLabel,
-        studentId: studentId,
-        studentName: nameVal,
-        phone: phoneVal,
-        status: studentStatus || "Active",
-        attended: attendedVal,
-        description: descVal,
-        updatedBy: updatedByVal,
-        isArabicEntry: isArabicVal
-      };
+    document.getElementById("newStudentAdm").value = "";
+    document.getElementById("newStudentName").value = "";
+    document.getElementById("newStudentPhone").value = "";
+    document.getElementById("newStudentStatus").value = "ACTIVE";
 
-      // Optimistically update local logs
-      upsertLocalLog(payload);
-      renderEntryTable();
-      renderHistoryTable();
-      renderReportTable();
-      showToast(`${nameVal} - വിവരങ്ങൾ സേവ് ചെയ്തു`);
+    renderAttendanceTable();
+    populateDatesAndRender();
+    renderStudentsList();
+    document.getElementById("studentStatus").textContent =
+      `${name} (${isTC ? "Not Active" : "Active"}) ലിസ്റ്റിൽ ചേർത്തു.`;
 
-      try {
-        const res = await fetch(API_URL, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify(payload)
-        });
-        const data = await res.json();
-        if (!data || data.status !== "ok") {
-          showToast("ഷീറ്റിൽ സേവ് ചെയ്യുന്നതിൽ പിശക്: " + (data.message || ""));
-        }
-      } catch (err) {
-        showToast("സെർവറിലേക്ക് അയക്കാൻ കഴിഞ്ഞില്ല.");
-      }
-    }
-
-    function upsertLocalLog(entry) {
-      const d = String(entry.date || "");
-      const sid = String(entry.studentId || "");
-      const sname = String(entry.studentName || "");
-      const by = String(entry.updatedBy || "").toLowerCase();
-      const isAr = Boolean(entry.isArabicEntry);
-
-      const idx = state.logs.findIndex(l => {
-        if (String(l.date || "") !== d) return false;
-        const sameStudent = (sid && String(l.studentId || "") === sid) || (!sid && String(l.studentName || "") === sname);
-        if (!sameStudent) return false;
-        const lIsAr = Boolean(l.isArabicEntry) || ["frc", "whc"].includes(String(l.updatedBy || "").toLowerCase());
-        return isAr ? (lIsAr && String(l.updatedBy || "").toLowerCase() === by) : !lIsAr;
+    try {
+      await fetch(API_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "addStudent",
+          classCode: activeClassCode,
+          admNo,
+          name,
+          phone,
+          status: isTC ? "Not Active" : "Active"
+        })
       });
+    } catch (e) {}
+  }
 
-      const normalized = {
-        date: d,
-        timestamp: entry.timestamp,
-        classCode: String(entry.classCode || "").toUpperCase(),
-        classLabel: entry.classLabel,
-        studentId: sid,
-        studentName: sname,
-        phone: entry.phone,
-        status: entry.status || "Active",
-        attended: String(entry.attended || "NO").toUpperCase(),
-        description: entry.description || "",
-        updatedBy: entry.updatedBy,
-        isArabicEntry: isAr
-      };
+  function toggleStudentTC(studentId) {
+    const stu = appData.students.find(s => String(s.id) === String(studentId));
+    if (!stu) return;
+    stu.isTC = !stu.isTC;
+    saveStudentsOverride(appData.students);
 
-      if (idx >= 0) {
-        state.logs[idx] = normalized;
-      } else {
-        state.logs.push(normalized);
-      }
-    }
+    renderAttendanceTable();
+    populateDatesAndRender();
+    renderStudentsList();
+    if (hasAdminPrivileges()) generateReport();
 
-    function renderHistoryTable() {
-      const tbody = document.getElementById("historyTableBody");
-      if (!tbody) return;
+    document.getElementById("studentStatus").textContent =
+      `${stu.name}-ന്റെ നില "${stu.isTC ? "Not Active" : "Active"}" എന്ന് മാറ്റി.`;
+  }
 
-      const dateVal = document.getElementById("historyDate").value || getTodayISO();
-      const cCode = String(state.selectedClassCode || "4A").toUpperCase();
+  function renderStudentsList() {
+    const students = appData.students.filter(s => String(s.classCode).trim().toUpperCase() === activeClassCode);
+    const tbody = document.getElementById("classStudentsBody");
+    tbody.innerHTML = students.map((s, i) => `
+      <tr class="${s.isTC ? "not-active-row" : ""}">
+        <td>${i + 1}</td>
+        <td>${s.admNo || "-"}</td>
+        <td><strong>${s.name}</strong></td>
+        <td>${s.phone || "-"}</td>
+        <td>${s.isTC ? `<span class="not-active-badge">Not Active</span>` : `<span class="active-badge">Active</span>`}</td>
+        <td>
+          <button class="secondary-btn" style="padding:6px 10px; font-size:0.82rem;" onclick="toggleStudentTC('${s.id}')">
+            ${s.isTC ? "Active ആക്കുക" : "TC (Not Active)"}
+          </button>
+        </td>
+      </tr>
+    `).join("");
+  }
 
-      const filtered = state.logs.filter(
-        l => String(l.date || "") === dateVal && String(l.classCode || "").toUpperCase() === cCode
+  function isStudentNotActiveById(studentId) {
+    const stu = appData.students.find(s => String(s.id) === String(studentId));
+    return stu ? Boolean(stu.isTC) : false;
+  }
+
+  function getLatestPhoneForStudent(studentId, fallbackPhone) {
+    const stu = appData.students.find(s => String(s.id) === String(studentId));
+    if (stu && stu.phone) return stu.phone;
+    return fallbackPhone || "-";
+  }
+
+  function generateReport() {
+    const type = document.getElementById("reportType").value;
+    const classFilter = document.getElementById("reportClassFilter").value;
+    document.getElementById("dailyReportDateWrap").classList.toggle("hidden", type !== "daily");
+    document.getElementById("monthlyReportMonthWrap").classList.toggle("hidden", type !== "monthly");
+
+    const thead = document.getElementById("reportTableHead");
+    const tbody = document.getElementById("reportTableBody");
+    const summary = document.getElementById("reportSummaryStrip");
+
+    const activeLogs = appData.logs.filter(l => {
+      const notActive = Boolean(l.isTC) || String(l.status || "").toLowerCase() === "not active" || isStudentNotActiveById(l.studentId);
+      const isCalled = String(l.attended || "").toUpperCase() === "YES";
+      const hasFeedback = String(l.description || "").trim() !== "";
+      return !notActive && (isCalled || hasFeedback);
+    });
+
+    if (type === "daily") {
+      const rDate = document.getElementById("reportDate").value || todayStr();
+      const filtered = activeLogs.filter(l =>
+        String(l.date).slice(0, 10) === rDate &&
+        (classFilter === "ALL" || String(l.classCode).trim().toUpperCase() === classFilter)
       );
 
-      tbody.innerHTML = "";
-      if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--muted);">ഈ തീയതിയിൽ എൻട്രികൾ ഇല്ല.</td></tr>`;
-        return;
-      }
-
-      filtered.forEach((l, i) => {
-        const isYes = String(l.attended || "").toUpperCase() === "YES";
-        const badgeHtml = isYes
-          ? `<span class="status-yes">വിളിച്ചു (Yes)</span>`
-          : `<span class="status-fb">ഫീഡ്ബാക്ക്</span>`;
-        const tr = document.createElement("tr");
-        tr.innerHTML = `
-          <td>${i + 1}</td>
-          <td><strong>${escapeHtml(l.studentName || l.studentId)}</strong></td>
-          <td>${escapeHtml(l.phone || "-")}</td>
-          <td>${badgeHtml}</td>
-          <td>${escapeHtml(l.timestamp || "-")}</td>
-          <td>${escapeHtml(l.description || "-")}</td>
-          <td>${escapeHtml(l.updatedBy || "-")}</td>
-        `;
-        tbody.appendChild(tr);
+      currentReportTitle = `Daily Call Report - ${rDate} (${classFilter === "ALL" ? "All Classes" : getClassLabel(classFilter)})`;
+      currentReportColumns = ["Sl No", "Class", "Student Name", "Phone", "Called", "Timestamp", "Parent Feedback / Description", "Updated By"];
+      currentReportRows = filtered.map((l, i) => {
+        const phoneVal = getLatestPhoneForStudent(l.studentId, l.phone);
+        const byVal = String(l.updatedBy || "-");
+        const isCalled = String(l.attended || "").toUpperCase() === "YES";
+        return [
+          String(i + 1),
+          String(l.classLabel || l.classCode),
+          String(l.studentName),
+          String(phoneVal),
+          isCalled ? "YES" : "FEEDBACK",
+          String(l.timestamp || "-"),
+          String(l.description || "-"),
+          byVal
+        ];
       });
-    }
 
-    function renderStudentsTable() {
-      const tbody = document.getElementById("studentsTableBody");
-      if (!tbody) return;
+      const calledOnlyCount = filtered.filter(l => String(l.attended || "").toUpperCase() === "YES").length;
+      const arabicCallsCount = filtered.filter(l => ["frc", "whc"].includes(String(l.updatedBy || "").toLowerCase())).length;
+      summary.textContent = `തീയതി: ${rDate} | വിളിച്ചവർ: ${calledOnlyCount} | ആകെ എൻട്രികൾ: ${filtered.length} (അറബിക് ടീച്ചർ: ${arabicCallsCount})`;
+      thead.innerHTML = `<tr><th>ക്രമം</th><th>ക്ലാസ്സ്</th><th>കുട്ടിയുടെ പേര്</th><th>ഫോൺ</th><th>വിളിച്ചോ?</th><th>Timestamp</th><th>രക്ഷിതാക്കളുടെ ഫീഡ്ബാക്ക് / ഡിസ്ക്രിപ്ഷൻ</th><th>രേഖപ്പെടുത്തിയത്</th></tr>`;
+      tbody.innerHTML = currentReportRows.length
+        ? currentReportRows.map(r => {
+            const isArb = ["frc", "whc"].includes(String(r[7] || "").toLowerCase());
+            const byCell = isArb ? `<span class="arabic-badge">${r[7]} (Arabic)</span>` : r[7];
+            const statusBadge = r[4] === "YES"
+              ? `<span class="active-badge">വിളിച്ചു (Yes)</span>`
+              : `<span class="arabic-badge">ഫീഡ്ബാക്ക്</span>`;
+            return `
+              <tr>
+                <td>${r[0]}</td>
+                <td><strong>${r[1]}</strong></td>
+                <td><strong>${r[2]}</strong></td>
+                <td><strong>${r[3]}</strong></td>
+                <td>${statusBadge}</td>
+                <td><span class="ts-text">${r[5]}</span></td>
+                <td>${r[6]}</td>
+                <td>${byCell}</td>
+              </tr>
+            `;
+          }).join("")
+        : `<tr><td colspan="8" style="text-align:center; color:#6b7280;">ഈ തീയതിയിൽ വിളിച്ചു സേവ് ചെയ്ത വിവരങ്ങൾ ലഭ്യമല്ല.</td></tr>`;
+    } else {
+      const rMonth = document.getElementById("reportMonth").value || currentMonthStr();
+      const monthLogs = activeLogs.filter(l =>
+        String(l.date).slice(0, 7) === rMonth &&
+        (classFilter === "ALL" || String(l.classCode).trim().toUpperCase() === classFilter)
+      );
 
-      const cCode = String(state.selectedClassCode || "4A").toUpperCase();
-      const list = state.students.filter(s => String(s.classCode || "").toUpperCase() === cCode);
-
-      tbody.innerHTML = "";
-      list.forEach((s, i) => {
-        const tr = document.createElement("tr");
-        tr.innerHTML = `
-          <td>${i + 1}</td>
-          <td>${escapeHtml(s.id)}</td>
-          <td>${escapeHtml(s.admNo || "-")}</td>
-          <td><strong>${escapeHtml(s.name)}</strong></td>
-          <td>${escapeHtml(s.phone || "-")}</td>
-          <td>${escapeHtml(s.status || "Active")}</td>
-        `;
-        tbody.appendChild(tr);
-      });
-    }
-
-    async function handleAddStudent() {
-      const name = document.getElementById("newStudentName").value.trim();
-      const admNo = document.getElementById("newStudentAdmNo").value.trim();
-      const phone = document.getElementById("newStudentPhone").value.trim();
-      const status = document.getElementById("newStudentStatus").value;
-      const classCode = String(state.selectedClassCode || "4A").toUpperCase();
-
-      if (!name) {
-        showToast("കുട്ടിയുടെ പേര് നൽകുക.");
-        return;
-      }
-
-      const payload = {
-        action: "addStudent",
-        classCode: classCode,
-        admNo: admNo,
-        name: name,
-        phone: phone,
-        status: status
-      };
-
-      try {
-        const res = await fetch(API_URL, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify(payload)
-        });
-        const data = await res.json();
-        if (data && data.status === "ok") {
-          document.getElementById("newStudentName").value = "";
-          document.getElementById("newStudentAdmNo").value = "";
-          document.getElementById("newStudentPhone").value = "";
-          await syncFromSheet(false);
-          showToast("പുതിയ കുട്ടിയെ ചേർത്തു");
-        } else {
-          showToast("കുട്ടിയെ ചേർക്കാൻ കഴിഞ്ഞില്ല.");
+      const mapByStudent = {};
+      monthLogs.forEach(l => {
+        const key = `${String(l.studentId)}_${String(l.updatedBy || "cls").toLowerCase()}`;
+        const phoneVal = getLatestPhoneForStudent(l.studentId, l.phone);
+        const isCalled = String(l.attended || "").toUpperCase() === "YES";
+        if (!mapByStudent[key]) {
+          mapByStudent[key] = {
+            classLabel: String(l.classLabel || l.classCode),
+            studentName: String(l.studentName),
+            phone: String(phoneVal),
+            updatedBy: String(l.updatedBy || "-"),
+            count: 0,
+            lastTimestamp: String(l.timestamp || "-"),
+            details: []
+          };
         }
-      } catch (err) {
-        showToast("നെറ്റ്‌വർക്ക് പിശക്.");
-      }
-    }
-
-    function getFilteredReportLogs() {
-      const rType = document.getElementById("reportType").value;
-      const rDate = document.getElementById("reportDate").value;
-      const rClass = String(document.getElementById("reportClassFilter").value || "ALL").toUpperCase();
-
-      return state.logs.filter(l => {
-        if (rType === "daily" && rDate && String(l.date || "") !== rDate) {
-          return false;
-        }
-        if (rClass !== "ALL" && String(l.classCode || "").toUpperCase() !== rClass) {
-          return false;
-        }
-        return true;
-      });
-    }
-
-    function renderReportTable() {
-      const tbody = document.getElementById("reportTableBody");
-      if (!tbody) return;
-
-      const rDate = document.getElementById("reportDate").value || getTodayISO();
-      const filtered = getFilteredReportLogs();
-
-      let calledYesCount = 0;
-      let arabicCount = 0;
-
-      filtered.forEach(l => {
-        if (String(l.attended || "").toUpperCase() === "YES") calledYesCount++;
-        if (Boolean(l.isArabicEntry) || ["frc", "whc"].includes(String(l.updatedBy || "").toLowerCase())) {
-          arabicCount++;
-        }
+        mapByStudent[key].phone = String(phoneVal);
+        if (isCalled) mapByStudent[key].count += 1;
+        if (l.timestamp) mapByStudent[key].lastTimestamp = String(l.timestamp);
+        const tsPart = l.timestamp ? ` [${l.timestamp}]` : "";
+        const byPart = l.updatedBy ? ` (${l.updatedBy})` : "";
+        const dStr = String(l.date || "").slice(0, 10);
+        const noteText = l.description ? `${dStr}${tsPart}${byPart}: ${l.description}` : `${dStr}${tsPart}${byPart} (വിളിച്ചു)`;
+        mapByStudent[key].details.push(noteText);
       });
 
-      document.getElementById("reportSummary").textContent =
-        `തീയതി: ${rDate} | വിളിച്ചവർ: ${calledYesCount} | ആകെ എൻട്രികൾ: ${filtered.length} (അറബിക് ടീച്ചർ: ${arabicCount})`;
+      const list = Object.values(mapByStudent);
+      const totalCalls = list.reduce((acc, item) => acc + item.count, 0);
 
-      tbody.innerHTML = "";
-      if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:var(--muted);">ഈ തിരഞ്ഞെടുപ്പിൽ റിപ്പോർട്ട് എൻട്രികൾ ഇല്ല.</td></tr>`;
-        return;
-      }
+      currentReportTitle = `Monthly Cumulative Call Report - ${rMonth} (${classFilter === "ALL" ? "All Classes" : getClassLabel(classFilter)})`;
+      currentReportColumns = ["Sl No", "Class", "Student Name", "Phone", "Times Called", "Latest Timestamp", "Dates, Timestamps & Feedback"];
+      currentReportRows = list.map((item, i) => [
+        String(i + 1),
+        item.classLabel,
+        item.studentName,
+        item.phone,
+        String(item.count),
+        item.lastTimestamp,
+        item.details.join(" | ")
+      ]);
 
-      filtered.forEach((l, i) => {
-        const isYes = String(l.attended || "").toUpperCase() === "YES";
-        const statusBadge = isYes
-          ? `<span class="status-yes">വിളിച്ചു (Yes)</span>`
-          : `<span class="status-fb">ഫീഡ്ബാക്ക്</span>`;
+      summary.textContent = `മാസം: ${rMonth} | എൻട്രികൾ: ${list.length} | ആകെ വിളികൾ: ${totalCalls}`;
+      thead.innerHTML = `<tr><th>ക്രമം</th><th>ക്ലാസ്സ്</th><th>കുട്ടിയുടെ പേര്</th><th>ഫോൺ</th><th>വിളിച്ച തവണകൾ</th><th>Latest Timestamp</th><th>തീയതികളും സമയവും ഫീഡ്ബാക്കും</th></tr>`;
+      tbody.innerHTML = currentReportRows.length
+        ? currentReportRows.map(r => `
+            <tr><td>${r[0]}</td><td><strong>${r[1]}</strong></td><td><strong>${r[2]}</strong></td><td><strong>${r[3]}</strong></td><td><strong>${r[4]}</strong></td><td><span class="ts-text">${r[5]}</span></td><td>${r[6]}</td></tr>
+          `).join("")
+        : `<tr><td colspan="7" style="text-align:center; color:#6b7280;">ഈ മാസത്തെ വിവരങ്ങൾ ലഭ്യമല്ല.</td></tr>`;
+    }
+  }
 
-        const tr = document.createElement("tr");
-        tr.innerHTML = `
-          <td>${i + 1}</td>
-          <td><strong>${escapeHtml(l.classLabel || l.classCode || "-")}</strong></td>
-          <td><strong>${escapeHtml(l.studentName || l.studentId || "-")}</strong></td>
-          <td>${escapeHtml(l.phone || "-")}</td>
-          <td>${statusBadge}</td>
-          <td>${escapeHtml(l.timestamp || "-")}</td>
-          <td>${escapeHtml(l.description || "-")}</td>
-          <td>${escapeHtml(l.updatedBy || "-")}</td>
-        `;
-        tbody.appendChild(tr);
-      });
+  function downloadReportPDF() {
+    if (!currentReportRows.length) {
+      alert("PDF ആയി ഡൗൺലോഡ് ചെയ്യാൻ റിപ്പോർട്ടിൽ വിവരങ്ങൾ ഇല്ല.");
+      return;
+    }
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ orientation: "landscape" });
+
+    doc.setFontSize(15);
+    doc.text("AMLPS KARIPPUR CHIRAYIL", 14, 15);
+    doc.setFontSize(11);
+    doc.text(currentReportTitle, 14, 23);
+
+    doc.autoTable({
+      startY: 28,
+      head: [currentReportColumns],
+      body: currentReportRows,
+      styles: { fontSize: 8.5, cellPadding: 3 },
+      headStyles: { fillColor: [236, 72, 153] }
+    });
+
+    doc.save("AMLPS_Karippur_Chirayil_Call_Report.pdf");
+  }
+
+  function printReportAsPDF() {
+    if (!currentReportRows.length) {
+      alert("പ്രിന്റ് ചെയ്യാൻ റിപ്പോർട്ടിൽ വിവരങ്ങൾ ഇല്ല.");
+      return;
     }
 
-    function downloadReportCSV() {
-      const rows = getFilteredReportLogs();
-      const headers = ["Sl No", "Date", "Class", "Student Name", "Phone", "Attended", "Timestamp", "Feedback", "Updated By"];
-      const csvLines = [headers.join(",")];
+    const printWin = window.open("", "_blank");
+    const headersHtml = currentReportColumns.map(h => `<th>${h}</th>`).join("");
+    const rowsHtml = currentReportRows.map(row =>
+      `<tr>${row.map(cell => `<td>${cell}</td>`).join("")}</tr>`
+    ).join("");
 
-      rows.forEach((r, idx) => {
-        const line = [
-          idx + 1,
-          r.date || "",
-          r.classLabel || r.classCode || "",
-          r.studentName || r.studentId || "",
-          r.phone || "",
-          r.attended || "",
-          r.timestamp || "",
-          r.description || "",
-          r.updatedBy || ""
-        ].map(val => `"${String(val).replace(/"/g, '""')}"`).join(",");
-        csvLines.push(line);
-      });
-
-      const blob = new Blob(["\uFEFF" + csvLines.join("\n")], { type: "text/csv;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `AMLPS_CallLog_Report_${document.getElementById("reportDate").value || getTodayISO()}.csv`;
-      a.click();
-      URL.revokeObjectURL(url);
-    }
-
-    function renderAllotmentCheckboxes() {
-      const box = document.getElementById("allotmentCheckboxes");
-      if (!box) return;
-      const teacher = document.getElementById("allotmentTeacher").value;
-      const assigned = state.arabicAllotment[teacher] || [];
-
-      box.innerHTML = "";
-      CLASS_LIST.forEach(c => {
-        const checked = assigned.includes(c.code);
-        const lbl = document.createElement("label");
-        lbl.innerHTML = `<input type="checkbox" value="${c.code}" ${checked ? "checked" : ""} /> ${c.label}`;
-        box.appendChild(lbl);
-      });
-    }
-
-    async function handleSaveAllotment() {
-      const teacher = document.getElementById("allotmentTeacher").value;
-      const checkedCodes = Array.from(document.querySelectorAll("#allotmentCheckboxes input[type='checkbox']:checked")).map(cb => cb.value);
-
-      const payload = {
-        action: "saveArabicAllotment",
-        teacherUsername: teacher,
-        classes: checkedCodes,
-        allottedBy: state.currentUser ? state.currentUser.username : "monitor"
-      };
-
-      try {
-        const res = await fetch(API_URL, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify(payload)
-        });
-        const data = await res.json();
-        if (data && data.status === "ok") {
-          state.arabicAllotment[teacher] = checkedCodes;
-          showToast(`${teacher.toUpperCase()} ക്ലാസ്സ് അലോട്ട്മെന്റ് സേവ് ചെയ്തു`);
-        }
-      } catch (err) {
-        showToast("സേവ് ചെയ്യാൻ കഴിഞ്ഞില്ല.");
-      }
-    }
-
-    function escapeHtml(str) {
-      return String(str || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    function escapeAttr(str) {
-      return String(str || "").replace(/'/g, "\\'");
-    }
-  </script>
+    printWin.document.write(`
+      <!DOCTYPE html>
+      <html lang="ml">
+      <head>
+        <meta charset="UTF-8" />
+        <title>${currentReportTitle}</title>
+        <style>
+          body { font-family: "Noto Sans Malayalam", "Meera", "Rachana", sans-serif; padding: 24px; color: #111827; }
+          h2 { margin: 0 0 6px; color: #1d4ed8; }
+          p { margin: 0 0 16px; font-weight: 600; color: #be185d; }
+          table { width: 100%; border-collapse: collapse; }
+          th, td { border: 1px solid #f472b6; padding: 8px; text-align: left; font-size: 13px; vertical-align: top; }
+          th { background: #fce7f3; color: #1e3a8a; }
+          @media print {
+            button { display: none; }
+          }
+        </style>
+      </head>
+      <body>
+        <h2>A.M.L.P SCHOOL KARIPPUR CHIRAYIL</h2>
+        <p>${currentReportTitle}</p>
+        <table>
+          <thead><tr>${headersHtml}</tr></thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+        <script>
+          window.onload = function() {
+            window.print();
+          };
+        <\/script>
+      </body>
+    </html>
+    `);
+    printWin.document.close();
+  }
+</script>
 </body>
 </html>
