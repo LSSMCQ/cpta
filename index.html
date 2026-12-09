@@ -175,6 +175,49 @@
       font-weight: 700;
       font-size: 1rem;
     }
+    .allot-box {
+      margin: 14px 0;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: #eff6ff;
+      border: 1.5px solid #93c5fd;
+    }
+    .allot-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+      margin-top: 10px;
+    }
+    .allot-card {
+      background: #ffffff;
+      border: 1px solid #bfdbfe;
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .class-checks {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 8px 0 12px;
+    }
+    .class-check-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #fdf2f8;
+      border: 1px solid #f9a8d4;
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--blue-dark);
+      cursor: pointer;
+      margin: 0;
+    }
+    .class-check-item input {
+      width: auto;
+      margin: 0;
+    }
     .table-wrap {
       width: 100%;
       overflow-x: auto;
@@ -213,6 +256,16 @@
       padding: 3px 9px;
       border-radius: 999px;
       font-size: 0.78rem;
+      font-weight: 700;
+    }
+    .arabic-badge {
+      display: inline-block;
+      background: #ede9fe;
+      color: #5b21b6;
+      border: 1px solid #c4b5fd;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.76rem;
       font-weight: 700;
     }
     .ts-text {
@@ -297,9 +350,29 @@
         </div>
       </div>
 
-      <!-- CLASS SELECTOR FOR MONITOR / ADMIN ONLY -->
+      <!-- ARABIC TEACHER CLASS ALLOTMENT BOX (MONITOR LOGIN ONLY) -->
+      <div id="arabicAllotBox" class="allot-box hidden">
+        <div style="font-weight:700; color:var(--blue-dark); font-size:0.98rem;">
+          അറബിക് ടീച്ചർ ക്ലാസ്സ് അലോട്ട്‌മെന്റ് (frc &amp; whc — ഒന്നിലധികം ക്ലാസ്സുകൾ തിരഞ്ഞെടുക്കാം)
+        </div>
+        <div class="allot-grid">
+          <div class="allot-card">
+            <div style="font-weight:700; color:var(--red-dark); margin-bottom:4px;">അറബിക് ടീച്ചർ: frc</div>
+            <div id="allotChecks_frc" class="class-checks"></div>
+            <button onclick="saveArabicAllotment('frc')">frc അലോട്ട് സേവ് ചെയ്യുക</button>
+          </div>
+          <div class="allot-card">
+            <div style="font-weight:700; color:var(--red-dark); margin-bottom:4px;">അറബിക് ടീച്ചർ: whc</div>
+            <div id="allotChecks_whc" class="class-checks"></div>
+            <button onclick="saveArabicAllotment('whc')">whc അലോട്ട് സേവ് ചെയ്യുക</button>
+          </div>
+        </div>
+        <div id="allotStatus" class="status-msg"></div>
+      </div>
+
+      <!-- CLASS SELECTOR FOR MONITOR / ADMIN / ARABIC TEACHER -->
       <div id="classSwitcherBox" class="hidden" style="margin-bottom:14px;">
-        <label for="classSelect">ക്ലാസ്സ് തിരഞ്ഞെടുക്കുക:</label>
+        <label for="classSelect" id="classSelectLabel">ക്ലാസ്സ് തിരഞ്ഞെടുക്കുക:</label>
         <select id="classSelect" onchange="onClassSwitch()" style="max-width:320px;"></select>
       </div>
 
@@ -351,11 +424,15 @@
       <div id="attendanceStatus" class="status-msg"></div>
     </div>
 
-    <!-- TAB 2: VIEW PAST DAYS (READ-ONLY VIEW FOR EVERY DAY) -->
+    <!-- TAB 2: VIEW PAST DAYS (READ-ONLY VIEW FOR ALL CLASSES INCLUDING PHONE NUMBERS) -->
     <div id="historySection" class="card hidden">
       <h3 style="margin-top:0; color:var(--blue-dark);">കഴിഞ്ഞ ദിവസങ്ങളിലെ ഫോൺവിളി വിവരങ്ങൾ (View)</h3>
 
       <div class="grid-2">
+        <div id="historyClassFilterWrap" class="hidden">
+          <label for="historyClassSelect">ക്ലാസ്സ് തിരഞ്ഞെടുക്കുക (എല്ലാ ക്ലാസ്സുകളുടെയും ഫോൺ നമ്പർ ഉൾപ്പെടെ View ചെയ്യാം):</label>
+          <select id="historyClassSelect" onchange="onHistoryClassChange()"></select>
+        </div>
         <div>
           <label for="historyDateSelect">തീയതി തിരഞ്ഞെടുക്കുക:</label>
           <select id="historyDateSelect" onchange="renderHistoryTable()"></select>
@@ -376,6 +453,7 @@
               <th>ഫോൺ നമ്പർ</th>
               <th style="width:115px;">നില</th>
               <th style="width:110px;">വിളിച്ചോ?</th>
+              <th style="width:120px;">രേഖപ്പെടുത്തിയത്</th>
               <th style="width:165px;">Timestamp (സമയം)</th>
               <th>രക്ഷിതാക്കൾ സൂചിപ്പിച്ച പ്രധാന കാര്യങ്ങൾ / ഡിസ്ക്രിപ്ഷൻ</th>
             </tr>
@@ -430,7 +508,7 @@
       </div>
     </div>
 
-    <!-- TAB 4: ADMIN & MONITOR REPORTS + LIVE TEACHER TICKS / FEEDBACK + TIMESTAMP -->
+    <!-- TAB 4: ADMIN & MONITOR REPORTS + LIVE TEACHER / ARABIC TICKS / FEEDBACK + TIMESTAMP -->
     <div id="reportsSection" class="card hidden">
       <h3 style="margin-top:0; color:var(--blue-dark);">റിപ്പോർട്ട് വ്യൂ — ഓരോ ക്ലാസ്സിലെയും ഫോൺവിളി, ഫീഡ്ബാക്ക് &amp; Timestamp</h3>
 
@@ -480,6 +558,7 @@
   const STORAGE_KEY = "amlps_kc_students_v5";
   const LOGS_STORAGE_KEY = "amlps_kc_logs_v2";
   const CLEARED_KEYS_STORAGE = "amlps_kc_cleared_v1";
+  const ARABIC_ALLOT_STORAGE = "amlps_kc_arabic_allot_v1";
 
   const SCHOOL_PHOTO_URL = "amlpskc.jpeg";
   const SCHOOL_LOGO_URL = "amlpskclogo.png";
@@ -513,6 +592,8 @@
     { username: "5a", password: "123", role: "teacher", classCode: "5A", classLabel: "5A - CS" },
     { username: "5b", password: "123", role: "teacher", classCode: "5B", classLabel: "5B - AR" },
     { username: "5c", password: "123", role: "teacher", classCode: "5C", classLabel: "5C - AS" },
+    { username: "frc", password: "123", role: "arabic_teacher", classCode: "ALL", classLabel: "Arabic Teacher (frc)" },
+    { username: "whc", password: "123", role: "arabic_teacher", classCode: "ALL", classLabel: "Arabic Teacher (whc)" },
     { username: "monitor", password: "123", role: "monitor", classCode: "ALL", classLabel: "All Classes" },
     { username: "hm", password: "321", role: "admin", classCode: "ALL", classLabel: "All Classes" }
   ];
@@ -819,6 +900,25 @@
     return list;
   }
 
+  function loadArabicAllotment() {
+    try {
+      const raw = localStorage.getItem(ARABIC_ALLOT_STORAGE);
+      const parsed = raw ? JSON.parse(raw) : {};
+      return {
+        frc: Array.isArray(parsed.frc) ? parsed.frc.map(c => String(c).toUpperCase()) : [],
+        whc: Array.isArray(parsed.whc) ? parsed.whc.map(c => String(c).toUpperCase()) : []
+      };
+    } catch (e) {
+      return { frc: [], whc: [] };
+    }
+  }
+
+  function saveArabicAllotmentLocal(allotObj) {
+    try {
+      localStorage.setItem(ARABIC_ALLOT_STORAGE, JSON.stringify(allotObj));
+    } catch (e) {}
+  }
+
   function loadSavedStudentsOverride() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
@@ -875,6 +975,14 @@
     saveClearedKeys(Array.from(set));
   }
 
+  function getLogEntryKey(entry) {
+    const d = String(entry.date || "").trim();
+    const sid = String(entry.studentId || entry.studentName || "").trim();
+    const by = String(entry.updatedBy || "").trim().toLowerCase();
+    const isArabic = by === "frc" || by === "whc" || entry.isArabicEntry;
+    return isArabic ? `${d}_${sid}_AR_${by || "arb"}` : `${d}_${sid}_CLS`;
+  }
+
   function mergeLogsWithLocal(remoteLogs) {
     const localLogs = loadSavedLogsOverride();
     const clearedSet = new Set(loadClearedKeys());
@@ -885,13 +993,8 @@
         if (!rl) return;
         const d = String(rl.date || "").trim();
         const cls = String(rl.classCode || "").trim().toUpperCase();
-        const sid = String(rl.studentId || rl.studentName || "").trim();
-        const key = `${d}_${sid}`;
-        const classDateKey = `${cls}__${d}`;
-        if (clearedSet.has(classDateKey)) {
-          return;
-        }
-        mapByKey[key] = { ...rl };
+        if (clearedSet.has(`${cls}__${d}`)) return;
+        mapByKey[getLogEntryKey(rl)] = { ...rl };
       });
     }
 
@@ -900,13 +1003,9 @@
         if (!ll) return;
         const d = String(ll.date || "").trim();
         const cls = String(ll.classCode || "").trim().toUpperCase();
-        const sid = String(ll.studentId || ll.studentName || "").trim();
-        const key = `${d}_${sid}`;
-        const classDateKey = `${cls}__${d}`;
-        if (clearedSet.has(classDateKey)) {
-          return;
-        }
-        mapByKey[key] = { ...mapByKey[key], ...ll };
+        if (clearedSet.has(`${cls}__${d}`)) return;
+        const k = getLogEntryKey(ll);
+        mapByKey[k] = { ...mapByKey[k], ...ll };
       });
     }
 
@@ -983,8 +1082,11 @@
         if (uname === "admin") {
           return;
         }
-        const role = String(ru.role || "teacher").trim().toLowerCase();
-        const classCode = String(ru.classCode || uname.toUpperCase()).trim().toUpperCase();
+        let role = String(ru.role || "teacher").trim().toLowerCase();
+        if (uname === "frc" || uname === "whc") {
+          role = "arabic_teacher";
+        }
+        const classCode = String(ru.classCode || (role === "arabic_teacher" ? "ALL" : uname.toUpperCase())).trim().toUpperCase();
         const defaultMatch = mapByUsername[uname];
         mapByUsername[uname] = {
           username: uname,
@@ -1002,7 +1104,8 @@
   let appData = {
     users: normalizeUsersList([]),
     students: mergeStudentsWithDefaults([]),
-    logs: mergeLogsWithLocal([])
+    logs: mergeLogsWithLocal([]),
+    arabicAllotment: loadArabicAllotment()
   };
   let currentUser = null;
   let activeClassCode = "1A";
@@ -1010,10 +1113,26 @@
   let currentReportColumns = [];
   let currentReportTitle = "";
 
+  function isArabicTeacher() {
+    return currentUser && String(currentUser.role || "").toLowerCase() === "arabic_teacher";
+  }
+
   function hasAdminPrivileges() {
     if (!currentUser) return false;
     const r = String(currentUser.role || "").toLowerCase();
     return r === "admin" || r === "monitor";
+  }
+
+  function getAllowedClassesForCurrentUser() {
+    if (!currentUser) return CLASS_LIST;
+    if (currentUser.role === "teacher") {
+      return CLASS_LIST.filter(c => c.code === currentUser.classCode);
+    }
+    if (isArabicTeacher()) {
+      const assigned = appData.arabicAllotment[currentUser.username.toLowerCase()] || [];
+      return CLASS_LIST.filter(c => assigned.includes(c.code));
+    }
+    return CLASS_LIST;
   }
 
   function todayStr() {
@@ -1038,15 +1157,70 @@
     return `${y}-${m}-${d} ${hh}:${mm}:${ss}`;
   }
 
+  function renderArabicAllotmentControls() {
+    const allot = appData.arabicAllotment || { frc: [], whc: [] };
+    ["frc", "whc"].forEach(tUser => {
+      const container = document.getElementById(`allotChecks_${tUser}`);
+      if (!container) return;
+      const selected = new Set((allot[tUser] || []).map(c => String(c).toUpperCase()));
+      container.innerHTML = CLASS_LIST.map(c => `
+        <label class="class-check-item">
+          <input type="checkbox" id="allot_${tUser}_${c.code}" value="${c.code}" ${selected.has(c.code) ? "checked" : ""} />
+          <span>${c.code}</span>
+        </label>
+      `).join("");
+    });
+  }
+
+  async function saveArabicAllotment(tUser) {
+    if (!currentUser || currentUser.role !== "monitor") {
+      alert("അറബിക് ടീച്ചർക്ക് ക്ലാസ്സ് അലോട്ട് ചെയ്യാനുള്ള സൗകര്യം മോണിറ്റർ ലോഗിനിൽ മാത്രമേയുള്ളൂ.");
+      return;
+    }
+
+    const chosen = CLASS_LIST
+      .filter(c => document.getElementById(`allot_${tUser}_${c.code}`)?.checked)
+      .map(c => c.code);
+
+    appData.arabicAllotment[tUser] = chosen;
+    saveArabicAllotmentLocal(appData.arabicAllotment);
+
+    document.getElementById("allotStatus").textContent =
+      `${tUser} അറബിക് ടീച്ചർക്ക് ക്ലാസ്സുകൾ (${chosen.length ? chosen.join(", ") : "ഒന്നുമില്ല"}) അലോട്ട് ചെയ്തു.`;
+
+    try {
+      await fetch(API_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "saveArabicAllotment",
+          teacherUsername: tUser,
+          classes: chosen,
+          allottedBy: currentUser.username
+        })
+      });
+    } catch (e) {}
+  }
+
   async function refreshData() {
     try {
       const res = await fetch(`${API_URL}?action=getInitialData`);
       const data = await res.json();
       if (data && data.status === "ok") {
+        let remoteAllot = appData.arabicAllotment;
+        if (data.arabicAllotment && typeof data.arabicAllotment === "object") {
+          remoteAllot = {
+            frc: Array.isArray(data.arabicAllotment.frc) ? data.arabicAllotment.frc.map(c => String(c).toUpperCase()) : (remoteAllot.frc || []),
+            whc: Array.isArray(data.arabicAllotment.whc) ? data.arabicAllotment.whc.map(c => String(c).toUpperCase()) : (remoteAllot.whc || [])
+          };
+          saveArabicAllotmentLocal(remoteAllot);
+        }
         appData = {
           users: normalizeUsersList(data.users),
           students: mergeStudentsWithDefaults(data.students),
-          logs: mergeLogsWithLocal(data.logs)
+          logs: mergeLogsWithLocal(data.logs),
+          arabicAllotment: remoteAllot
         };
       }
     } catch (e) {
@@ -1056,6 +1230,7 @@
     }
 
     if (currentUser) {
+      renderArabicAllotmentControls();
       renderCurrentClassView();
       if (hasAdminPrivileges()) generateReport();
     }
@@ -1126,29 +1301,62 @@
 
     const switcher = document.getElementById("classSwitcherBox");
     const classSelect = document.getElementById("classSelect");
+    const classSelectLabel = document.getElementById("classSelectLabel");
     const reportClassFilter = document.getElementById("reportClassFilter");
     const monitorClearBox = document.getElementById("monitorClearBox");
+    const arabicAllotBox = document.getElementById("arabicAllotBox");
+    const historyClassFilterWrap = document.getElementById("historyClassFilterWrap");
+    const historyClassSelect = document.getElementById("historyClassSelect");
 
-    classSelect.innerHTML = CLASS_LIST.map(c => `<option value="${c.code}">${c.label}</option>`).join("");
     reportClassFilter.innerHTML = `<option value="ALL">എല്ലാ ക്ലാസ്സുകളും (All Classes)</option>` +
       CLASS_LIST.map(c => `<option value="${c.code}">${c.label}</option>`).join("");
+
+    historyClassSelect.innerHTML = CLASS_LIST.map(c => `<option value="${c.code}">${c.label}</option>`).join("");
+
+    renderArabicAllotmentControls();
 
     if (currentUser.role === "teacher") {
       const matchedClass = CLASS_LIST.find(c => c.code === currentUser.classCode);
       activeClassCode = matchedClass ? matchedClass.code : CLASS_LIST[0].code;
       switcher.classList.add("hidden");
       monitorClearBox.classList.add("hidden");
+      arabicAllotBox.classList.add("hidden");
+      historyClassFilterWrap.classList.add("hidden");
       document.getElementById("tabReports").classList.add("hidden");
       document.getElementById("roleTitle").textContent = `ടീച്ചർ ലോഗിൻ (${currentUser.username})`;
       callDateEl.min = today;
       callDateEl.max = today;
       callDateEl.disabled = true;
       switchTab("attendance");
+    } else if (isArabicTeacher()) {
+      const allowed = getAllowedClassesForCurrentUser();
+      activeClassCode = allowed.length ? allowed[0].code : CLASS_LIST[0].code;
+      classSelectLabel.textContent = "അലോട്ട് ചെയ്ത ക്ലാസ്സുകൾ തിരഞ്ഞെടുക്കുക:";
+      classSelect.innerHTML = allowed.length
+        ? allowed.map(c => `<option value="${c.code}">${c.label}</option>`).join("")
+        : `<option value="">ക്ലാസ്സുകൾ അലോട്ട് ചെയ്തിട്ടില്ല</option>`;
+      classSelect.value = allowed.length ? activeClassCode : "";
+      switcher.classList.remove("hidden");
+      monitorClearBox.classList.add("hidden");
+      arabicAllotBox.classList.add("hidden");
+      historyClassFilterWrap.classList.remove("hidden");
+      historyClassSelect.value = activeClassCode;
+      document.getElementById("tabReports").classList.add("hidden");
+      document.getElementById("roleTitle").textContent = `അറബിക് ടീച്ചർ ലോഗിൻ (${currentUser.username})`;
+      callDateEl.removeAttribute("min");
+      callDateEl.removeAttribute("max");
+      callDateEl.disabled = false;
+      switchTab("attendance");
     } else if (currentUser.role === "monitor") {
       activeClassCode = CLASS_LIST[0].code;
+      classSelectLabel.textContent = "ക്ലാസ്സ് തിരഞ്ഞെടുക്കുക:";
+      classSelect.innerHTML = CLASS_LIST.map(c => `<option value="${c.code}">${c.label}</option>`).join("");
       classSelect.value = activeClassCode;
       switcher.classList.remove("hidden");
       monitorClearBox.classList.remove("hidden");
+      arabicAllotBox.classList.remove("hidden");
+      historyClassFilterWrap.classList.remove("hidden");
+      historyClassSelect.value = activeClassCode;
       document.getElementById("tabReports").classList.remove("hidden");
       document.getElementById("roleTitle").textContent = `മോണിറ്റർ ലോഗിൻ (${currentUser.username})`;
       callDateEl.removeAttribute("min");
@@ -1157,9 +1365,14 @@
       switchTab("reports");
     } else if (currentUser.role === "admin") {
       activeClassCode = CLASS_LIST[0].code;
+      classSelectLabel.textContent = "ക്ലാസ്സ് തിരഞ്ഞെടുക്കുക:";
+      classSelect.innerHTML = CLASS_LIST.map(c => `<option value="${c.code}">${c.label}</option>`).join("");
       classSelect.value = activeClassCode;
       switcher.classList.remove("hidden");
       monitorClearBox.classList.add("hidden");
+      arabicAllotBox.classList.add("hidden");
+      historyClassFilterWrap.classList.remove("hidden");
+      historyClassSelect.value = activeClassCode;
       document.getElementById("tabReports").classList.remove("hidden");
       document.getElementById("roleTitle").textContent = `അഡ്മിൻ ലോഗിൻ (${currentUser.username})`;
       callDateEl.removeAttribute("min");
@@ -1180,8 +1393,24 @@
   }
 
   function onClassSwitch() {
-    activeClassCode = document.getElementById("classSelect").value;
+    const val = document.getElementById("classSelect").value;
+    if (!val) return;
+    activeClassCode = val;
+    const hSel = document.getElementById("historyClassSelect");
+    if (hSel) hSel.value = activeClassCode;
     renderCurrentClassView();
+  }
+
+  function onHistoryClassChange() {
+    populateDatesAndRender();
+  }
+
+  function getHistoryTargetClassCode() {
+    if (isArabicTeacher() || hasAdminPrivileges()) {
+      const hSel = document.getElementById("historyClassSelect");
+      if (hSel && hSel.value) return hSel.value;
+    }
+    return activeClassCode;
   }
 
   function getClassLabel(code) {
@@ -1208,6 +1437,18 @@
   }
 
   function renderCurrentClassView() {
+    if (isArabicTeacher()) {
+      const allowed = getAllowedClassesForCurrentUser();
+      const classSelect = document.getElementById("classSelect");
+      classSelect.innerHTML = allowed.length
+        ? allowed.map(c => `<option value="${c.code}">${c.label}</option>`).join("")
+        : `<option value="">ക്ലാസ്സുകൾ അലോട്ട് ചെയ്തിട്ടില്ല</option>`;
+      if (allowed.length && !allowed.some(c => c.code === activeClassCode)) {
+        activeClassCode = allowed[0].code;
+      }
+      if (allowed.length) classSelect.value = activeClassCode;
+    }
+
     const label = getClassLabel(activeClassCode);
     const callDateEl = document.getElementById("callDate");
     if (currentUser && currentUser.role === "teacher") {
@@ -1222,7 +1463,33 @@
     renderStudentsList();
   }
 
+  function findLogForAttendanceRow(selectedDate, studentId) {
+    const actor = currentUser ? String(currentUser.username).toLowerCase() : "";
+    if (isArabicTeacher()) {
+      return appData.logs.find(
+        l => String(l.date) === selectedDate &&
+          String(l.studentId) === String(studentId) &&
+          String(l.updatedBy || "").toLowerCase() === actor
+      );
+    }
+    return appData.logs.find(
+      l => String(l.date) === selectedDate &&
+        String(l.studentId) === String(studentId) &&
+        !["frc", "whc"].includes(String(l.updatedBy || "").toLowerCase())
+    );
+  }
+
   function renderAttendanceTable() {
+    const tbody = document.getElementById("attendanceBody");
+    if (isArabicTeacher()) {
+      const allowed = getAllowedClassesForCurrentUser();
+      if (!allowed.length) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:#991b1b; font-weight:600;">നിങ്ങൾക്ക് ക്ലാസ്സുകൾ അലോട്ട് ചെയ്തിട്ടില്ല. മോണിറ്റർ ലോഗിനിൽ നിന്ന് ക്ലാസ്സുകൾ അലോട്ട് ചെയ്യുക.</td></tr>`;
+        document.getElementById("dailyCountBox").textContent = `അലോട്ട് ചെയ്ത ക്ലാസ്സുകൾ: 0`;
+        return;
+      }
+    }
+
     const selectedDate = (currentUser && currentUser.role === "teacher")
       ? todayStr()
       : (document.getElementById("callDate").value || todayStr());
@@ -1230,15 +1497,12 @@
     const activeStudents = appData.students.filter(
       s => String(s.classCode).trim().toUpperCase() === activeClassCode && !s.isTC
     );
-    const tbody = document.getElementById("attendanceBody");
     tbody.innerHTML = "";
 
     let calledCount = 0;
 
     activeStudents.forEach((stu, idx) => {
-      const existingLog = appData.logs.find(
-        l => String(l.date) === selectedDate && String(l.studentId) === String(stu.id)
-      );
+      const existingLog = findLogForAttendanceRow(selectedDate, stu.id);
       const isChecked = existingLog && String(existingLog.attended).toUpperCase() === "YES";
       if (isChecked) calledCount++;
 
@@ -1271,8 +1535,9 @@
       tbody.appendChild(tr);
     });
 
+    const roleTag = isArabicTeacher() ? ` [Arabic: ${currentUser.username}]` : "";
     document.getElementById("dailyCountBox").textContent =
-      `${getClassLabel(activeClassCode)} | തീയതി: ${selectedDate} | വിളിച്ചവർ: ${calledCount} / ${activeStudents.length}`;
+      `${getClassLabel(activeClassCode)}${roleTag} | തീയതി: ${selectedDate} | വിളിച്ചവർ: ${calledCount} / ${activeStudents.length}`;
   }
 
   async function clearClassAttendanceForDate() {
@@ -1319,11 +1584,12 @@
   }
 
   function populateDatesAndRender() {
+    const targetCls = getHistoryTargetClassCode();
     const datesSet = new Set();
     appData.logs.forEach(l => {
       const d = String(l.date || "").trim();
       const cls = String(l.classCode || "").trim().toUpperCase();
-      if (d && cls === activeClassCode) {
+      if (d && cls === targetCls) {
         datesSet.add(d);
       }
     });
@@ -1333,10 +1599,23 @@
 
     if (!dates.length) {
       selectEl.innerHTML = `<option value="">രേഖകൾ ലഭ്യമല്ല</option>`;
-      document.getElementById("historyBody").innerHTML =
-        `<tr><td colspan="7" style="text-align:center; color:#6b7280;">ഈ ക്ലാസ്സിൽ ഫോൺവിളി വിവരങ്ങൾ ഇതുവരെ രേഖപ്പെടുത്തിയിട്ടില്ല.</td></tr>`;
+      const students = appData.students.filter(s => String(s.classCode).trim().toUpperCase() === targetCls);
+      document.getElementById("historyBody").innerHTML = students.length
+        ? students.map((stu, idx) => `
+            <tr class="${stu.isTC ? "not-active-row" : ""}">
+              <td>${idx + 1}</td>
+              <td><strong>${stu.name}</strong></td>
+              <td><strong>${stu.phone || "-"}</strong></td>
+              <td>${stu.isTC ? `<span class="not-active-badge">Not Active</span>` : `<span class="active-badge">Active</span>`}</td>
+              <td><span style="color:#6b7280;">ഇല്ല (No)</span></td>
+              <td>-</td>
+              <td>-</td>
+              <td>-</td>
+            </tr>
+          `).join("")
+        : `<tr><td colspan="8" style="text-align:center; color:#6b7280;">ഈ ക്ലാസ്സിൽ വിവരങ്ങൾ ലഭ്യമല്ല.</td></tr>`;
       document.getElementById("historyCountBox").textContent =
-        `${getClassLabel(activeClassCode)} | രേഖപ്പെടുത്തിയ ദിവസങ്ങൾ: 0`;
+        `${getClassLabel(targetCls)} | രേഖപ്പെടുത്തിയ ദിവസങ്ങൾ: 0 | കുട്ടികൾ: ${students.length}`;
       return;
     }
 
@@ -1349,42 +1628,52 @@
   }
 
   function renderHistoryTable() {
+    const targetCls = getHistoryTargetClassCode();
     const selectedDate = document.getElementById("historyDateSelect").value;
     const tbody = document.getElementById("historyBody");
     const countBox = document.getElementById("historyCountBox");
 
     if (!selectedDate) {
-      tbody.innerHTML = "";
       return;
     }
 
-    const students = appData.students.filter(s => String(s.classCode).trim().toUpperCase() === activeClassCode);
+    const students = appData.students.filter(s => String(s.classCode).trim().toUpperCase() === targetCls);
     let calledCount = 0;
 
     tbody.innerHTML = students.map((stu, idx) => {
-      const log = appData.logs.find(
+      const dayLogs = appData.logs.filter(
         l => String(l.date) === selectedDate && String(l.studentId) === String(stu.id)
       );
-      const called = !stu.isTC && log && String(log.attended).toUpperCase() === "YES";
+      const calledLogs = !stu.isTC ? dayLogs.filter(l => String(l.attended).toUpperCase() === "YES") : [];
+      const called = calledLogs.length > 0;
       if (called) calledCount++;
-      const note = log && log.description ? log.description : "-";
-      const ts = log && log.timestamp ? log.timestamp : "-";
+
+      const latestLog = dayLogs.length ? dayLogs[dayLogs.length - 1] : null;
+      const notes = dayLogs.map(l => {
+        const byTag = l.updatedBy ? `[${l.updatedBy}] ` : "";
+        return l.description ? `${byTag}${l.description}` : (String(l.attended).toUpperCase() === "YES" ? `${byTag}വിളിച്ചു` : "");
+      }).filter(Boolean).join(" | ") || "-";
+
+      const byLabel = dayLogs.map(l => String(l.updatedBy || "").trim()).filter(Boolean);
+      const uniqueBy = Array.from(new Set(byLabel)).join(", ") || "-";
+      const ts = latestLog && latestLog.timestamp ? latestLog.timestamp : "-";
 
       return `
         <tr class="${stu.isTC ? "not-active-row" : ""}">
           <td>${idx + 1}</td>
           <td><strong>${stu.name}</strong></td>
-          <td>${stu.phone || "-"}</td>
+          <td><strong>${stu.phone || "-"}</strong></td>
           <td>${stu.isTC ? `<span class="not-active-badge">Not Active</span>` : `<span class="active-badge">Active</span>`}</td>
           <td>${called ? "<strong style='color:#15803d;'>വിളിച്ചു (Yes)</strong>" : "<span style='color:#6b7280;'>ഇല്ല (No)</span>"}</td>
+          <td>${uniqueBy}</td>
           <td><span class="ts-text">${ts}</span></td>
-          <td>${note}</td>
+          <td>${notes}</td>
         </tr>
       `;
     }).join("");
 
     countBox.textContent =
-      `${getClassLabel(activeClassCode)} | തീയതി: ${selectedDate} | വിളിച്ചവർ: ${calledCount} | ആകെ ലിസ്റ്റ്: ${students.length}`;
+      `${getClassLabel(targetCls)} | തീയതി: ${selectedDate} | വിളിച്ചവർ: ${calledCount} | ആകെ ലിസ്റ്റ്: ${students.length}`;
   }
 
   async function saveStudentLog(studentId) {
@@ -1406,6 +1695,8 @@
     const attended = stu.isTC ? false : document.getElementById(`chk_${studentId}`).checked;
     const description = document.getElementById(`desc_${studentId}`).value.trim();
     const nowTimestamp = formatTimestamp(new Date());
+    const actor = currentUser ? String(currentUser.username).trim() : "user";
+    const arabicMode = isArabicTeacher();
 
     removeClearedKey(`${activeClassCode}__${selectedDate}`);
 
@@ -1413,9 +1704,6 @@
     stu.phone = updatedPhone;
     saveStudentsOverride(appData.students);
 
-    const existingIdx = appData.logs.findIndex(
-      l => String(l.date) === selectedDate && String(l.studentId) === String(studentId)
-    );
     const logObj = {
       date: selectedDate,
       timestamp: nowTimestamp,
@@ -1427,8 +1715,13 @@
       status: stu.isTC ? "Not Active" : "Active",
       attended: attended ? "YES" : "NO",
       description,
-      updatedBy: currentUser ? currentUser.username : "user"
+      updatedBy: actor,
+      isArabicEntry: arabicMode
     };
+
+    const existingIdx = appData.logs.findIndex(
+      l => getLogEntryKey(l) === getLogEntryKey(logObj)
+    );
 
     if (existingIdx >= 0) {
       appData.logs[existingIdx] = logObj;
@@ -1554,6 +1847,12 @@
     return stu ? Boolean(stu.isTC) : false;
   }
 
+  function getLatestPhoneForStudent(studentId, fallbackPhone) {
+    const stu = appData.students.find(s => String(s.id) === String(studentId));
+    if (stu && stu.phone) return stu.phone;
+    return fallbackPhone || "-";
+  }
+
   function generateReport() {
     const type = document.getElementById("reportType").value;
     const classFilter = document.getElementById("reportClassFilter").value;
@@ -1578,32 +1877,41 @@
 
       currentReportTitle = `Daily Call Report - ${rDate} (${classFilter === "ALL" ? "All Classes" : getClassLabel(classFilter)})`;
       currentReportColumns = ["Sl No", "Class", "Student Name", "Phone", "Called", "Timestamp", "Parent Feedback / Description", "Updated By"];
-      currentReportRows = filtered.map((l, i) => [
-        String(i + 1),
-        String(l.classLabel || l.classCode),
-        String(l.studentName),
-        String(l.phone || "-"),
-        "YES",
-        String(l.timestamp || "-"),
-        String(l.description || "-"),
-        String(l.updatedBy || "-")
-      ]);
+      currentReportRows = filtered.map((l, i) => {
+        const phoneVal = getLatestPhoneForStudent(l.studentId, l.phone);
+        const byVal = String(l.updatedBy || "-");
+        return [
+          String(i + 1),
+          String(l.classLabel || l.classCode),
+          String(l.studentName),
+          String(phoneVal),
+          "YES",
+          String(l.timestamp || "-"),
+          String(l.description || "-"),
+          byVal
+        ];
+      });
 
-      summary.textContent = `തീയതി: ${rDate} | വിളിച്ചു സേവ് ചെയ്ത കുട്ടികൾ: ${filtered.length}`;
+      const arabicCallsCount = filtered.filter(l => ["frc", "whc"].includes(String(l.updatedBy || "").toLowerCase())).length;
+      summary.textContent = `തീയതി: ${rDate} | വിളിച്ചു സേവ് ചെയ്ത എൻട്രികൾ: ${filtered.length} (അറബിക് ടീച്ചർ: ${arabicCallsCount})`;
       thead.innerHTML = `<tr><th>ക്രമം</th><th>ക്ലാസ്സ്</th><th>കുട്ടിയുടെ പേര്</th><th>ഫോൺ</th><th>വിളിച്ചോ?</th><th>Timestamp</th><th>രക്ഷിതാക്കളുടെ ഫീഡ്ബാക്ക് / ഡിസ്ക്രിപ്ഷൻ</th><th>രേഖപ്പെടുത്തിയത്</th></tr>`;
       tbody.innerHTML = currentReportRows.length
-        ? currentReportRows.map(r => `
-            <tr>
-              <td>${r[0]}</td>
-              <td><strong>${r[1]}</strong></td>
-              <td><strong>${r[2]}</strong></td>
-              <td>${r[3]}</td>
-              <td><span class="active-badge">വിളിച്ചു (Yes)</span></td>
-              <td><span class="ts-text">${r[5]}</span></td>
-              <td>${r[6]}</td>
-              <td>${r[7]}</td>
-            </tr>
-          `).join("")
+        ? currentReportRows.map(r => {
+            const isArb = ["frc", "whc"].includes(String(r[7] || "").toLowerCase());
+            const byCell = isArb ? `<span class="arabic-badge">${r[7]} (Arabic)</span>` : r[7];
+            return `
+              <tr>
+                <td>${r[0]}</td>
+                <td><strong>${r[1]}</strong></td>
+                <td><strong>${r[2]}</strong></td>
+                <td><strong>${r[3]}</strong></td>
+                <td><span class="active-badge">വിളിച്ചു (Yes)</span></td>
+                <td><span class="ts-text">${r[5]}</span></td>
+                <td>${r[6]}</td>
+                <td>${byCell}</td>
+              </tr>
+            `;
+          }).join("")
         : `<tr><td colspan="8" style="text-align:center; color:#6b7280;">ഈ തീയതിയിൽ വിളിച്ചു സേവ് ചെയ്ത വിവരങ്ങൾ ലഭ്യമല്ല.</td></tr>`;
     } else {
       const rMonth = document.getElementById("reportMonth").value || currentMonthStr();
@@ -1614,21 +1922,25 @@
 
       const mapByStudent = {};
       monthLogs.forEach(l => {
-        const key = String(l.studentId);
+        const key = `${String(l.studentId)}_${String(l.updatedBy || "cls").toLowerCase()}`;
+        const phoneVal = getLatestPhoneForStudent(l.studentId, l.phone);
         if (!mapByStudent[key]) {
           mapByStudent[key] = {
             classLabel: String(l.classLabel || l.classCode),
             studentName: String(l.studentName),
-            phone: String(l.phone || "-"),
+            phone: String(phoneVal),
+            updatedBy: String(l.updatedBy || "-"),
             count: 0,
             lastTimestamp: String(l.timestamp || "-"),
             details: []
           };
         }
+        mapByStudent[key].phone = String(phoneVal);
         mapByStudent[key].count += 1;
         if (l.timestamp) mapByStudent[key].lastTimestamp = String(l.timestamp);
         const tsPart = l.timestamp ? ` [${l.timestamp}]` : "";
-        const noteText = l.description ? `${l.date}${tsPart}: ${l.description}` : `${l.date}${tsPart} (വിളിച്ചു)`;
+        const byPart = l.updatedBy ? ` (${l.updatedBy})` : "";
+        const noteText = l.description ? `${l.date}${tsPart}${byPart}: ${l.description}` : `${l.date}${tsPart}${byPart} (വിളിച്ചു)`;
         mapByStudent[key].details.push(noteText);
       });
 
@@ -1647,11 +1959,11 @@
         item.details.join(" | ")
       ]);
 
-      summary.textContent = `മാസം: ${rMonth} | വിളിക്കപ്പെട്ട കുട്ടികൾ: ${list.length} | ആകെ വിളികൾ: ${totalCalls}`;
+      summary.textContent = `മാസം: ${rMonth} | എൻട്രികൾ: ${list.length} | ആകെ വിളികൾ: ${totalCalls}`;
       thead.innerHTML = `<tr><th>ക്രമം</th><th>ക്ലാസ്സ്</th><th>കുട്ടിയുടെ പേര്</th><th>ഫോൺ</th><th>വിളിച്ച തവണകൾ</th><th>Latest Timestamp</th><th>തീയതികളും സമയവും ഫീഡ്ബാക്കും</th></tr>`;
       tbody.innerHTML = currentReportRows.length
         ? currentReportRows.map(r => `
-            <tr><td>${r[0]}</td><td><strong>${r[1]}</strong></td><td><strong>${r[2]}</strong></td><td>${r[3]}</td><td><strong>${r[4]}</strong></td><td><span class="ts-text">${r[5]}</span></td><td>${r[6]}</td></tr>
+            <tr><td>${r[0]}</td><td><strong>${r[1]}</strong></td><td><strong>${r[2]}</strong></td><td><strong>${r[3]}</strong></td><td><strong>${r[4]}</strong></td><td><span class="ts-text">${r[5]}</span></td><td>${r[6]}</td></tr>
           `).join("")
         : `<tr><td colspan="7" style="text-align:center; color:#6b7280;">ഈ മാസത്തെ വിവരങ്ങൾ ലഭ്യമല്ല.</td></tr>`;
     }
