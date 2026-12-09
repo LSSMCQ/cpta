@@ -84,7 +84,7 @@
       text-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
     }
 
-    .container { max-width: 1200px; margin: 24px auto; padding: 0 16px; }
+    .container { max-width: 1220px; margin: 24px auto; padding: 0 16px; }
     .card {
       background: var(--card);
       border-radius: 16px;
@@ -171,7 +171,7 @@
       overflow-x: auto;
       -webkit-overflow-scrolling: touch;
     }
-    table { width: 100%; border-collapse: collapse; margin-top: 12px; border-radius: 10px; overflow: hidden; min-width: 760px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; border-radius: 10px; overflow: hidden; min-width: 820px; }
     th, td {
       border: 1px solid #fbcfe8;
       padding: 9px;
@@ -205,6 +205,12 @@
       border-radius: 999px;
       font-size: 0.78rem;
       font-weight: 700;
+    }
+    .ts-text {
+      font-size: 0.82rem;
+      color: #1e3a8a;
+      font-weight: 600;
+      white-space: nowrap;
     }
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
     .tabs { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
@@ -261,7 +267,7 @@
     <h2 style="margin-top:0; color:var(--red-dark);">ലോഗിൻ ചെയ്യുക</h2>
     <p style="font-size:0.88rem; color:#4b5563;">User ID നൽകുമ്പോൾ ക്ലാസ്സും വിഭാഗവും ഓട്ടോമാറ്റിക്കായി ലഭിക്കും</p>
     <label for="usernameInput">യൂസർനെയിം (User ID)</label>
-    <input type="text" id="usernameInput" placeholder="ഉദാ: t1a, t1b, monitor, admin" />
+    <input type="text" id="usernameInput" placeholder="ഉദാ: t1a, t5c, monitor, admin" />
     <label for="passwordInput">പാസ്‌വേഡ് (Password)</label>
     <input type="password" id="passwordInput" placeholder="പാസ്‌വേഡ് നൽകുക" />
     <button id="loginBtn" style="width:100%;" onclick="handleLogin()">ലോഗിൻ ചെയ്യുക</button>
@@ -329,7 +335,7 @@
       <div id="attendanceStatus" class="status-msg"></div>
     </div>
 
-    <!-- TAB 2: VIEW PAST DAYS (SHOWS BOTH ACTIVE AND NOT ACTIVE / TC STUDENTS) -->
+    <!-- TAB 2: VIEW PAST DAYS (SHOWS TIMESTAMP + ACTIVE & NOT ACTIVE STUDENTS) -->
     <div id="historySection" class="card hidden">
       <h3 style="margin-top:0; color:var(--blue-dark);">കഴിഞ്ഞ ദിവസങ്ങളിലെ ഫോൺവിളി വിവരങ്ങൾ (View)</h3>
 
@@ -352,8 +358,9 @@
               <th style="width:55px;">ക്രമം</th>
               <th>കുട്ടിയുടെ പേര്</th>
               <th>ഫോൺ നമ്പർ</th>
-              <th style="width:120px;">നില</th>
-              <th style="width:115px;">വിളിച്ചോ?</th>
+              <th style="width:115px;">നില</th>
+              <th style="width:110px;">വിളിച്ചോ?</th>
+              <th style="width:165px;">Timestamp (സമയം)</th>
               <th>രക്ഷിതാക്കൾ സൂചിപ്പിച്ച പ്രധാന കാര്യങ്ങൾ / ഡിസ്ക്രിപ്ഷൻ</th>
             </tr>
           </thead>
@@ -407,9 +414,9 @@
       </div>
     </div>
 
-    <!-- TAB 4: ADMIN REPORTS & LIVE TEACHER TICKS / FEEDBACK (EXCLUDES NOT ACTIVE / TC STUDENTS) -->
+    <!-- TAB 4: ADMIN REPORTS & LIVE TEACHER TICKS / FEEDBACK + TIMESTAMP -->
     <div id="reportsSection" class="card hidden">
-      <h3 style="margin-top:0; color:var(--blue-dark);">അഡ്മിൻ വ്യൂ — ഓരോ ക്ലാസ്സിലെയും ഫോൺവിളി &amp; ഫീഡ്ബാക്ക് റിപ്പോർട്ട്</h3>
+      <h3 style="margin-top:0; color:var(--blue-dark);">അഡ്മിൻ വ്യൂ — ഓരോ ക്ലാസ്സിലെയും ഫോൺവിളി, ഫീഡ്ബാക്ക് &amp; Timestamp</h3>
 
       <div class="grid-2">
         <div>
@@ -454,8 +461,8 @@
 
 <script>
   const API_URL = "https://script.google.com/macros/s/AKfycbyn5RQnxR9O48WtvUxF-wFpL5eOcOviKlFUhWJ0YEJ_lMGs7o_0IhZ3-scj6XGNMkF-9Q/exec";
-  const STORAGE_KEY = "amlps_kc_students_v3";
-  const LOGS_STORAGE_KEY = "amlps_kc_logs_v1";
+  const STORAGE_KEY = "amlps_kc_students_v4";
+  const LOGS_STORAGE_KEY = "amlps_kc_logs_v2";
 
   const SCHOOL_PHOTO_URL = "amlpskc.jpeg";
   const SCHOOL_LOGO_URL = "amlpskclogo.png";
@@ -649,6 +656,33 @@
       ["5781", "RISIL THOTTOLI"],
       ["5773", "SALEEK AHMED.C"],
       ["5769", "SHAAN AMAN P"]
+    ],
+    "5C": [
+      ["5722", "AYISHA HUSNA"],
+      ["5718", "AYISHA ISHAL .T.K"],
+      ["5730", "FANHA FATHIMA K"],
+      ["5727", "FATHIMA HUDA K T"],
+      ["5726", "FATHIMA JIFNA K K"],
+      ["5725", "FATHIMA MIRZA A"],
+      ["5733", "FATHIMA NIHALA K T"],
+      ["5734", "FATHIMA RAJA P P"],
+      ["5736", "FATHIMA SANHA K T"],
+      ["5771", "FATHIMMA FILZA K T"],
+      ["5867", "HALA SHAHIN MATTIL"],
+      ["5764", "NAINA JAHAN P A"],
+      ["5765", "RISHWA A"],
+      ["5766", "RIYA A"],
+      ["5770", "RIZA MEHRIN K T"],
+      ["5767", "SAJA FATHIMA V A"],
+      ["5768", "SHANZIYA C"],
+      ["5721", "ALOSH C"],
+      ["5740", "ISHAM M"],
+      ["5715", "MUHAMMAD RABEEH.T"],
+      ["5753", "MUHAMMAD SHAMNAD K"],
+      ["5759", "MUHAMMED HANAN A"],
+      ["5745", "MUHAMMED JAZLAAN"],
+      ["5757", "MUHAMMED RISHAN K K"],
+      ["5750", "MUHAMMED SHAMIL CP"]
     ]
   };
 
@@ -801,6 +835,16 @@
 
   function currentMonthStr() {
     return todayStr().slice(0, 7);
+  }
+
+  function formatTimestamp(dateObj = new Date()) {
+    const y = dateObj.getFullYear();
+    const m = String(dateObj.getMonth() + 1).padStart(2, "0");
+    const d = String(dateObj.getDate()).padStart(2, "0");
+    const hh = String(dateObj.getHours()).padStart(2, "0");
+    const mm = String(dateObj.getMinutes()).padStart(2, "0");
+    const ss = String(dateObj.getSeconds()).padStart(2, "0");
+    return `${y}-${m}-${d} ${hh}:${mm}:${ss}`;
   }
 
   async function refreshData() {
@@ -1026,7 +1070,7 @@
     if (!dates.length) {
       selectEl.innerHTML = `<option value="">രേഖകൾ ലഭ്യമല്ല</option>`;
       document.getElementById("historyBody").innerHTML =
-        `<tr><td colspan="6" style="text-align:center; color:#6b7280;">ഈ ക്ലാസ്സിൽ ഫോൺവിളി വിവരങ്ങൾ ഇതുവരെ രേഖപ്പെടുത്തിയിട്ടില്ല.</td></tr>`;
+        `<tr><td colspan="7" style="text-align:center; color:#6b7280;">ഈ ക്ലാസ്സിൽ ഫോൺവിളി വിവരങ്ങൾ ഇതുവരെ രേഖപ്പെടുത്തിയിട്ടില്ല.</td></tr>`;
       document.getElementById("historyCountBox").textContent =
         `${getClassLabel(activeClassCode)} | രേഖപ്പെടുത്തിയ ദിവസങ്ങൾ: 0`;
       return;
@@ -1060,6 +1104,7 @@
       const called = !stu.isTC && log && String(log.attended).toUpperCase() === "YES";
       if (called) calledCount++;
       const note = log && log.description ? log.description : "-";
+      const ts = log && log.timestamp ? log.timestamp : "-";
 
       return `
         <tr class="${stu.isTC ? "not-active-row" : ""}">
@@ -1068,6 +1113,7 @@
           <td>${stu.phone || "-"}</td>
           <td>${stu.isTC ? `<span class="not-active-badge">Not Active</span>` : `<span class="active-badge">Active</span>`}</td>
           <td>${called ? "<strong style='color:#15803d;'>വിളിച്ചു (Yes)</strong>" : "<span style='color:#6b7280;'>ഇല്ല (No)</span>"}</td>
+          <td><span class="ts-text">${ts}</span></td>
           <td>${note}</td>
         </tr>
       `;
@@ -1086,6 +1132,7 @@
     const updatedPhone = document.getElementById(`phone_${studentId}`).value.trim();
     const attended = stu.isTC ? false : document.getElementById(`chk_${studentId}`).checked;
     const description = document.getElementById(`desc_${studentId}`).value.trim();
+    const nowTimestamp = formatTimestamp(new Date());
 
     stu.name = updatedName;
     stu.phone = updatedPhone;
@@ -1096,6 +1143,7 @@
     );
     const logObj = {
       date: selectedDate,
+      timestamp: nowTimestamp,
       classCode: activeClassCode,
       classLabel: getClassLabel(activeClassCode),
       studentId: stu.id,
@@ -1119,7 +1167,8 @@
     renderStudentsList();
     if (currentUser && String(currentUser.role).toLowerCase() === "admin") generateReport();
 
-    document.getElementById("attendanceStatus").textContent = `${updatedName}-ന്റെ വിവരങ്ങൾ സേവ് ചെയ്യുന്നു...`;
+    document.getElementById("attendanceStatus").textContent =
+      `${updatedName}-ന്റെ വിവരങ്ങൾ (${nowTimestamp}) സേവ് ചെയ്യുന്നു...`;
 
     try {
       await fetch(API_URL, {
@@ -1131,9 +1180,11 @@
           ...logObj
         })
       });
-      document.getElementById("attendanceStatus").textContent = `${updatedName}-ന്റെ വിവരങ്ങൾ സേവ് ചെയ്തു (അഡ്മിൻ ലോഗിനിൽ ലഭ്യമാണ്).`;
+      document.getElementById("attendanceStatus").textContent =
+        `${updatedName}-ന്റെ വിവരങ്ങൾ (${nowTimestamp}) സേവ് ചെയ്തു.`;
     } catch (e) {
-      document.getElementById("attendanceStatus").textContent = `${updatedName}-ന്റെ വിവരങ്ങൾ സേവ് ചെയ്തു (അഡ്മിൻ ലോഗിനിൽ ലഭ്യമാണ്).`;
+      document.getElementById("attendanceStatus").textContent =
+        `${updatedName}-ന്റെ വിവരങ്ങൾ (${nowTimestamp}) സേവ് ചെയ്തു.`;
     }
   }
 
@@ -1251,19 +1302,20 @@
       );
 
       currentReportTitle = `Daily Call Report - ${rDate} (${classFilter === "ALL" ? "All Classes" : getClassLabel(classFilter)})`;
-      currentReportColumns = ["Sl No", "Class", "Student Name", "Phone", "Called", "Parent Feedback / Description", "Updated By"];
+      currentReportColumns = ["Sl No", "Class", "Student Name", "Phone", "Called", "Timestamp", "Parent Feedback / Description", "Updated By"];
       currentReportRows = filtered.map((l, i) => [
         String(i + 1),
         String(l.classLabel || l.classCode),
         String(l.studentName),
         String(l.phone || "-"),
         "YES",
+        String(l.timestamp || "-"),
         String(l.description || "-"),
         String(l.updatedBy || "-")
       ]);
 
       summary.textContent = `തീയതി: ${rDate} | വിളിച്ചു സേവ് ചെയ്ത കുട്ടികൾ: ${filtered.length}`;
-      thead.innerHTML = `<tr><th>ക്രമം</th><th>ക്ലാസ്സ്</th><th>കുട്ടിയുടെ പേര്</th><th>ഫോൺ</th><th>വിളിച്ചോ?</th><th>രക്ഷിതാക്കളുടെ ഫീഡ്ബാക്ക് / ഡിസ്ക്രിപ്ഷൻ</th><th>രേഖപ്പെടുത്തിയത്</th></tr>`;
+      thead.innerHTML = `<tr><th>ക്രമം</th><th>ക്ലാസ്സ്</th><th>കുട്ടിയുടെ പേര്</th><th>ഫോൺ</th><th>വിളിച്ചോ?</th><th>Timestamp</th><th>രക്ഷിതാക്കളുടെ ഫീഡ്ബാക്ക് / ഡിസ്ക്രിപ്ഷൻ</th><th>രേഖപ്പെടുത്തിയത്</th></tr>`;
       tbody.innerHTML = currentReportRows.length
         ? currentReportRows.map(r => `
             <tr>
@@ -1272,11 +1324,12 @@
               <td><strong>${r[2]}</strong></td>
               <td>${r[3]}</td>
               <td><span class="active-badge">വിളിച്ചു (Yes)</span></td>
-              <td>${r[5]}</td>
+              <td><span class="ts-text">${r[5]}</span></td>
               <td>${r[6]}</td>
+              <td>${r[7]}</td>
             </tr>
           `).join("")
-        : `<tr><td colspan="7" style="text-align:center; color:#6b7280;">ഈ തീയതിയിൽ വിളിച്ചു സേവ് ചെയ്ത വിവരങ്ങൾ ലഭ്യമല്ല.</td></tr>`;
+        : `<tr><td colspan="8" style="text-align:center; color:#6b7280;">ഈ തീയതിയിൽ വിളിച്ചു സേവ് ചെയ്ത വിവരങ്ങൾ ലഭ്യമല്ല.</td></tr>`;
     } else {
       const rMonth = document.getElementById("reportMonth").value || currentMonthStr();
       const monthLogs = activeLogs.filter(l =>
@@ -1293,11 +1346,14 @@
             studentName: String(l.studentName),
             phone: String(l.phone || "-"),
             count: 0,
+            lastTimestamp: String(l.timestamp || "-"),
             details: []
           };
         }
         mapByStudent[key].count += 1;
-        const noteText = l.description ? `${l.date}: ${l.description}` : `${l.date} (വിളിച്ചു)`;
+        if (l.timestamp) mapByStudent[key].lastTimestamp = String(l.timestamp);
+        const tsPart = l.timestamp ? ` [${l.timestamp}]` : "";
+        const noteText = l.description ? `${l.date}${tsPart}: ${l.description}` : `${l.date}${tsPart} (വിളിച്ചു)`;
         mapByStudent[key].details.push(noteText);
       });
 
@@ -1305,23 +1361,24 @@
       const totalCalls = list.reduce((acc, item) => acc + item.count, 0);
 
       currentReportTitle = `Monthly Cumulative Call Report - ${rMonth} (${classFilter === "ALL" ? "All Classes" : getClassLabel(classFilter)})`;
-      currentReportColumns = ["Sl No", "Class", "Student Name", "Phone", "Times Called", "Dates & Parent Feedback"];
+      currentReportColumns = ["Sl No", "Class", "Student Name", "Phone", "Times Called", "Latest Timestamp", "Dates, Timestamps & Feedback"];
       currentReportRows = list.map((item, i) => [
         String(i + 1),
         item.classLabel,
         item.studentName,
         item.phone,
         String(item.count),
+        item.lastTimestamp,
         item.details.join(" | ")
       ]);
 
       summary.textContent = `മാസം: ${rMonth} | വിളിക്കപ്പെട്ട കുട്ടികൾ: ${list.length} | ആകെ വിളികൾ: ${totalCalls}`;
-      thead.innerHTML = `<tr><th>ക്രമം</th><th>ക്ലാസ്സ്</th><th>കുട്ടിയുടെ പേര്</th><th>ഫോൺ</th><th>വിളിച്ച തവണകൾ</th><th>തീയതികളും ഫീഡ്ബാക്കും</th></tr>`;
+      thead.innerHTML = `<tr><th>ക്രമം</th><th>ക്ലാസ്സ്</th><th>കുട്ടിയുടെ പേര്</th><th>ഫോൺ</th><th>വിളിച്ച തവണകൾ</th><th>Latest Timestamp</th><th>തീയതികളും സമയവും ഫീഡ്ബാക്കും</th></tr>`;
       tbody.innerHTML = currentReportRows.length
         ? currentReportRows.map(r => `
-            <tr><td>${r[0]}</td><td><strong>${r[1]}</strong></td><td><strong>${r[2]}</strong></td><td>${r[3]}</td><td><strong>${r[4]}</strong></td><td>${r[5]}</td></tr>
+            <tr><td>${r[0]}</td><td><strong>${r[1]}</strong></td><td><strong>${r[2]}</strong></td><td>${r[3]}</td><td><strong>${r[4]}</strong></td><td><span class="ts-text">${r[5]}</span></td><td>${r[6]}</td></tr>
           `).join("")
-        : `<tr><td colspan="6" style="text-align:center; color:#6b7280;">ഈ മാസത്തെ വിവരങ്ങൾ ലഭ്യമല്ല.</td></tr>`;
+        : `<tr><td colspan="7" style="text-align:center; color:#6b7280;">ഈ മാസത്തെ വിവരങ്ങൾ ലഭ്യമല്ല.</td></tr>`;
     }
   }
 
@@ -1342,7 +1399,7 @@
       startY: 28,
       head: [currentReportColumns],
       body: currentReportRows,
-      styles: { fontSize: 9, cellPadding: 3 },
+      styles: { fontSize: 8.5, cellPadding: 3 },
       headStyles: { fillColor: [236, 72, 153] }
     });
 
