@@ -293,7 +293,7 @@
         <button id="tabAttendance" class="tab-btn active" onclick="switchTab('attendance')">ഫോൺവിളി ഹാജർ &amp; ഫീഡ്ബാക്ക്</button>
         <button id="tabHistory" class="tab-btn" onclick="switchTab('history')">കഴിഞ്ഞ ദിവസങ്ങൾ (View)</button>
         <button id="tabStudents" class="tab-btn" onclick="switchTab('students')">കുട്ടികളുടെ ലിസ്റ്റ് &amp; പുതിയ കുട്ടിയെ ചേർക്കുക</button>
-        <button id="tabReports" class="tab-btn hidden" onclick="switchTab('reports')">ദിവസത്തെ &amp; മാസത്തെ റിപ്പോർട്ട് (PDF)</button>
+        <button id="tabReports" class="tab-btn hidden" onclick="switchTab('reports')">അഡ്മിൻ റിപ്പോർട്ട് &amp; ഫീഡ്ബാക്ക് (PDF)</button>
       </div>
     </div>
 
@@ -407,9 +407,9 @@
       </div>
     </div>
 
-    <!-- TAB 4: REPORTS & PDF (EXCLUDES NOT ACTIVE / TC STUDENTS) -->
+    <!-- TAB 4: ADMIN REPORTS & LIVE TEACHER TICKS / FEEDBACK (EXCLUDES NOT ACTIVE / TC STUDENTS) -->
     <div id="reportsSection" class="card hidden">
-      <h3 style="margin-top:0; color:var(--blue-dark);">റിപ്പോർട്ടുകൾ &amp; PDF ഡൗൺലോഡ് (Not Active / TC ഒഴിവാക്കിയ റിപ്പോർട്ട്)</h3>
+      <h3 style="margin-top:0; color:var(--blue-dark);">അഡ്മിൻ വ്യൂ — ഓരോ ക്ലാസ്സിലെയും ഫോൺവിളി &amp; ഫീഡ്ബാക്ക് റിപ്പോർട്ട്</h3>
 
       <div class="grid-2">
         <div>
@@ -436,6 +436,7 @@
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-top:8px;">
         <div id="reportSummaryStrip" class="summary-strip"></div>
         <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="secondary-btn" onclick="refreshData()">പുതുക്കുക (Sync)</button>
           <button class="pdf-btn" onclick="downloadReportPDF()">PDF ആയി ഡൗൺലോഡ് ചെയ്യുക</button>
           <button onclick="printReportAsPDF()" style="background:linear-gradient(90deg, #1d4ed8, #ec4899);">മലയാളം റിപ്പോർട്ട് (Print / Save PDF)</button>
         </div>
@@ -454,6 +455,7 @@
 <script>
   const API_URL = "https://script.google.com/macros/s/AKfycbyn5RQnxR9O48WtvUxF-wFpL5eOcOviKlFUhWJ0YEJ_lMGs7o_0IhZ3-scj6XGNMkF-9Q/exec";
   const STORAGE_KEY = "amlps_kc_students_v3";
+  const LOGS_STORAGE_KEY = "amlps_kc_logs_v1";
 
   const SCHOOL_PHOTO_URL = "amlpskc.jpeg";
   const SCHOOL_LOGO_URL = "amlpskclogo.png";
@@ -686,6 +688,46 @@
     } catch (e) {}
   }
 
+  function loadSavedLogsOverride() {
+    try {
+      const raw = localStorage.getItem(LOGS_STORAGE_KEY);
+      return raw ? JSON.parse(raw) : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function saveLogsOverride(logsList) {
+    try {
+      localStorage.setItem(LOGS_STORAGE_KEY, JSON.stringify(logsList));
+    } catch (e) {}
+  }
+
+  function mergeLogsWithLocal(remoteLogs) {
+    const localLogs = loadSavedLogsOverride();
+    const mapByKey = {};
+
+    if (Array.isArray(remoteLogs)) {
+      remoteLogs.forEach(rl => {
+        if (!rl) return;
+        const key = `${String(rl.date || "").trim()}_${String(rl.studentId || rl.studentName || "").trim()}`;
+        mapByKey[key] = { ...rl };
+      });
+    }
+
+    if (Array.isArray(localLogs)) {
+      localLogs.forEach(ll => {
+        if (!ll) return;
+        const key = `${String(ll.date || "").trim()}_${String(ll.studentId || ll.studentName || "").trim()}`;
+        mapByKey[key] = { ...mapByKey[key], ...ll };
+      });
+    }
+
+    const merged = Object.values(mapByKey);
+    saveLogsOverride(merged);
+    return merged;
+  }
+
   function mergeStudentsWithDefaults(remoteStudents) {
     const defaults = buildDefaultStudents();
     const localOverride = loadSavedStudentsOverride();
@@ -741,7 +783,7 @@
   let appData = {
     users: [],
     students: mergeStudentsWithDefaults([]),
-    logs: []
+    logs: mergeLogsWithLocal([])
   };
   let currentUser = null;
   let activeClassCode = "1A";
@@ -769,11 +811,12 @@
         appData = {
           users: Array.isArray(data.users) ? data.users : [],
           students: mergeStudentsWithDefaults(data.students),
-          logs: Array.isArray(data.logs) ? data.logs : []
+          logs: mergeLogsWithLocal(data.logs)
         };
       }
     } catch (e) {
       appData.students = mergeStudentsWithDefaults(appData.students);
+      appData.logs = mergeLogsWithLocal(appData.logs);
     }
 
     if (currentUser) {
@@ -848,7 +891,7 @@
     const reportClassFilter = document.getElementById("reportClassFilter");
 
     classSelect.innerHTML = CLASS_LIST.map(c => `<option value="${c.code}">${c.label}</option>`).join("");
-    reportClassFilter.innerHTML = `<option value="ALL">എല്ലാ ക്ലാസ്സുകളും (All 11 Classes)</option>` +
+    reportClassFilter.innerHTML = `<option value="ALL">എല്ലാ ക്ലാസ്സുകളും (All Classes)</option>` +
       CLASS_LIST.map(c => `<option value="${c.code}">${c.label}</option>`).join("");
 
     if (currentUser.role === "teacher") {
@@ -857,21 +900,23 @@
       switcher.classList.add("hidden");
       document.getElementById("tabReports").classList.add("hidden");
       document.getElementById("roleTitle").textContent = `ടീച്ചർ ലോഗിൻ (${currentUser.username})`;
+      switchTab("attendance");
     } else if (currentUser.role === "monitor") {
       activeClassCode = CLASS_LIST[0].code;
       classSelect.value = activeClassCode;
       switcher.classList.remove("hidden");
       document.getElementById("tabReports").classList.add("hidden");
       document.getElementById("roleTitle").textContent = `മോണിറ്റർ ലോഗിൻ (${currentUser.username})`;
+      switchTab("attendance");
     } else if (currentUser.role === "admin") {
       activeClassCode = CLASS_LIST[0].code;
       classSelect.value = activeClassCode;
       switcher.classList.remove("hidden");
       document.getElementById("tabReports").classList.remove("hidden");
       document.getElementById("roleTitle").textContent = `അഡ്മിൻ ലോഗിൻ (${currentUser.username})`;
+      switchTab("reports");
     }
 
-    switchTab("attendance");
     renderCurrentClassView();
   }
 
@@ -1067,6 +1112,7 @@
     } else {
       appData.logs.push(logObj);
     }
+    saveLogsOverride(appData.logs);
 
     renderAttendanceTable();
     populateDatesAndRender();
@@ -1085,9 +1131,9 @@
           ...logObj
         })
       });
-      document.getElementById("attendanceStatus").textContent = `${updatedName}-ന്റെ വിവരങ്ങൾ സേവ് ചെയ്തു.`;
+      document.getElementById("attendanceStatus").textContent = `${updatedName}-ന്റെ വിവരങ്ങൾ സേവ് ചെയ്തു (അഡ്മിൻ ലോഗിനിൽ ലഭ്യമാണ്).`;
     } catch (e) {
-      document.getElementById("attendanceStatus").textContent = `${updatedName}-ന്റെ വിവരങ്ങൾ സേവ് ചെയ്തു (Local).`;
+      document.getElementById("attendanceStatus").textContent = `${updatedName}-ന്റെ വിവരങ്ങൾ സേവ് ചെയ്തു (അഡ്മിൻ ലോഗിനിൽ ലഭ്യമാണ്).`;
     }
   }
 
@@ -1205,21 +1251,32 @@
       );
 
       currentReportTitle = `Daily Call Report - ${rDate} (${classFilter === "ALL" ? "All Classes" : getClassLabel(classFilter)})`;
-      currentReportColumns = ["Sl No", "Class", "Student Name", "Phone", "Date", "Parent Notes / Description"];
+      currentReportColumns = ["Sl No", "Class", "Student Name", "Phone", "Called", "Parent Feedback / Description", "Updated By"];
       currentReportRows = filtered.map((l, i) => [
         String(i + 1),
         String(l.classLabel || l.classCode),
         String(l.studentName),
         String(l.phone || "-"),
-        String(l.date),
-        String(l.description || "-")
+        "YES",
+        String(l.description || "-"),
+        String(l.updatedBy || "-")
       ]);
 
-      summary.textContent = `തീയതി: ${rDate} | വിളിച്ച കുട്ടികൾ (Not Active ഒഴിവാക്കി): ${filtered.length}`;
-      thead.innerHTML = `<tr><th>ക്രമം</th><th>ക്ലാസ്സ്</th><th>കുട്ടിയുടെ പേര്</th><th>ഫോൺ</th><th>തീയതി</th><th>രക്ഷിതാക്കൾ സൂചിപ്പിച്ച കാര്യങ്ങൾ</th></tr>`;
-      tbody.innerHTML = currentReportRows.map(r => `
-        <tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td><td>${r[5]}</td></tr>
-      `).join("");
+      summary.textContent = `തീയതി: ${rDate} | വിളിച്ചു സേവ് ചെയ്ത കുട്ടികൾ: ${filtered.length}`;
+      thead.innerHTML = `<tr><th>ക്രമം</th><th>ക്ലാസ്സ്</th><th>കുട്ടിയുടെ പേര്</th><th>ഫോൺ</th><th>വിളിച്ചോ?</th><th>രക്ഷിതാക്കളുടെ ഫീഡ്ബാക്ക് / ഡിസ്ക്രിപ്ഷൻ</th><th>രേഖപ്പെടുത്തിയത്</th></tr>`;
+      tbody.innerHTML = currentReportRows.length
+        ? currentReportRows.map(r => `
+            <tr>
+              <td>${r[0]}</td>
+              <td><strong>${r[1]}</strong></td>
+              <td><strong>${r[2]}</strong></td>
+              <td>${r[3]}</td>
+              <td><span class="active-badge">വിളിച്ചു (Yes)</span></td>
+              <td>${r[5]}</td>
+              <td>${r[6]}</td>
+            </tr>
+          `).join("")
+        : `<tr><td colspan="7" style="text-align:center; color:#6b7280;">ഈ തീയതിയിൽ വിളിച്ചു സേവ് ചെയ്ത വിവരങ്ങൾ ലഭ്യമല്ല.</td></tr>`;
     } else {
       const rMonth = document.getElementById("reportMonth").value || currentMonthStr();
       const monthLogs = activeLogs.filter(l =>
@@ -1240,7 +1297,7 @@
           };
         }
         mapByStudent[key].count += 1;
-        const noteText = l.description ? `${l.date}: ${l.description}` : `${l.date} (Called)`;
+        const noteText = l.description ? `${l.date}: ${l.description}` : `${l.date} (വിളിച്ചു)`;
         mapByStudent[key].details.push(noteText);
       });
 
@@ -1248,7 +1305,7 @@
       const totalCalls = list.reduce((acc, item) => acc + item.count, 0);
 
       currentReportTitle = `Monthly Cumulative Call Report - ${rMonth} (${classFilter === "ALL" ? "All Classes" : getClassLabel(classFilter)})`;
-      currentReportColumns = ["Sl No", "Class", "Student Name", "Phone", "Times Called", "Dates & Parent Notes"];
+      currentReportColumns = ["Sl No", "Class", "Student Name", "Phone", "Times Called", "Dates & Parent Feedback"];
       currentReportRows = list.map((item, i) => [
         String(i + 1),
         item.classLabel,
@@ -1258,11 +1315,13 @@
         item.details.join(" | ")
       ]);
 
-      summary.textContent = `മാസം: ${rMonth} | വിളിക്കപ്പെട്ട കുട്ടികൾ (Not Active ഒഴിവാക്കി): ${list.length} | ആകെ വിളികൾ: ${totalCalls}`;
-      thead.innerHTML = `<tr><th>ക്രമം</th><th>ക്ലാസ്സ്</th><th>കുട്ടിയുടെ പേര്</th><th>ഫോൺ</th><th>വിളിച്ച തവണകൾ</th><th>തീയതികളും പ്രധാന വിവരങ്ങളും</th></tr>`;
-      tbody.innerHTML = currentReportRows.map(r => `
-        <tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td><strong>${r[4]}</strong></td><td>${r[5]}</td></tr>
-      `).join("");
+      summary.textContent = `മാസം: ${rMonth} | വിളിക്കപ്പെട്ട കുട്ടികൾ: ${list.length} | ആകെ വിളികൾ: ${totalCalls}`;
+      thead.innerHTML = `<tr><th>ക്രമം</th><th>ക്ലാസ്സ്</th><th>കുട്ടിയുടെ പേര്</th><th>ഫോൺ</th><th>വിളിച്ച തവണകൾ</th><th>തീയതികളും ഫീഡ്ബാക്കും</th></tr>`;
+      tbody.innerHTML = currentReportRows.length
+        ? currentReportRows.map(r => `
+            <tr><td>${r[0]}</td><td><strong>${r[1]}</strong></td><td><strong>${r[2]}</strong></td><td>${r[3]}</td><td><strong>${r[4]}</strong></td><td>${r[5]}</td></tr>
+          `).join("")
+        : `<tr><td colspan="6" style="text-align:center; color:#6b7280;">ഈ മാസത്തെ വിവരങ്ങൾ ലഭ്യമല്ല.</td></tr>`;
     }
   }
 
