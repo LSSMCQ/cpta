@@ -171,7 +171,7 @@
       overflow-x: auto;
       -webkit-overflow-scrolling: touch;
     }
-    table { width: 100%; border-collapse: collapse; margin-top: 12px; border-radius: 10px; overflow: hidden; min-width: 820px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; border-radius: 10px; overflow: hidden; min-width: 760px; }
     th, td {
       border: 1px solid #fbcfe8;
       padding: 9px;
@@ -185,17 +185,26 @@
       font-weight: 700;
     }
     tr:nth-child(even) td { background: #fffafd; }
-    tr.tc-row td { background: #fef2f2; opacity: 0.88; }
-    .tc-badge {
+    tr.not-active-row td { background: #fef2f2; opacity: 0.9; }
+    .not-active-badge {
       display: inline-block;
       background: #fee2e2;
       color: #b91c1c;
       border: 1px solid #fca5a5;
-      padding: 2px 8px;
+      padding: 3px 9px;
       border-radius: 999px;
-      font-size: 0.76rem;
+      font-size: 0.78rem;
       font-weight: 700;
-      margin-left: 6px;
+    }
+    .active-badge {
+      display: inline-block;
+      background: #dcfce7;
+      color: #15803d;
+      border: 1px solid #86efac;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
     }
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
     .tabs { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
@@ -283,12 +292,12 @@
       <div class="tabs">
         <button id="tabAttendance" class="tab-btn active" onclick="switchTab('attendance')">ഫോൺവിളി ഹാജർ &amp; ഫീഡ്ബാക്ക്</button>
         <button id="tabHistory" class="tab-btn" onclick="switchTab('history')">കഴിഞ്ഞ ദിവസങ്ങൾ (View)</button>
-        <button id="tabStudents" class="tab-btn" onclick="switchTab('students')">കുട്ടികളുടെ ലിസ്റ്റ് &amp; ചേർക്കുക</button>
+        <button id="tabStudents" class="tab-btn" onclick="switchTab('students')">കുട്ടികളുടെ ലിസ്റ്റ് &amp; പുതിയ കുട്ടിയെ ചേർക്കുക</button>
         <button id="tabReports" class="tab-btn hidden" onclick="switchTab('reports')">ദിവസത്തെ &amp; മാസത്തെ റിപ്പോർട്ട് (PDF)</button>
       </div>
     </div>
 
-    <!-- TAB 1: CALL ATTENDANCE + EDIT NAME/PHONE + TC -->
+    <!-- TAB 1: DAILY ENTRY PAGE (ONLY ACTIVE STUDENTS APPEAR HERE) -->
     <div id="attendanceSection" class="card">
       <div class="grid-2">
         <div>
@@ -307,10 +316,9 @@
           <thead>
             <tr>
               <th style="width:55px;">ക്രമം</th>
-              <th style="min-width:190px;">കുട്ടിയുടെ പേര് (Edit ചെയ്യാം)</th>
-              <th style="width:140px;">ഫോൺ നമ്പർ</th>
-              <th style="width:80px;">TC</th>
-              <th style="width:105px;">വിളിച്ചോ?</th>
+              <th style="min-width:210px;">കുട്ടിയുടെ പേര് (Edit ചെയ്യാം)</th>
+              <th style="width:145px;">ഫോൺ നമ്പർ</th>
+              <th style="width:110px;">വിളിച്ചോ?</th>
               <th>രക്ഷിതാക്കൾ സൂചിപ്പിച്ച പ്രധാന കാര്യങ്ങൾ / ഡിസ്ക്രിപ്ഷൻ</th>
               <th style="width:95px;">സേവ്</th>
             </tr>
@@ -321,7 +329,7 @@
       <div id="attendanceStatus" class="status-msg"></div>
     </div>
 
-    <!-- TAB 2: VIEW PAST DAYS (READ-ONLY, INCLUDES TC STUDENTS IN VIEW) -->
+    <!-- TAB 2: VIEW PAST DAYS (SHOWS BOTH ACTIVE AND NOT ACTIVE / TC STUDENTS) -->
     <div id="historySection" class="card hidden">
       <h3 style="margin-top:0; color:var(--blue-dark);">കഴിഞ്ഞ ദിവസങ്ങളിലെ ഫോൺവിളി വിവരങ്ങൾ (View)</h3>
 
@@ -344,8 +352,8 @@
               <th style="width:55px;">ക്രമം</th>
               <th>കുട്ടിയുടെ പേര്</th>
               <th>ഫോൺ നമ്പർ</th>
-              <th style="width:90px;">നില</th>
-              <th style="width:110px;">വിളിച്ചോ?</th>
+              <th style="width:120px;">നില</th>
+              <th style="width:115px;">വിളിച്ചോ?</th>
               <th>രക്ഷിതാക്കൾ സൂചിപ്പിച്ച പ്രധാന കാര്യങ്ങൾ / ഡിസ്ക്രിപ്ഷൻ</th>
             </tr>
           </thead>
@@ -354,7 +362,7 @@
       </div>
     </div>
 
-    <!-- TAB 3: STUDENT LIST & ADD NEW STUDENT -->
+    <!-- TAB 3: ADD NEW STUDENT & STUDENT LIST (TC / NOT ACTIVE MANAGED HERE) -->
     <div id="studentsSection" class="card hidden">
       <h3 style="margin-top:0; color:var(--blue-dark);">പുതിയ കുട്ടിയെ ചേർക്കുക (<span id="studentFormClassLabel"></span>)</h3>
       <div class="grid-2">
@@ -370,20 +378,28 @@
           <label for="newStudentPhone">ഫോൺ നമ്പർ</label>
           <input type="text" id="newStudentPhone" placeholder="10 അക്ക ഫോൺ നമ്പർ" />
         </div>
+        <div>
+          <label for="newStudentStatus">നില (Status)</label>
+          <select id="newStudentStatus">
+            <option value="ACTIVE">Active</option>
+            <option value="TC">TC (Not Active)</option>
+          </select>
+        </div>
       </div>
       <button onclick="addStudent()">സേവ് ചെയ്യുക</button>
       <div id="studentStatus" class="status-msg"></div>
 
-      <h4 style="margin-top:24px; color:var(--red-dark);">ഈ ക്ലാസ്സിലെ കുട്ടികളുടെ ലിസ്റ്റ് (TC ഉള്ളവരും View-ൽ കാണാം)</h4>
+      <h4 style="margin-top:24px; color:var(--red-dark);">ഈ ക്ലാസ്സിലെ കുട്ടികളുടെ ലിസ്റ്റ് (TC / Not Active മാറ്റാം)</h4>
       <div class="table-wrap">
         <table>
           <thead>
             <tr>
               <th style="width:55px;">ക്രമം</th>
-              <th style="width:95px;">Adm No</th>
+              <th style="width:90px;">Adm No</th>
               <th>കുട്ടിയുടെ പേര്</th>
-              <th>ഫോൺ നമ്പർ</th>
-              <th style="width:90px;">നില</th>
+              <th style="width:140px;">ഫോൺ നമ്പർ</th>
+              <th style="width:130px;">നില</th>
+              <th style="width:155px;">TC / നില മാറ്റുക</th>
             </tr>
           </thead>
           <tbody id="classStudentsBody"></tbody>
@@ -391,9 +407,9 @@
       </div>
     </div>
 
-    <!-- TAB 4: REPORTS & PDF (EXCLUDES TC STUDENTS) -->
+    <!-- TAB 4: REPORTS & PDF (EXCLUDES NOT ACTIVE / TC STUDENTS) -->
     <div id="reportsSection" class="card hidden">
-      <h3 style="margin-top:0; color:var(--blue-dark);">റിപ്പോർട്ടുകൾ &amp; PDF ഡൗൺലോഡ് (TC ഒഴിവാക്കിയ റിപ്പോർട്ട്)</h3>
+      <h3 style="margin-top:0; color:var(--blue-dark);">റിപ്പോർട്ടുകൾ &amp; PDF ഡൗൺലോഡ് (Not Active / TC ഒഴിവാക്കിയ റിപ്പോർട്ട്)</h3>
 
       <div class="grid-2">
         <div>
@@ -437,7 +453,7 @@
 
 <script>
   const API_URL = "https://script.google.com/macros/s/AKfycbyn5RQnxR9O48WtvUxF-wFpL5eOcOviKlFUhWJ0YEJ_lMGs7o_0IhZ3-scj6XGNMkF-9Q/exec";
-  const STORAGE_KEY = "amlps_kc_students_v1";
+  const STORAGE_KEY = "amlps_kc_students_v3";
 
   const SCHOOL_PHOTO_URL = "amlpskc.jpeg";
   const SCHOOL_LOGO_URL = "amlpskclogo.png";
@@ -552,34 +568,34 @@
       ["5834", "MUHAMMAD SAHL P"],
       ["5809", "MUHAMMED BISHR T P"],
       ["5870", "RAKHSHAN AAHIL K"],
-      ["5818", "SHADIL SHAD A M"]
+      ["5818", "SHADIL SHAD A M"],
+      ["5790", "AMNA FATHIMA K T (4B)"],
+      ["5793", "FATHIMA AMANA THUPPILIKKADAN (4B)"],
+      ["5799", "FATHIMA SANHA K (4B)"],
+      ["5822", "FATHIMA ZIYA T K (4B)"],
+      ["5805", "LUTHUFIYA N H (4B)"],
+      ["5816", "RUSHDA NAJIYA K (4B)"],
+      ["5817", "SALMINA SALEEM V P (4B)"],
+      ["5800", "FAYAD P (4B)"],
+      ["5811", "MUHAMMED HISHAM CHEMBAN (4B)"]
     ],
     "4B": [
-      ["5790", "AMNA FATHIMA K T"],
       ["5792", "DEVATHEERTHA P"],
-      ["5793", "FATHIMA AMANA THUPPILIKKADAN"],
       ["5794", "FATHIMA FAIZA A"],
       ["5795", "FATHIMA HANNA P K"],
       ["5796", "FATHIMA MUSLIHA"],
       ["5797", "FATHIMA NIHVA"],
       ["5798", "FATHIMA SAHNA"],
-      ["5799", "FATHIMA SANHA K"],
       ["5802", "FATHIMA SHAMHA.A"],
-      ["5822", "FATHIMA ZIYA T K"],
       ["5820", "HAFNA AC"],
       ["5804", "LIYA V K"],
-      ["5805", "LUTHUFIYA N H"],
       ["5806", "MAHRA NEYYAN"],
-      ["5816", "RUSHDA NAJIYA K"],
-      ["5817", "SALMINA SALEEM V P"],
       ["5957", "SHADHA FATHIMA C P"],
       ["5789", "ABDUL HAYY"],
       ["5788", "ABDUL HAYY K P"],
       ["5791", "ARON K"],
-      ["5800", "FAYAD P"],
       ["5808", "MUHAMMED AYAAN T K"],
       ["5810", "MUHAMMED FAID"],
-      ["5811", "MUHAMMED HISHAM CHEMBAN"],
       ["5874", "MUHAMMED RIZAN P"],
       ["5813", "MUHAMMED SHEHIN C"],
       ["5814", "MUHAMMED ZAYAAN T K"],
@@ -634,6 +650,10 @@
     ]
   };
 
+  function stripClassTag(name) {
+    return String(name || "").replace(/\s*\(4B\)\s*$/i, "").trim().toUpperCase();
+  }
+
   function buildDefaultStudents() {
     const list = [];
     Object.keys(RAW_CLASS_ROSTERS).forEach(cls => {
@@ -680,17 +700,18 @@
         if (!rs || !rs.name) return;
         const cls = String(rs.classCode || "").trim().toUpperCase();
         const cleanName = String(rs.name).trim();
+        const baseName = stripClassTag(cleanName);
         const matchDefault = defaults.find(
-          d => d.classCode === cls && d.name.toUpperCase() === cleanName.toUpperCase()
+          d => stripClassTag(d.name) === baseName && (d.classCode === cls || (cls === "4B" && d.classCode === "4A"))
         );
         const id = matchDefault ? matchDefault.id : String(rs.id || `${cls}_${cleanName}`);
         mapById[id] = {
           id,
           admNo: String(rs.admNo || (matchDefault ? matchDefault.admNo : "")).trim(),
-          classCode: cls,
-          name: cleanName,
+          classCode: matchDefault ? matchDefault.classCode : cls,
+          name: matchDefault ? matchDefault.name : cleanName,
           phone: String(rs.phone || "").trim(),
-          isTC: Boolean(rs.isTC) || String(rs.status || "").toUpperCase() === "TC"
+          isTC: Boolean(rs.isTC) || String(rs.status || "").toUpperCase().includes("NOT ACTIVE") || String(rs.status || "").toUpperCase() === "TC"
         };
       });
     }
@@ -896,19 +917,19 @@
 
   function renderAttendanceTable() {
     const selectedDate = document.getElementById("callDate").value || todayStr();
-    const students = appData.students.filter(s => String(s.classCode).trim().toUpperCase() === activeClassCode);
+    const activeStudents = appData.students.filter(
+      s => String(s.classCode).trim().toUpperCase() === activeClassCode && !s.isTC
+    );
     const tbody = document.getElementById("attendanceBody");
     tbody.innerHTML = "";
 
     let calledCount = 0;
-    let activeCount = 0;
 
-    students.forEach((stu, idx) => {
+    activeStudents.forEach((stu, idx) => {
       const existingLog = appData.logs.find(
         l => String(l.date) === selectedDate && String(l.studentId) === String(stu.id)
       );
-      const isChecked = !stu.isTC && existingLog && String(existingLog.attended).toUpperCase() === "YES";
-      if (!stu.isTC) activeCount++;
+      const isChecked = existingLog && String(existingLog.attended).toUpperCase() === "YES";
       if (isChecked) calledCount++;
 
       const descVal = existingLog ? (existingLog.description || "") : "";
@@ -916,26 +937,17 @@
       const safePhone = String(stu.phone || "").replace(/"/g, "&quot;");
 
       const tr = document.createElement("tr");
-      if (stu.isTC) tr.classList.add("tc-row");
-
       tr.innerHTML = `
         <td>${idx + 1}</td>
         <td>
           <input type="text" id="name_${stu.id}" class="cell-input" value="${safeName}" />
-          ${stu.isTC ? `<span class="tc-badge">TC</span>` : ""}
         </td>
         <td>
           <input type="text" id="phone_${stu.id}" class="cell-input" value="${safePhone}" placeholder="ഫോൺ നമ്പർ" />
         </td>
-        <td style="text-align:center;">
-          <label style="display:inline-flex; align-items:center; gap:4px; margin:0; cursor:pointer;">
-            <input type="checkbox" id="tc_${stu.id}" ${stu.isTC ? "checked" : ""} onchange="onTCToggle('${stu.id}')" style="width:auto; margin:0;" />
-            <span style="font-size:0.82rem; font-weight:700; color:#b91c1c;">TC</span>
-          </label>
-        </td>
         <td>
           <label style="display:flex; align-items:center; gap:6px; margin:0; cursor:pointer;">
-            <input type="checkbox" id="chk_${stu.id}" ${isChecked ? "checked" : ""} ${stu.isTC ? "disabled" : ""} style="width:auto; margin:0;" />
+            <input type="checkbox" id="chk_${stu.id}" ${isChecked ? "checked" : ""} style="width:auto; margin:0;" />
             <span>വിളിച്ചു</span>
           </label>
         </td>
@@ -950,18 +962,7 @@
     });
 
     document.getElementById("dailyCountBox").textContent =
-      `${getClassLabel(activeClassCode)} | തീയതി: ${selectedDate} | വിളിച്ചവർ: ${calledCount} / ${activeCount}`;
-  }
-
-  function onTCToggle(studentId) {
-    const isTC = document.getElementById(`tc_${studentId}`).checked;
-    const chkCall = document.getElementById(`chk_${studentId}`);
-    if (isTC && chkCall) {
-      chkCall.checked = false;
-      chkCall.disabled = true;
-    } else if (chkCall) {
-      chkCall.disabled = false;
-    }
+      `${getClassLabel(activeClassCode)} | തീയതി: ${selectedDate} | വിളിച്ചവർ: ${calledCount} / ${activeStudents.length}`;
   }
 
   function populateDatesAndRender() {
@@ -1016,11 +1017,11 @@
       const note = log && log.description ? log.description : "-";
 
       return `
-        <tr class="${stu.isTC ? "tc-row" : ""}">
+        <tr class="${stu.isTC ? "not-active-row" : ""}">
           <td>${idx + 1}</td>
           <td><strong>${stu.name}</strong></td>
           <td>${stu.phone || "-"}</td>
-          <td>${stu.isTC ? `<span class="tc-badge">TC</span>` : `<span style="color:#1e3a8a; font-weight:600;">Active</span>`}</td>
+          <td>${stu.isTC ? `<span class="not-active-badge">Not Active</span>` : `<span class="active-badge">Active</span>`}</td>
           <td>${called ? "<strong style='color:#15803d;'>വിളിച്ചു (Yes)</strong>" : "<span style='color:#6b7280;'>ഇല്ല (No)</span>"}</td>
           <td>${note}</td>
         </tr>
@@ -1038,13 +1039,11 @@
 
     const updatedName = document.getElementById(`name_${studentId}`).value.trim() || stu.name;
     const updatedPhone = document.getElementById(`phone_${studentId}`).value.trim();
-    const isTC = document.getElementById(`tc_${studentId}`).checked;
-    const attended = isTC ? false : document.getElementById(`chk_${studentId}`).checked;
+    const attended = stu.isTC ? false : document.getElementById(`chk_${studentId}`).checked;
     const description = document.getElementById(`desc_${studentId}`).value.trim();
 
     stu.name = updatedName;
     stu.phone = updatedPhone;
-    stu.isTC = isTC;
     saveStudentsOverride(appData.students);
 
     const existingIdx = appData.logs.findIndex(
@@ -1057,7 +1056,7 @@
       studentId: stu.id,
       studentName: updatedName,
       phone: updatedPhone,
-      isTC,
+      status: stu.isTC ? "Not Active" : "Active",
       attended: attended ? "YES" : "NO",
       description,
       updatedBy: currentUser ? currentUser.username : "user"
@@ -1096,6 +1095,9 @@
     const admNo = document.getElementById("newStudentAdm").value.trim();
     const name = document.getElementById("newStudentName").value.trim();
     const phone = document.getElementById("newStudentPhone").value.trim();
+    const statusVal = document.getElementById("newStudentStatus").value;
+    const isTC = statusVal === "TC";
+
     if (!name) {
       alert("കുട്ടിയുടെ പേര് നൽകുക.");
       return;
@@ -1107,7 +1109,7 @@
       classCode: activeClassCode,
       name,
       phone,
-      isTC: false
+      isTC
     };
 
     appData.students.push(newStu);
@@ -1116,10 +1118,13 @@
     document.getElementById("newStudentAdm").value = "";
     document.getElementById("newStudentName").value = "";
     document.getElementById("newStudentPhone").value = "";
+    document.getElementById("newStudentStatus").value = "ACTIVE";
 
     renderAttendanceTable();
+    populateDatesAndRender();
     renderStudentsList();
-    document.getElementById("studentStatus").textContent = `${name} ലിസ്റ്റിൽ ചേർത്തു.`;
+    document.getElementById("studentStatus").textContent =
+      `${name} (${isTC ? "Not Active" : "Active"}) ലിസ്റ്റിൽ ചേർത്തു.`;
 
     try {
       await fetch(API_URL, {
@@ -1131,27 +1136,48 @@
           classCode: activeClassCode,
           admNo,
           name,
-          phone
+          phone,
+          status: isTC ? "Not Active" : "Active"
         })
       });
     } catch (e) {}
+  }
+
+  function toggleStudentTC(studentId) {
+    const stu = appData.students.find(s => String(s.id) === String(studentId));
+    if (!stu) return;
+    stu.isTC = !stu.isTC;
+    saveStudentsOverride(appData.students);
+
+    renderAttendanceTable();
+    populateDatesAndRender();
+    renderStudentsList();
+    if (currentUser && String(currentUser.role).toLowerCase() === "admin") generateReport();
+
+    document.getElementById("studentStatus").textContent =
+      `${stu.name}-ന്റെ നില "${stu.isTC ? "Not Active" : "Active"}" എന്ന് മാറ്റി.`;
   }
 
   function renderStudentsList() {
     const students = appData.students.filter(s => String(s.classCode).trim().toUpperCase() === activeClassCode);
     const tbody = document.getElementById("classStudentsBody");
     tbody.innerHTML = students.map((s, i) => `
-      <tr class="${s.isTC ? "tc-row" : ""}">
+      <tr class="${s.isTC ? "not-active-row" : ""}">
         <td>${i + 1}</td>
         <td>${s.admNo || "-"}</td>
         <td><strong>${s.name}</strong></td>
         <td>${s.phone || "-"}</td>
-        <td>${s.isTC ? `<span class="tc-badge">TC</span>` : `<span style="color:#1e3a8a; font-weight:600;">Active</span>`}</td>
+        <td>${s.isTC ? `<span class="not-active-badge">Not Active</span>` : `<span class="active-badge">Active</span>`}</td>
+        <td>
+          <button class="secondary-btn" style="padding:6px 10px; font-size:0.82rem;" onclick="toggleStudentTC('${s.id}')">
+            ${s.isTC ? "Active ആക്കുക" : "TC (Not Active)"}
+          </button>
+        </td>
       </tr>
     `).join("");
   }
 
-  function isStudentTCById(studentId) {
+  function isStudentNotActiveById(studentId) {
     const stu = appData.students.find(s => String(s.id) === String(studentId));
     return stu ? Boolean(stu.isTC) : false;
   }
@@ -1167,8 +1193,8 @@
     const summary = document.getElementById("reportSummaryStrip");
 
     const activeLogs = appData.logs.filter(l => {
-      const logIsTC = Boolean(l.isTC) || isStudentTCById(l.studentId);
-      return !logIsTC && String(l.attended).toUpperCase() === "YES";
+      const notActive = Boolean(l.isTC) || String(l.status || "").toLowerCase() === "not active" || isStudentNotActiveById(l.studentId);
+      return !notActive && String(l.attended).toUpperCase() === "YES";
     });
 
     if (type === "daily") {
@@ -1189,7 +1215,7 @@
         String(l.description || "-")
       ]);
 
-      summary.textContent = `തീയതി: ${rDate} | വിളിച്ച കുട്ടികൾ (TC ഒഴിവാക്കി): ${filtered.length}`;
+      summary.textContent = `തീയതി: ${rDate} | വിളിച്ച കുട്ടികൾ (Not Active ഒഴിവാക്കി): ${filtered.length}`;
       thead.innerHTML = `<tr><th>ക്രമം</th><th>ക്ലാസ്സ്</th><th>കുട്ടിയുടെ പേര്</th><th>ഫോൺ</th><th>തീയതി</th><th>രക്ഷിതാക്കൾ സൂചിപ്പിച്ച കാര്യങ്ങൾ</th></tr>`;
       tbody.innerHTML = currentReportRows.map(r => `
         <tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td><td>${r[5]}</td></tr>
@@ -1232,7 +1258,7 @@
         item.details.join(" | ")
       ]);
 
-      summary.textContent = `മാസം: ${rMonth} | വിളിക്കപ്പെട്ട കുട്ടികൾ (TC ഒഴിവാക്കി): ${list.length} | ആകെ വിളികൾ: ${totalCalls}`;
+      summary.textContent = `മാസം: ${rMonth} | വിളിക്കപ്പെട്ട കുട്ടികൾ (Not Active ഒഴിവാക്കി): ${list.length} | ആകെ വിളികൾ: ${totalCalls}`;
       thead.innerHTML = `<tr><th>ക്രമം</th><th>ക്ലാസ്സ്</th><th>കുട്ടിയുടെ പേര്</th><th>ഫോൺ</th><th>വിളിച്ച തവണകൾ</th><th>തീയതികളും പ്രധാന വിവരങ്ങളും</th></tr>`;
       tbody.innerHTML = currentReportRows.map(r => `
         <tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td><strong>${r[4]}</strong></td><td>${r[5]}</td></tr>
