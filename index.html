@@ -1117,6 +1117,10 @@
     return currentUser && String(currentUser.role || "").toLowerCase() === "arabic_teacher";
   }
 
+  function isMonitorUser() {
+    return currentUser && String(currentUser.role || "").toLowerCase() === "monitor";
+  }
+
   function hasAdminPrivileges() {
     if (!currentUser) return false;
     const r = String(currentUser.role || "").toLowerCase();
@@ -1173,7 +1177,7 @@
   }
 
   async function saveArabicAllotment(tUser) {
-    if (!currentUser || currentUser.role !== "monitor") {
+    if (!isMonitorUser()) {
       alert("അറബിക് ടീച്ചർക്ക് ക്ലാസ്സ് അലോട്ട് ചെയ്യാനുള്ള സൗകര്യം മോണിറ്റർ ലോഗിനിൽ മാത്രമേയുള്ളൂ.");
       return;
     }
@@ -1334,7 +1338,7 @@
       classSelectLabel.textContent = "അലോട്ട് ചെയ്ത ക്ലാസ്സുകൾ തിരഞ്ഞെടുക്കുക:";
       classSelect.innerHTML = allowed.length
         ? allowed.map(c => `<option value="${c.code}">${c.label}</option>`).join("")
-        : `<option value="">ക്ലാസ്സുകൾ അലോട്ട് ചെയ്തിട്ടില്ല</option>`;
+        : `<option value="">അലോട്ട് ചെയ്ത ക്ലാസ്സുകൾ: 0</option>`;
       classSelect.value = allowed.length ? activeClassCode : "";
       switcher.classList.remove("hidden");
       monitorClearBox.classList.add("hidden");
@@ -1347,7 +1351,7 @@
       callDateEl.removeAttribute("max");
       callDateEl.disabled = false;
       switchTab("attendance");
-    } else if (currentUser.role === "monitor") {
+    } else if (isMonitorUser()) {
       activeClassCode = CLASS_LIST[0].code;
       classSelectLabel.textContent = "ക്ലാസ്സ് തിരഞ്ഞെടുക്കുക:";
       classSelect.innerHTML = CLASS_LIST.map(c => `<option value="${c.code}">${c.label}</option>`).join("");
@@ -1437,12 +1441,14 @@
   }
 
   function renderCurrentClassView() {
+    document.getElementById("monitorClearBox").classList.toggle("hidden", !isMonitorUser());
+
     if (isArabicTeacher()) {
       const allowed = getAllowedClassesForCurrentUser();
       const classSelect = document.getElementById("classSelect");
       classSelect.innerHTML = allowed.length
         ? allowed.map(c => `<option value="${c.code}">${c.label}</option>`).join("")
-        : `<option value="">ക്ലാസ്സുകൾ അലോട്ട് ചെയ്തിട്ടില്ല</option>`;
+        : `<option value="">അലോട്ട് ചെയ്ത ക്ലാസ്സുകൾ: 0</option>`;
       if (allowed.length && !allowed.some(c => c.code === activeClassCode)) {
         activeClassCode = allowed[0].code;
       }
@@ -1484,7 +1490,7 @@
     if (isArabicTeacher()) {
       const allowed = getAllowedClassesForCurrentUser();
       if (!allowed.length) {
-        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:#991b1b; font-weight:600;">നിങ്ങൾക്ക് ക്ലാസ്സുകൾ അലോട്ട് ചെയ്തിട്ടില്ല. മോണിറ്റർ ലോഗിനിൽ നിന്ന് ക്ലാസ്സുകൾ അലോട്ട് ചെയ്യുക.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:#991b1b; font-weight:600;">നിങ്ങൾക്ക് ക്ലാസ്സുകൾ അലോട്ട് ചെയ്തിട്ടില്ല.</td></tr>`;
         document.getElementById("dailyCountBox").textContent = `അലോട്ട് ചെയ്ത ക്ലാസ്സുകൾ: 0`;
         return;
       }
@@ -1541,7 +1547,7 @@
   }
 
   async function clearClassAttendanceForDate() {
-    if (!currentUser || currentUser.role !== "monitor") {
+    if (!isMonitorUser()) {
       alert("ഈ സൗകര്യം മോണിറ്റർ ലോഗിനിൽ മാത്രമേ ലഭ്യമാകൂ.");
       return;
     }
