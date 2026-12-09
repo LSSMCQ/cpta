@@ -111,6 +111,11 @@
       background: #fff;
       transition: border-color 0.2s, box-shadow 0.2s;
     }
+    input[readonly], input:disabled {
+      background: #f3f4f6;
+      color: #374151;
+      cursor: not-allowed;
+    }
     .cell-input {
       margin-bottom: 0;
       padding: 7px 9px;
@@ -267,7 +272,7 @@
     <h2 style="margin-top:0; color:var(--red-dark);">ലോഗിൻ ചെയ്യുക</h2>
     <p style="font-size:0.88rem; color:#4b5563;">User ID നൽകുമ്പോൾ ക്ലാസ്സും വിഭാഗവും ഓട്ടോമാറ്റിക്കായി ലഭിക്കും</p>
     <label for="usernameInput">യൂസർനെയിം (User ID)</label>
-    <input type="text" id="usernameInput" placeholder="ഉദാ: t1a, t5c, monitor, admin" />
+    <input type="text" id="usernameInput" placeholder="ഉദാ: 1a, 1b, 5c, monitor, hm" />
     <label for="passwordInput">പാസ്‌വേഡ് (Password)</label>
     <input type="password" id="passwordInput" placeholder="പാസ്‌വേഡ് നൽകുക" />
     <button id="loginBtn" style="width:100%;" onclick="handleLogin()">ലോഗിൻ ചെയ്യുക</button>
@@ -303,12 +308,12 @@
       </div>
     </div>
 
-    <!-- TAB 1: DAILY ENTRY PAGE (ONLY ACTIVE STUDENTS APPEAR HERE) -->
+    <!-- TAB 1: DAILY ENTRY PAGE (TEACHERS CAN ONLY EDIT TODAY'S DATE) -->
     <div id="attendanceSection" class="card">
       <div class="grid-2">
         <div>
           <label for="callDate">ഇന്നത്തെ തീയതി:</label>
-          <input type="date" id="callDate" onchange="renderAttendanceTable()" />
+          <input type="date" id="callDate" onchange="onCallDateChange()" />
         </div>
         <div style="display:flex; align-items:flex-end;">
           <div id="dailyCountBox" class="summary-strip" style="margin:0; width:100%;">
@@ -335,7 +340,7 @@
       <div id="attendanceStatus" class="status-msg"></div>
     </div>
 
-    <!-- TAB 2: VIEW PAST DAYS (SHOWS TIMESTAMP + ACTIVE & NOT ACTIVE STUDENTS) -->
+    <!-- TAB 2: VIEW PAST DAYS (READ-ONLY VIEW FOR EVERY DAY) -->
     <div id="historySection" class="card hidden">
       <h3 style="margin-top:0; color:var(--blue-dark);">കഴിഞ്ഞ ദിവസങ്ങളിലെ ഫോൺവിളി വിവരങ്ങൾ (View)</h3>
 
@@ -482,6 +487,22 @@
     { code: "5A", label: "5A - CS" },
     { code: "5B", label: "5B - AR" },
     { code: "5C", label: "5C - AS" }
+  ];
+
+  const DEFAULT_USERS = [
+    { username: "1a", password: "123", role: "teacher", classCode: "1A", classLabel: "1A - TF" },
+    { username: "1b", password: "123", role: "teacher", classCode: "1B", classLabel: "1B - TKP" },
+    { username: "2a", password: "123", role: "teacher", classCode: "2A", classLabel: "2A - KMC" },
+    { username: "2b", password: "123", role: "teacher", classCode: "2B", classLabel: "2B - MKPV" },
+    { username: "3a", password: "123", role: "teacher", classCode: "3A", classLabel: "3A - CR" },
+    { username: "3b", password: "123", role: "teacher", classCode: "3B", classLabel: "3B - SMK" },
+    { username: "4a", password: "123", role: "teacher", classCode: "4A", classLabel: "4A - SMC" },
+    { username: "4b", password: "123", role: "teacher", classCode: "4B", classLabel: "4B - FK" },
+    { username: "5a", password: "123", role: "teacher", classCode: "5A", classLabel: "5A - CS" },
+    { username: "5b", password: "123", role: "teacher", classCode: "5B", classLabel: "5B - AR" },
+    { username: "5c", password: "123", role: "teacher", classCode: "5C", classLabel: "5C - AS" },
+    { username: "monitor", password: "123", role: "monitor", classCode: "ALL", classLabel: "All Classes" },
+    { username: "hm", password: "321", role: "admin", classCode: "ALL", classLabel: "All Classes" }
   ];
 
   const RAW_CLASS_ROSTERS = {
@@ -814,8 +835,40 @@
     return merged;
   }
 
+  function normalizeUsersList(remoteUsers) {
+    const mapByUsername = {};
+    DEFAULT_USERS.forEach(du => {
+      mapByUsername[du.username.toLowerCase()] = { ...du };
+    });
+
+    if (Array.isArray(remoteUsers)) {
+      remoteUsers.forEach(ru => {
+        if (!ru || !ru.username) return;
+        let uname = String(ru.username).trim().toLowerCase();
+        if (/^t[1-5][a-c]$/.test(uname)) {
+          uname = uname.slice(1);
+        }
+        if (uname === "admin") {
+          return;
+        }
+        const role = String(ru.role || "teacher").trim().toLowerCase();
+        const classCode = String(ru.classCode || uname.toUpperCase()).trim().toUpperCase();
+        const defaultMatch = mapByUsername[uname];
+        mapByUsername[uname] = {
+          username: uname,
+          password: uname === "hm" ? "321" : String(ru.password || (defaultMatch ? defaultMatch.password : "123")).trim(),
+          role: uname === "hm" ? "admin" : role,
+          classCode: classCode,
+          classLabel: String(ru.classLabel || (defaultMatch ? defaultMatch.classLabel : "")).trim()
+        };
+      });
+    }
+
+    return Object.values(mapByUsername);
+  }
+
   let appData = {
-    users: [],
+    users: normalizeUsersList([]),
     students: mergeStudentsWithDefaults([]),
     logs: mergeLogsWithLocal([])
   };
@@ -853,12 +906,13 @@
       const data = await res.json();
       if (data && data.status === "ok") {
         appData = {
-          users: Array.isArray(data.users) ? data.users : [],
+          users: normalizeUsersList(data.users),
           students: mergeStudentsWithDefaults(data.students),
           logs: mergeLogsWithLocal(data.logs)
         };
       }
     } catch (e) {
+      appData.users = normalizeUsersList(appData.users);
       appData.students = mergeStudentsWithDefaults(appData.students);
       appData.logs = mergeLogsWithLocal(appData.logs);
     }
@@ -870,7 +924,7 @@
   }
 
   async function handleLogin() {
-    const u = document.getElementById("usernameInput").value.trim();
+    const u = document.getElementById("usernameInput").value.trim().toLowerCase();
     const p = document.getElementById("passwordInput").value.trim();
     const errEl = document.getElementById("loginError");
     const btn = document.getElementById("loginBtn");
@@ -888,7 +942,7 @@
       await refreshData();
       const found = appData.users.find(
         item =>
-          String(item.username || "").trim().toLowerCase() === u.toLowerCase() &&
+          String(item.username || "").trim().toLowerCase() === u &&
           String(item.password || "").trim() === p
       );
 
@@ -926,8 +980,10 @@
     document.getElementById("loginView").classList.add("hidden");
     document.getElementById("dashboardView").classList.remove("hidden");
 
-    document.getElementById("callDate").value = todayStr();
-    document.getElementById("reportDate").value = todayStr();
+    const today = todayStr();
+    const callDateEl = document.getElementById("callDate");
+    callDateEl.value = today;
+    document.getElementById("reportDate").value = today;
     document.getElementById("reportMonth").value = currentMonthStr();
 
     const switcher = document.getElementById("classSwitcherBox");
@@ -944,6 +1000,9 @@
       switcher.classList.add("hidden");
       document.getElementById("tabReports").classList.add("hidden");
       document.getElementById("roleTitle").textContent = `ടീച്ചർ ലോഗിൻ (${currentUser.username})`;
+      callDateEl.min = today;
+      callDateEl.max = today;
+      callDateEl.disabled = true;
       switchTab("attendance");
     } else if (currentUser.role === "monitor") {
       activeClassCode = CLASS_LIST[0].code;
@@ -951,6 +1010,9 @@
       switcher.classList.remove("hidden");
       document.getElementById("tabReports").classList.add("hidden");
       document.getElementById("roleTitle").textContent = `മോണിറ്റർ ലോഗിൻ (${currentUser.username})`;
+      callDateEl.removeAttribute("min");
+      callDateEl.removeAttribute("max");
+      callDateEl.disabled = false;
       switchTab("attendance");
     } else if (currentUser.role === "admin") {
       activeClassCode = CLASS_LIST[0].code;
@@ -958,10 +1020,21 @@
       switcher.classList.remove("hidden");
       document.getElementById("tabReports").classList.remove("hidden");
       document.getElementById("roleTitle").textContent = `അഡ്മിൻ ലോഗിൻ (${currentUser.username})`;
+      callDateEl.removeAttribute("min");
+      callDateEl.removeAttribute("max");
+      callDateEl.disabled = false;
       switchTab("reports");
     }
 
     renderCurrentClassView();
+  }
+
+  function onCallDateChange() {
+    const callDateEl = document.getElementById("callDate");
+    if (currentUser && currentUser.role === "teacher") {
+      callDateEl.value = todayStr();
+    }
+    renderAttendanceTable();
   }
 
   function onClassSwitch() {
@@ -994,8 +1067,11 @@
 
   function renderCurrentClassView() {
     const label = getClassLabel(activeClassCode);
-    if (!document.getElementById("callDate").value) {
-      document.getElementById("callDate").value = todayStr();
+    const callDateEl = document.getElementById("callDate");
+    if (currentUser && currentUser.role === "teacher") {
+      callDateEl.value = todayStr();
+    } else if (!callDateEl.value) {
+      callDateEl.value = todayStr();
     }
     document.getElementById("activeClassBadge").textContent = `ക്ലാസ്സ്: ${label}`;
     document.getElementById("studentFormClassLabel").textContent = label;
@@ -1005,7 +1081,10 @@
   }
 
   function renderAttendanceTable() {
-    const selectedDate = document.getElementById("callDate").value || todayStr();
+    const selectedDate = (currentUser && currentUser.role === "teacher")
+      ? todayStr()
+      : (document.getElementById("callDate").value || todayStr());
+
     const activeStudents = appData.students.filter(
       s => String(s.classCode).trim().toUpperCase() === activeClassCode && !s.isTC
     );
@@ -1124,7 +1203,16 @@
   }
 
   async function saveStudentLog(studentId) {
-    const selectedDate = document.getElementById("callDate").value || todayStr();
+    const today = todayStr();
+    const selectedDate = (currentUser && currentUser.role === "teacher")
+      ? today
+      : (document.getElementById("callDate").value || today);
+
+    if (currentUser && currentUser.role === "teacher" && selectedDate !== today) {
+      alert("കഴിഞ്ഞ ദിവസങ്ങളിലെ വിവരങ്ങൾ എഡിറ്റ് ചെയ്യാൻ കഴിയില്ല. ഇന്നത്തെ തീയതിയിലെ വിവരങ്ങൾ മാത്രമേ സേവ് ചെയ്യാൻ സാധിക്കൂ.");
+      return;
+    }
+
     const stu = appData.students.find(s => String(s.id) === String(studentId));
     if (!stu) return;
 
