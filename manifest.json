@@ -1,1 +1,21 @@
+{
+  "name": "ഫോൺ വിളി ഹാജർ - AMLPS Karippur Chirayil",
+  "short_name": "CPTA",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#1d4ed8",
+  "theme_color": "#be185d",
+  "icons": [
+    {
+      "src": "amlpskclogo.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "amlpskclogo.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
 
