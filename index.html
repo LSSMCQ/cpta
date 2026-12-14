@@ -274,6 +274,17 @@
       font-size: 0.76rem;
       font-weight: 700;
     }
+    .period-badge {
+      display: inline-block;
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fcd34d;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      margin-left: 4px;
+    }
     .ts-text {
       font-size: 0.82rem;
       color: #1e3a8a;
@@ -474,7 +485,7 @@
               <th style="width:115px;">നില</th>
               <th style="width:110px;">വിളിച്ചോ?</th>
               <th style="width:120px;">രേഖപ്പെടുത്തിയത്</th>
-              <th style="width:165px;">Timestamp (സമയം)</th>
+              <th style="width:215px;">Timestamp (സമയം &amp; സമയക്രമം)</th>
               <th>രക്ഷിതാക്കൾ സൂചിപ്പിച്ച പ്രധാന കാര്യങ്ങൾ / ഡിസ്ക്രിപ്ഷൻ</th>
             </tr>
           </thead>
@@ -1234,6 +1245,37 @@
     return `${y}-${m}-${d} ${hh}:${mm}:${ss}`;
   }
 
+  // Time Slot rules:
+  // രാവിലെ: 05:00 - 11:59 (hour 5..11)
+  // ഉച്ച: 12:00 - 14:59 (hour 12..14)
+  // വൈകുന്നേരം: 15:00 - 17:59 (hour 15..17)
+  // രാത്രി: 18:00 - 04:59 (hour 18..23 or 0..4)
+  function getTimePeriodLabel(timestampStr) {
+    if (!timestampStr || timestampStr === "-") return "";
+    const match = String(timestampStr).match(/(?:^|\s|T)(\d{1,2}):(\d{2})(?::(\d{2}))?/);
+    if (!match) return "";
+    const hour = parseInt(match[1], 10);
+    if (Number.isNaN(hour) || hour < 0 || hour > 23) return "";
+
+    if (hour >= 5 && hour <= 11) return "രാവിലെ";
+    if (hour >= 12 && hour <= 14) return "ഉച്ച";
+    if (hour >= 15 && hour <= 17) return "വൈകുന്നേരം";
+    return "രാത്രി";
+  }
+
+  function formatTimestampTextWithPeriod(timestampStr) {
+    if (!timestampStr || timestampStr === "-") return "-";
+    const period = getTimePeriodLabel(timestampStr);
+    return period ? `${timestampStr} (${period})` : String(timestampStr);
+  }
+
+  function renderTimestampBadgeHtml(timestampStr) {
+    if (!timestampStr || timestampStr === "-") return "-";
+    const period = getTimePeriodLabel(timestampStr);
+    const badge = period ? `<span class="period-badge">${period}</span>` : "";
+    return `<span class="ts-text">${timestampStr}</span>${badge}`;
+  }
+
   function renderArabicAllotmentControls() {
     const allot = appData.arabicAllotment || { frc: [], whc: [] };
     ["frc", "whc"].forEach(tUser => {
@@ -1765,7 +1807,7 @@
           <td>${stu.isTC ? `<span class="not-active-badge">Not Active</span>` : `<span class="active-badge">Active</span>`}</td>
           <td>${called ? "<strong style='color:#15803d;'>വിളിച്ചു (Yes)</strong>" : "<span style='color:#6b7280;'>ഇല്ല (No)</span>"}</td>
           <td>${uniqueBy}</td>
-          <td><span class="ts-text">${ts}</span></td>
+          <td>${renderTimestampBadgeHtml(ts)}</td>
           <td>${notes}</td>
         </tr>
       `;
@@ -1794,6 +1836,7 @@
     const attended = stu.isTC ? false : document.getElementById(`chk_${studentId}`).checked;
     const description = document.getElementById(`desc_${studentId}`).value.trim();
     const nowTimestamp = formatTimestamp(new Date());
+    const periodLabel = getTimePeriodLabel(nowTimestamp);
     const actor = currentUser ? String(currentUser.username).trim() : "user";
     const arabicMode = isArabicTeacher();
 
@@ -1806,6 +1849,7 @@
     const logObj = {
       date: selectedDate,
       timestamp: nowTimestamp,
+      timePeriod: periodLabel,
       classCode: activeClassCode,
       classLabel: getClassLabel(activeClassCode),
       studentId: stu.id,
@@ -1834,8 +1878,9 @@
     renderStudentsList();
     if (hasAdminPrivileges()) generateReport();
 
+    const tsDisplay = formatTimestampTextWithPeriod(nowTimestamp);
     document.getElementById("attendanceStatus").textContent =
-      `${updatedName}-ന്റെ വിവരങ്ങൾ (${nowTimestamp}) സേവ് ചെയ്യുന്നു...`;
+      `${updatedName}-ന്റെ വിവരങ്ങൾ (${tsDisplay}) സേവ് ചെയ്യുന്നു...`;
 
     try {
       await fetch(API_URL, {
@@ -1848,10 +1893,10 @@
         })
       });
       document.getElementById("attendanceStatus").textContent =
-        `${updatedName}-ന്റെ വിവരങ്ങൾ (${nowTimestamp}) സേവ് ചെയ്തു.`;
+        `${updatedName}-ന്റെ വിവരങ്ങൾ (${tsDisplay}) സേവ് ചെയ്തു.`;
     } catch (e) {
       document.getElementById("attendanceStatus").textContent =
-        `${updatedName}-ന്റെ വിവരങ്ങൾ (${nowTimestamp}) സേവ് ചെയ്തു.`;
+        `${updatedName}-ന്റെ വിവരങ്ങൾ (${tsDisplay}) സേവ് ചെയ്തു.`;
     }
   }
 
@@ -2076,18 +2121,19 @@
       );
 
       currentReportTitle = `Daily Call Report - ${rDate} (${classFilter === "ALL" ? "All Classes" : getClassLabel(classFilter)})`;
-      currentReportColumns = ["Sl No", "Class", "Student Name", "Phone", "Called", "Timestamp", "Parent Feedback / Description", "Updated By"];
+      currentReportColumns = ["Sl No", "Class", "Student Name", "Phone", "Called", "Timestamp & Slot", "Parent Feedback / Description", "Updated By"];
       currentReportRows = filtered.map((l, i) => {
         const phoneVal = getLatestPhoneForStudent(l.studentId, l.phone);
         const byVal = String(l.updatedBy || "-");
         const isCalled = String(l.attended || "").toUpperCase() === "YES";
+        const tsFormatted = formatTimestampTextWithPeriod(l.timestamp || "-");
         return [
           String(i + 1),
           String(l.classLabel || l.classCode),
           String(l.studentName),
           String(phoneVal),
           isCalled ? "YES" : "FEEDBACK",
-          String(l.timestamp || "-"),
+          tsFormatted,
           String(l.description || "-"),
           byVal
         ];
@@ -2095,23 +2141,26 @@
 
       const calledOnlyCount = filtered.filter(l => String(l.attended || "").toUpperCase() === "YES").length;
       summary.textContent = `തീയതി: ${rDate} | വിളിച്ചവർ: ${calledOnlyCount} | ആകെ എൻട്രികൾ: ${filtered.length}`;
-      thead.innerHTML = `<tr><th>ക്രമം</th><th>ക്ലാസ്സ്</th><th>കുട്ടിയുടെ പേര്</th><th>ഫോൺ</th><th>വിളിച്ചോ?</th><th>Timestamp</th><th>രക്ഷിതാക്കളുടെ ഫീഡ്ബാക്ക് / ഡിസ്ക്രിപ്ഷൻ</th><th>രേഖപ്പെടുത്തിയത്</th></tr>`;
-      tbody.innerHTML = currentReportRows.length
-        ? currentReportRows.map(r => {
-            const isArb = ["frc", "whc"].includes(String(r[7] || "").toLowerCase());
-            const byCell = isArb ? `<span class="arabic-badge">${r[7]} (Arabic)</span>` : r[7];
-            const statusBadge = r[4] === "YES"
+      thead.innerHTML = `<tr><th>ക്രമം</th><th>ക്ലാസ്സ്</th><th>കുട്ടിയുടെ പേര്</th><th>ഫോൺ</th><th>വിളിച്ചോ?</th><th>Timestamp &amp; സമയക്രമം</th><th>രക്ഷിതാക്കളുടെ ഫീഡ്ബാക്ക് / ഡിസ്ക്രിപ്ഷൻ</th><th>രേഖപ്പെടുത്തിയത്</th></tr>`;
+      tbody.innerHTML = filtered.length
+        ? filtered.map((l, i) => {
+            const phoneVal = getLatestPhoneForStudent(l.studentId, l.phone);
+            const byVal = String(l.updatedBy || "-");
+            const isCalled = String(l.attended || "").toUpperCase() === "YES";
+            const isArb = ["frc", "whc"].includes(byVal.toLowerCase());
+            const byCell = isArb ? `<span class="arabic-badge">${byVal} (Arabic)</span>` : byVal;
+            const statusBadge = isCalled
               ? `<span class="active-badge">വിളിച്ചു (Yes)</span>`
               : `<span class="arabic-badge">ഫീഡ്ബാക്ക്</span>`;
             return `
               <tr>
-                <td>${r[0]}</td>
-                <td><strong>${r[1]}</strong></td>
-                <td><strong>${r[2]}</strong></td>
-                <td><strong>${r[3]}</strong></td>
+                <td>${i + 1}</td>
+                <td><strong>${l.classLabel || l.classCode}</strong></td>
+                <td><strong>${l.studentName}</strong></td>
+                <td><strong>${phoneVal}</strong></td>
                 <td>${statusBadge}</td>
-                <td><span class="ts-text">${r[5]}</span></td>
-                <td>${r[6]}</td>
+                <td>${renderTimestampBadgeHtml(l.timestamp || "-")}</td>
+                <td>${l.description || "-"}</td>
                 <td>${byCell}</td>
               </tr>
             `;
@@ -2152,7 +2201,8 @@
         mapByStudent[key].phone = String(phoneVal);
         if (isCalled) mapByStudent[key].count += 1;
         if (l.timestamp) mapByStudent[key].lastTimestamp = String(l.timestamp);
-        const tsPart = l.timestamp ? ` [${l.timestamp}]` : "";
+        const tsFormatted = formatTimestampTextWithPeriod(l.timestamp);
+        const tsPart = l.timestamp ? ` [${tsFormatted}]` : "";
         const byPart = l.updatedBy ? ` (${l.updatedBy})` : "";
         const dStr = String(l.date || "").slice(0, 10);
         const noteText = l.description ? `${dStr}${tsPart}${byPart}: ${l.description}` : `${dStr}${tsPart}${byPart} (വിളിച്ചു)`;
@@ -2162,7 +2212,6 @@
       const list = Object.values(mapByStudent);
       const totalCalls = list.reduce((acc, item) => acc + item.count, 0);
 
-      // Students in selected class filter who are Active and NOT called even once in the selected month
       const uncalledStudents = appData.students.filter(s => {
         if (s.isTC) return false;
         const sCls = String(s.classCode).trim().toUpperCase();
@@ -2195,23 +2244,31 @@
         : `<tr><td colspan="5" style="text-align:center; color:#15803d; font-weight:700;">ഈ മാസം തിരഞ്ഞെടുത്ത ക്ലാസ്സിലെ എല്ലാ കുട്ടികളെയും വിളിച്ചിട്ടുണ്ട് ✓</td></tr>`;
 
       currentReportTitle = `Monthly Cumulative Call Report - ${rMonth} (${classFilter === "ALL" ? "All Classes" : getClassLabel(classFilter)})`;
-      currentReportColumns = ["Sl No", "Class", "Student Name", "Phone", "Times Called", "Latest Timestamp", "Dates, Timestamps & Feedback"];
+      currentReportColumns = ["Sl No", "Class", "Student Name", "Phone", "Times Called", "Latest Timestamp & Slot", "Dates, Timestamps & Feedback"];
       currentReportRows = list.map((item, i) => [
         String(i + 1),
         item.classLabel,
         item.studentName,
         item.phone,
         String(item.count),
-        item.lastTimestamp,
+        formatTimestampTextWithPeriod(item.lastTimestamp),
         item.details.join(" | ")
       ]);
 
       summary.textContent =
         `മാസം: ${rMonth} | വിളിച്ച കുട്ടികൾ: ${calledStudentIdsInMonth.size} | ആകെ വിളികൾ: ${totalCalls} | ഒരു തവണ പോലും വിളിക്കാത്തവർ: ${uncalledStudents.length}`;
-      thead.innerHTML = `<tr><th>ക്രമം</th><th>ക്ലാസ്സ്</th><th>കുട്ടിയുടെ പേര്</th><th>ഫോൺ</th><th>വിളിച്ച തവണകൾ</th><th>Latest Timestamp</th><th>തീയതികളും സമയവും ഫീഡ്ബാക്കും</th></tr>`;
-      tbody.innerHTML = currentReportRows.length
-        ? currentReportRows.map(r => `
-            <tr><td>${r[0]}</td><td><strong>${r[1]}</strong></td><td><strong>${r[2]}</strong></td><td><strong>${r[3]}</strong></td><td><strong>${r[4]}</strong></td><td><span class="ts-text">${r[5]}</span></td><td>${r[6]}</td></tr>
+      thead.innerHTML = `<tr><th>ക്രമം</th><th>ക്ലാസ്സ്</th><th>കുട്ടിയുടെ പേര്</th><th>ഫോൺ</th><th>വിളിച്ച തവണകൾ</th><th>Latest Timestamp &amp; സമയക്രമം</th><th>തീയതികളും സമയവും ഫീഡ്ബാക്കും</th></tr>`;
+      tbody.innerHTML = list.length
+        ? list.map((item, i) => `
+            <tr>
+              <td>${i + 1}</td>
+              <td><strong>${item.classLabel}</strong></td>
+              <td><strong>${item.studentName}</strong></td>
+              <td><strong>${item.phone}</strong></td>
+              <td><strong>${item.count}</strong></td>
+              <td>${renderTimestampBadgeHtml(item.lastTimestamp)}</td>
+              <td>${item.details.join(" | ")}</td>
+            </tr>
           `).join("")
         : `<tr><td colspan="7" style="text-align:center; color:#6b7280;">ഈ മാസത്തെ വിവരങ്ങൾ ലഭ്യമല്ല.</td></tr>`;
     }
