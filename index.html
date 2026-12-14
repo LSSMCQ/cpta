@@ -233,6 +233,10 @@
       background: linear-gradient(90deg, #374151, #1e3a8a);
       box-shadow: none;
     }
+    button.back-dash-btn {
+      background: linear-gradient(90deg, #be185d, #1d4ed8);
+      box-shadow: 0 3px 10px rgba(29, 78, 216, 0.25);
+    }
     button.danger-btn {
       background: linear-gradient(90deg, #b91c1c, #dc2626);
       box-shadow: 0 3px 10px rgba(185, 28, 28, 0.25);
@@ -465,6 +469,7 @@
           <span id="activeClassBadge" class="class-badge"></span>
         </div>
         <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+          <button id="backToAdminDashBtn" class="back-dash-btn hidden" onclick="returnToAdminDashboard()">↩ അഡ്മിൻ ഡാഷ്‌ബോർഡിലേക്ക്</button>
           <button class="secondary-btn" onclick="refreshData()">പുതുക്കുക (Sync)</button>
           <button class="secondary-btn" onclick="logout()">ലോഗ് ഔട്ട്</button>
         </div>
@@ -667,7 +672,7 @@
 
     <!-- TAB 4: ADMIN & SRG കൺവീനർ REPORTS + CLASS SUMMARY + UNCALLED LIST + PDF -->
     <div id="reportsSection" class="card hidden">
-      <h3 style="margin-top:0; color:var(--blue-dark);">റിപ്പോർട്ട് വ്യൂ — ക്ലാസ്സ് സംഗ്രഹം, ഫോൺവിളി, ഫീഡ്ബാക്ക് &amp; വിളിക്കാത്തവർ</h3>
+      <h3 style="margin-top:0; color:var(--blue-dark);">അഡ്മിൻ ഡാഷ്‌ബോർഡ് &amp; റിപ്പോർട്ട് — ക്ലാസ്സ് സംഗ്രഹം, ഫോൺവിളി, ഫീഡ്ബാക്ക് &amp; വിളിക്കാത്തവർ</h3>
 
       <div class="grid-2">
         <div>
@@ -1333,6 +1338,22 @@
   let currentUncalledRows = [];
   let currentCallPercentage = "0.0%";
 
+  function isHmAdmin() {
+    return Boolean(currentUser && String(currentUser.role || "").trim().toLowerCase() === "admin");
+  }
+
+  function updateBackToAdminDashboardButton(activeTabName) {
+    const btn = document.getElementById("backToAdminDashBtn");
+    if (!btn) return;
+    const shouldShow = isHmAdmin() && activeTabName !== "reports";
+    btn.classList.toggle("hidden", !shouldShow);
+  }
+
+  function returnToAdminDashboard() {
+    switchTab("reports");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
   function sanitizeTelHref(rawPhone) {
     const cleaned = String(rawPhone || "").replace(/[^\d+]/g, "");
     if (!cleaned || cleaned.length < 6) return "";
@@ -1591,6 +1612,7 @@
 
   function logout() {
     currentUser = null;
+    updateBackToAdminDashboardButton("reports");
     document.getElementById("dashboardView").classList.add("hidden");
     document.getElementById("loginView").classList.remove("hidden");
     document.getElementById("usernameInput").value = "";
@@ -1709,6 +1731,9 @@
     const hSel = document.getElementById("historyClassSelect");
     if (hSel) hSel.value = activeClassCode;
     renderCurrentClassView();
+    if (isHmAdmin()) {
+      updateBackToAdminDashboardButton("attendance");
+    }
   }
 
   function onHistoryClassChange() {
@@ -1742,6 +1767,8 @@
     document.getElementById("tabHistory").classList.toggle("active", tabName === "history");
     document.getElementById("tabStudents").classList.toggle("active", tabName === "students");
     document.getElementById("tabReports").classList.toggle("active", tabName === "reports");
+
+    updateBackToAdminDashboardButton(tabName);
 
     if (tabName === "history") populateDatesAndRender();
     if (tabName === "reports") generateReport();
