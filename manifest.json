@@ -1,21 +1,25 @@
 {
-  "name": "ഫോൺ വിളി ഹാജർ - AMLPS Karippur Chirayil",
-  "short_name": "CPTA",
-  "start_url": "./",
+  "name": "AMLPS Karippur Chirayil - Phone Call Tracker",
+  "short_name": "CPTA Tracker",
+  "description": "വിദ്യാർത്ഥികളുടെ ഗൃഹസമ്പർക്ക ഫോൺവിളി ഹാജർ & ഫീഡ്ബാക്ക് സംവിധാനം",
+  "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#1d4ed8",
-  "theme_color": "#be185d",
+  "background_color": "#eff6ff",
+  "theme_color": "#1d4ed8",
+  "orientation": "portrait-primary",
   "icons": [
     {
       "src": "amlpskclogo.png",
       "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
     },
     {
       "src": "amlpskclogo.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
     }
   ]
 }
-
