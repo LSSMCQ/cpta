@@ -224,7 +224,7 @@
       -webkit-overflow-scrolling: touch;
     }
     table { width: 100%; border-collapse: collapse; margin-top: 12px; border-radius: 10px; overflow: hidden; min-width: 820px; }
-    table.compact-summary-table { min-width: 680px; margin-top: 8px; }
+    table.compact-summary-table { min-width: 740px; margin-top: 8px; }
     th, td {
       border: 1px solid #fbcfe8;
       padding: 9px;
@@ -580,6 +580,7 @@
                 <th id="sumColCalledHeader">വിളിച്ചവർ</th>
                 <th>ഫീഡ്ബാക്ക് ലഭിച്ചവർ</th>
                 <th id="sumColUncalledHeader">വിളിക്കാത്തവർ</th>
+                <th>വിളിച്ച ശതമാനം (%)</th>
               </tr>
             </thead>
             <tbody id="classSummaryBody"></tbody>
@@ -1196,6 +1197,7 @@
   let currentReportColumns = [];
   let currentReportTitle = "";
   let currentUncalledRows = [];
+  let currentCallPercentage = "0.0%";
 
   function isArabicTeacher() {
     return Boolean(currentUser && String(currentUser.role || "").trim().toLowerCase() === "arabic_teacher");
@@ -1245,11 +1247,6 @@
     return `${y}-${m}-${d} ${hh}:${mm}:${ss}`;
   }
 
-  // Time Slot rules:
-  // രാവിലെ: 05:00 - 11:59 (hour 5..11)
-  // ഉച്ച: 12:00 - 14:59 (hour 12..14)
-  // വൈകുന്നേരം: 15:00 - 17:59 (hour 15..17)
-  // രാത്രി: 18:00 - 04:59 (hour 18..23 or 0..4)
   function getTimePeriodLabel(timestampStr) {
     if (!timestampStr || timestampStr === "-") return "";
     const match = String(timestampStr).match(/(?:^|\s|T)(\d{1,2}):(\d{2})(?::(\d{2}))?/);
@@ -1274,6 +1271,12 @@
     const period = getTimePeriodLabel(timestampStr);
     const badge = period ? `<span class="period-badge">${period}</span>` : "";
     return `<span class="ts-text">${timestampStr}</span>${badge}`;
+  }
+
+  function formatPercentage(calledCount, totalActiveCount) {
+    if (!totalActiveCount || totalActiveCount <= 0) return "0.0%";
+    const pct = (calledCount / totalActiveCount) * 100;
+    return `${pct.toFixed(1)}%`;
   }
 
   function renderArabicAllotmentControls() {
@@ -1676,9 +1679,10 @@
       tbody.appendChild(tr);
     });
 
+    const pctText = formatPercentage(calledCount, activeStudents.length);
     const roleTag = isArabicTeacher() ? ` [Arabic: ${currentUser.username}]` : "";
     document.getElementById("dailyCountBox").textContent =
-      `${getClassLabel(activeClassCode)}${roleTag} | തീയതി: ${selectedDate} | വിളിച്ചവർ: ${calledCount} / ${activeStudents.length}`;
+      `${getClassLabel(activeClassCode)}${roleTag} | തീയതി: ${selectedDate} | വിളിച്ചവർ: ${calledCount} / ${activeStudents.length} (${pctText})`;
   }
 
   async function clearClassAttendanceForDate() {
@@ -1779,6 +1783,7 @@
     }
 
     const students = appData.students.filter(s => String(s.classCode).trim().toUpperCase() === targetCls);
+    const activeTotal = students.filter(s => !s.isTC).length;
     let calledCount = 0;
 
     tbody.innerHTML = students.map((stu, idx) => {
@@ -1813,8 +1818,9 @@
       `;
     }).join("");
 
+    const pctText = formatPercentage(calledCount, activeTotal);
     countBox.textContent =
-      `${getClassLabel(targetCls)} | തീയതി: ${selectedDate} | വിളിച്ചവർ: ${calledCount} | ആകെ ലിസ്റ്റ്: ${students.length}`;
+      `${getClassLabel(targetCls)} | തീയതി: ${selectedDate} | വിളിച്ചവർ: ${calledCount} / ${activeTotal} (${pctText})`;
   }
 
   async function saveStudentLog(studentId) {
@@ -2053,6 +2059,7 @@
       const calledCount = calledStudentIds.size;
       const feedbackCount = feedbackStudentIds.size;
       const uncalledCount = Math.max(0, activeCount - calledCount);
+      const pctStr = formatPercentage(calledCount, activeCount);
 
       totStudents += activeCount;
       totCalled += calledCount;
@@ -2066,9 +2073,13 @@
           <td><span class="active-badge">${calledCount}</span></td>
           <td><span class="arabic-badge">${feedbackCount}</span></td>
           <td><span class="${uncalledCount > 0 ? "not-active-badge" : "active-badge"}">${uncalledCount}</span></td>
+          <td><strong>${pctStr}</strong></td>
         </tr>
       `;
     }).join("");
+
+    const totalPctStr = formatPercentage(totCalled, totStudents);
+    currentCallPercentage = totalPctStr;
 
     const totalRowHtml = `
       <tr class="total-row">
@@ -2077,6 +2088,7 @@
         <td>${totCalled}</td>
         <td>${totFeedback}</td>
         <td>${totUncalled}</td>
+        <td>${totalPctStr}</td>
       </tr>
     `;
 
@@ -2110,6 +2122,12 @@
 
     renderClassWiseSummary(activeLogs, type, rDate, rMonth, classFilter);
 
+    const eligibleStudents = appData.students.filter(s => {
+      if (s.isTC) return false;
+      const sCls = String(s.classCode).trim().toUpperCase();
+      return classFilter === "ALL" || sCls === classFilter;
+    });
+
     if (type === "daily") {
       uncalledSection.classList.add("hidden");
       currentUncalledRows = [];
@@ -2119,6 +2137,14 @@
         String(l.date).slice(0, 10) === rDate &&
         (classFilter === "ALL" || String(l.classCode).trim().toUpperCase() === classFilter)
       );
+
+      const calledUniqueIds = new Set(
+        filtered
+          .filter(l => String(l.attended || "").toUpperCase() === "YES")
+          .map(l => String(l.studentId || ""))
+      );
+      const pctText = formatPercentage(calledUniqueIds.size, eligibleStudents.length);
+      currentCallPercentage = pctText;
 
       currentReportTitle = `Daily Call Report - ${rDate} (${classFilter === "ALL" ? "All Classes" : getClassLabel(classFilter)})`;
       currentReportColumns = ["Sl No", "Class", "Student Name", "Phone", "Called", "Timestamp & Slot", "Parent Feedback / Description", "Updated By"];
@@ -2140,7 +2166,8 @@
       });
 
       const calledOnlyCount = filtered.filter(l => String(l.attended || "").toUpperCase() === "YES").length;
-      summary.textContent = `തീയതി: ${rDate} | വിളിച്ചവർ: ${calledOnlyCount} | ആകെ എൻട്രികൾ: ${filtered.length}`;
+      summary.textContent =
+        `തീയതി: ${rDate} | വിളിച്ചവർ: ${calledOnlyCount} / ${eligibleStudents.length} (${pctText}) | ആകെ എൻട്രികൾ: ${filtered.length}`;
       thead.innerHTML = `<tr><th>ക്രമം</th><th>ക്ലാസ്സ്</th><th>കുട്ടിയുടെ പേര്</th><th>ഫോൺ</th><th>വിളിച്ചോ?</th><th>Timestamp &amp; സമയക്രമം</th><th>രക്ഷിതാക്കളുടെ ഫീഡ്ബാക്ക് / ഡിസ്ക്രിപ്ഷൻ</th><th>രേഖപ്പെടുത്തിയത്</th></tr>`;
       tbody.innerHTML = filtered.length
         ? filtered.map((l, i) => {
@@ -2211,13 +2238,10 @@
 
       const list = Object.values(mapByStudent);
       const totalCalls = list.reduce((acc, item) => acc + item.count, 0);
+      const pctText = formatPercentage(calledStudentIdsInMonth.size, eligibleStudents.length);
+      currentCallPercentage = pctText;
 
-      const uncalledStudents = appData.students.filter(s => {
-        if (s.isTC) return false;
-        const sCls = String(s.classCode).trim().toUpperCase();
-        if (classFilter !== "ALL" && sCls !== classFilter) return false;
-        return !calledStudentIdsInMonth.has(String(s.id));
-      });
+      const uncalledStudents = eligibleStudents.filter(s => !calledStudentIdsInMonth.has(String(s.id)));
 
       uncalledHeading.textContent =
         `${rMonth} മാസത്തിൽ ഒരു തവണ പോലും വിളിക്കാത്ത കുട്ടികളുടെ ലിസ്റ്റ് (${classFilter === "ALL" ? "എല്ലാ ക്ലാസ്സുകളും" : getClassLabel(classFilter)})`;
@@ -2256,7 +2280,7 @@
       ]);
 
       summary.textContent =
-        `മാസം: ${rMonth} | വിളിച്ച കുട്ടികൾ: ${calledStudentIdsInMonth.size} | ആകെ വിളികൾ: ${totalCalls} | ഒരു തവണ പോലും വിളിക്കാത്തവർ: ${uncalledStudents.length}`;
+        `മാസം: ${rMonth} | വിളിച്ച കുട്ടികൾ: ${calledStudentIdsInMonth.size} / ${eligibleStudents.length} (${pctText}) | ആകെ വിളികൾ: ${totalCalls} | വിളിക്കാത്തവർ: ${uncalledStudents.length}`;
       thead.innerHTML = `<tr><th>ക്രമം</th><th>ക്ലാസ്സ്</th><th>കുട്ടിയുടെ പേര്</th><th>ഫോൺ</th><th>വിളിച്ച തവണകൾ</th><th>Latest Timestamp &amp; സമയക്രമം</th><th>തീയതികളും സമയവും ഫീഡ്ബാക്കും</th></tr>`;
       tbody.innerHTML = list.length
         ? list.map((item, i) => `
@@ -2285,7 +2309,7 @@
     doc.setFontSize(15);
     doc.text("AMLPS KARIPPUR CHIRAYIL", 14, 15);
     doc.setFontSize(11);
-    doc.text(currentReportTitle, 14, 23);
+    doc.text(`${currentReportTitle} | Overall Called: ${currentCallPercentage}`, 14, 23);
 
     let nextY = 28;
     if (currentReportRows.length) {
@@ -2328,6 +2352,7 @@
         <th>${document.getElementById("sumColCalledHeader").textContent}</th>
         <th>ഫീഡ്ബാക്ക് ലഭിച്ചവർ</th>
         <th>${document.getElementById("sumColUncalledHeader").textContent}</th>
+        <th>വിളിച്ച ശതമാനം (%)</th>
       </tr>
     `;
 
@@ -2348,6 +2373,10 @@
       `
       : "";
 
+    const summaryLineText = document.getElementById("reportSummaryStrip").textContent;
+    const printedAtStr = formatTimestamp(new Date());
+    const absLogoUrl = new URL(SCHOOL_LOGO_URL, window.location.href).href;
+
     const printWin = window.open("", "_blank");
     printWin.document.write(`
       <!DOCTYPE html>
@@ -2356,30 +2385,107 @@
         <meta charset="UTF-8" />
         <title>${currentReportTitle}</title>
         <style>
-          body { font-family: "Noto Sans Malayalam", "Meera", "Rachana", sans-serif; padding: 24px; color: #111827; }
-          h2 { margin: 0 0 6px; color: #1d4ed8; }
-          p { margin: 0 0 16px; font-weight: 600; color: #be185d; }
-          h3 { color: #1e3a8a; margin: 16px 0 8px; }
+          @page { size: A4 portrait; margin: 14mm; }
+          body { font-family: "Noto Sans Malayalam", "Meera", "Rachana", sans-serif; padding: 8px; color: #111827; margin: 0; }
+          .print-header {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            border-bottom: 2.5px solid #1d4ed8;
+            padding-bottom: 10px;
+            margin-bottom: 12px;
+          }
+          .print-logo {
+            width: 64px;
+            height: 64px;
+            object-fit: cover;
+            border-radius: 50%;
+            border: 2px solid #ec4899;
+            background: #fff;
+            flex-shrink: 0;
+          }
+          .print-school-name { margin: 0; font-size: 18px; color: #1e3a8a; font-weight: 800; }
+          .print-sub { margin: 2px 0 0; font-size: 12.5px; color: #be185d; font-weight: 700; }
+          .print-meta { margin: 4px 0 0; font-size: 11px; color: #4b5563; }
+          .pct-banner {
+            background: #eff6ff;
+            border: 1.5px solid #93c5fd;
+            border-radius: 8px;
+            padding: 8px 12px;
+            margin-bottom: 14px;
+            font-size: 12.5px;
+            font-weight: 700;
+            color: #1e3a8a;
+          }
+          h3 { color: #1e3a8a; margin: 14px 0 6px; font-size: 14px; }
           table { width: 100%; border-collapse: collapse; margin-bottom: 14px; }
-          th, td { border: 1px solid #f472b6; padding: 8px; text-align: left; font-size: 13px; vertical-align: top; }
-          th { background: #fce7f3; color: #1e3a8a; }
-          tr.total-row td { background: #eff6ff; font-weight: 700; }
+          th, td { border: 1px solid #f472b6; padding: 6px 7px; text-align: left; font-size: 11.5px; vertical-align: top; }
+          th { background: #fce7f3; color: #1e3a8a; font-weight: 700; }
+          tr.total-row td { background: #eff6ff; font-weight: 800; color: #1e3a8a; }
+          .signature-section {
+            margin-top: 28px;
+            padding-top: 12px;
+            page-break-inside: avoid;
+          }
+          .signature-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+            margin-top: 28px;
+          }
+          .sig-box {
+            text-align: center;
+            font-size: 12px;
+            font-weight: 700;
+            color: #1f2937;
+          }
+          .sig-line {
+            border-top: 1.5px dashed #374151;
+            padding-top: 6px;
+            margin-top: 26px;
+          }
         </style>
       </head>
       <body>
-        <h2>A.M.L.P SCHOOL KARIPPUR CHIRAYIL</h2>
-        <p>${currentReportTitle}</p>
+        <div class="print-header">
+          <img class="print-logo" src="${absLogoUrl}" alt="School Logo" onerror="this.style.display='none'" />
+          <div>
+            <h2 class="print-school-name">A.M.L.P SCHOOL KARIPPUR CHIRAYIL</h2>
+            <div class="print-sub">${currentReportTitle}</div>
+            <div class="print-meta">ആകെ വിളിച്ച ശതമാനം: <strong>${currentCallPercentage}</strong> &nbsp;|&nbsp; തയ്യാറാക്കിയ സമയം: ${printedAtStr}</div>
+          </div>
+        </div>
+
+        <div class="pct-banner">${summaryLineText}</div>
+
         <h3>${document.getElementById("classSummaryTitle").textContent}</h3>
         <table>
           <thead>${summaryHeadersHtml}</thead>
           <tbody>${summaryTableHtml}</tbody>
         </table>
+
         <h3>വിളിച്ചവരുടെ വിശദാംശങ്ങൾ</h3>
         <table>
           <thead><tr>${headersHtml}</tr></thead>
           <tbody>${rowsHtml}</tbody>
         </table>
+
         ${uncalledHtmlBlock}
+
+        <div class="signature-section">
+          <div class="signature-grid">
+            <div class="sig-box">
+              <div class="sig-line">ക്ലാസ്സ് ടീച്ചർ<br/><span style="font-weight:500; font-size:11px; color:#4b5563;">ഒപ്പ് &amp; തീയതി</span></div>
+            </div>
+            <div class="sig-box">
+              <div class="sig-line">മോണിറ്റർ<br/><span style="font-weight:500; font-size:11px; color:#4b5563;">ഒപ്പ് &amp; തീയതി</span></div>
+            </div>
+            <div class="sig-box">
+              <div class="sig-line">ഹെഡ്മാസ്റ്റർ / അഡ്മിൻ<br/><span style="font-weight:500; font-size:11px; color:#4b5563;">ഒപ്പ് &amp; സീൽ</span></div>
+            </div>
+          </div>
+        </div>
+
         <script>
           window.onload = function() {
             window.print();
