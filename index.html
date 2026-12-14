@@ -188,16 +188,6 @@
       color: #fff;
       border-color: transparent;
     }
-    .filter-pill.week-pill {
-      border-color: #1d4ed8;
-      color: #1e3a8a;
-      font-weight: 700;
-    }
-    .filter-pill.week-pill.active {
-      background: linear-gradient(90deg, #1d4ed8, #15803d);
-      color: #ffffff;
-      border-color: transparent;
-    }
     .search-box-wrap {
       flex: 1 1 250px;
       max-width: 360px;
@@ -612,7 +602,6 @@
           <button type="button" class="filter-pill active" data-filter="ALL" onclick="setHistoryFilter('ALL')">എല്ലാവരും</button>
           <button type="button" class="filter-pill" data-filter="UNCALLED" onclick="setHistoryFilter('UNCALLED')">വിളിക്കാത്തവർ മാത്രം</button>
           <button type="button" class="filter-pill" data-filter="CALLED" onclick="setHistoryFilter('CALLED')">വിളിച്ചവർ മാത്രം</button>
-          <button type="button" class="filter-pill week-pill" data-filter="LAST_7_DAYS_CALLED" onclick="setHistoryFilter('LAST_7_DAYS_CALLED')">കഴിഞ്ഞ ഒരാഴ്ച വിളിച്ചവർ</button>
           <button type="button" class="filter-pill" data-filter="FEEDBACK" onclick="setHistoryFilter('FEEDBACK')">ഫീഡ്ബാക്ക് ഉള്ളവർ മാത്രം</button>
         </div>
         <div class="search-box-wrap">
@@ -1446,10 +1435,6 @@
     document.querySelectorAll("#historyFilterGroup .filter-pill").forEach(btn => {
       btn.classList.toggle("active", btn.getAttribute("data-filter") === filterKey);
     });
-    const dateSelectEl = document.getElementById("historyDateSelect");
-    if (dateSelectEl) {
-      dateSelectEl.disabled = (filterKey === "LAST_7_DAYS_CALLED");
-    }
     renderHistoryTable();
   }
 
@@ -1492,14 +1477,21 @@
     return `${y}-${m}-${d}`;
   }
 
-  function getLast7DaysCutoffStr() {
+  function getCutoffDateStr(daysCount) {
     const dt = new Date();
     dt.setHours(0, 0, 0, 0);
-    dt.setDate(dt.getDate() - 6);
+    dt.setDate(dt.getDate() - Math.max(0, daysCount - 1));
     const y = dt.getFullYear();
     const m = String(dt.getMonth() + 1).padStart(2, "0");
     const d = String(dt.getDate()).padStart(2, "0");
     return `${y}-${m}-${d}`;
+  }
+
+  function parsePeriodDaysFromValue(val) {
+    if (val === "LAST_7_DAYS") return 7;
+    if (val === "LAST_10_DAYS") return 10;
+    if (val === "LAST_30_DAYS") return 30;
+    return 0;
   }
 
   function currentMonthStr() {
@@ -2079,10 +2071,18 @@
     const dates = Array.from(datesSet).sort().reverse();
     const selectEl = document.getElementById("historyDateSelect");
     const searchQuery = document.getElementById("historySearchInput")?.value || "";
+    const prevSelected = selectEl.value;
+
+    const rangeOptionsHtml = `
+      <option value="LAST_7_DAYS">Last 7 Days (കഴിഞ്ഞ 7 ദിവസം വിളിച്ചവർ)</option>
+      <option value="LAST_10_DAYS">Last 10 Days (കഴിഞ്ഞ 10 ദിവസം വിളിച്ചവർ)</option>
+      <option value="LAST_30_DAYS">Last 30 Days (കഴിഞ്ഞ 30 ദിവസം വിളിച്ചവർ)</option>
+    `;
 
     if (!dates.length) {
-      selectEl.innerHTML = `<option value="">രേഖകൾ ലഭ്യമല്ല</option>`;
-      if (currentHistoryFilter === "LAST_7_DAYS_CALLED") {
+      selectEl.innerHTML = rangeOptionsHtml + `<option value="">രേഖകൾ ലഭ്യമല്ല</option>`;
+      if (["LAST_7_DAYS", "LAST_10_DAYS", "LAST_30_DAYS"].includes(prevSelected)) {
+        selectEl.value = prevSelected;
         renderHistoryTable();
         return;
       }
@@ -2124,20 +2124,21 @@
       return;
     }
 
-    const prevSelected = selectEl.value;
-    selectEl.innerHTML = dates.map(d => `<option value="${d}">${d}</option>`).join("");
-    if (dates.includes(prevSelected)) {
+    selectEl.innerHTML = rangeOptionsHtml + dates.map(d => `<option value="${d}">${d}</option>`).join("");
+    if (prevSelected && Array.from(selectEl.options).some(opt => opt.value === prevSelected)) {
       selectEl.value = prevSelected;
+    } else {
+      selectEl.value = dates[0];
     }
     renderHistoryTable();
   }
 
-  function renderLast7DaysCalledView(targetCls, searchQuery) {
+  function renderPeriodCalledView(targetCls, daysCount, searchQuery) {
     const tbody = document.getElementById("historyBody");
     const countBox = document.getElementById("historyCountBox");
     const headRow = document.getElementById("historyTableHeadRow");
 
-    const cutoffDate = getLast7DaysCutoffStr();
+    const cutoffDate = getCutoffDateStr(daysCount);
     const today = todayStr();
 
     headRow.innerHTML = `
@@ -2147,21 +2148,21 @@
       <th style="width:110px;">വിളിച്ച തവണകൾ</th>
       <th style="width:120px;">രേഖപ്പെടുത്തിയത്</th>
       <th style="width:215px;">അവസാന Timestamp &amp; സമയക്രമം</th>
-      <th>കഴിഞ്ഞ ഒരാഴ്ചത്തെ തീയതികളും വിവരങ്ങളും</th>
+      <th>കഴിഞ്ഞ ${daysCount} ദിവസത്തെ തീയതികളും വിവരങ്ങളും</th>
     `;
 
     const students = appData.students.filter(
       s => String(s.classCode).trim().toUpperCase() === targetCls && !s.isTC
     );
 
-    const weekLogs = appData.logs.filter(l => {
+    const periodLogs = appData.logs.filter(l => {
       const lCls = String(l.classCode || "").trim().toUpperCase();
       const dStr = String(l.date || "").slice(0, 10);
       return lCls === targetCls && dStr >= cutoffDate && dStr <= today && String(l.attended || "").toUpperCase() === "YES";
     });
 
     const groupedByStudent = {};
-    weekLogs.forEach(l => {
+    periodLogs.forEach(l => {
       const sid = String(l.studentId || "");
       if (!sid) return;
       if (!groupedByStudent[sid]) {
@@ -2218,18 +2219,20 @@
             <td>${item.notesText}</td>
           </tr>
         `).join("")
-      : `<tr><td colspan="7" style="text-align:center; color:#6b7280; font-weight:600;">കഴിഞ്ഞ ഒരാഴ്ച (${cutoffDate} മുതൽ ${today} വരെ) ഈ ക്ലാസ്സിൽ വിളിച്ച രേഖകൾ ലഭ്യമല്ല.</td></tr>`;
+      : `<tr><td colspan="7" style="text-align:center; color:#6b7280; font-weight:600;">കഴിഞ്ഞ ${daysCount} ദിവസം (${cutoffDate} മുതൽ ${today} വരെ) ഈ ക്ലാസ്സിൽ വിളിച്ച രേഖകൾ ലഭ്യമല്ല.</td></tr>`;
 
     countBox.textContent =
-      `${getClassLabel(targetCls)} | കഴിഞ്ഞ ഒരാഴ്ച (${cutoffDate} – ${today}) വിളിച്ച കുട്ടികൾ: ${calledRows.length} / ${students.length}`;
+      `${getClassLabel(targetCls)} | Last ${daysCount} Days (${cutoffDate} – ${today}) വിളിച്ച കുട്ടികൾ: ${calledRows.length} / ${students.length}`;
   }
 
   function renderHistoryTable() {
     const targetCls = getHistoryTargetClassCode();
     const searchQuery = document.getElementById("historySearchInput")?.value || "";
+    const selectedVal = document.getElementById("historyDateSelect").value;
+    const periodDays = parsePeriodDaysFromValue(selectedVal);
 
-    if (currentHistoryFilter === "LAST_7_DAYS_CALLED") {
-      renderLast7DaysCalledView(targetCls, searchQuery);
+    if (periodDays > 0) {
+      renderPeriodCalledView(targetCls, periodDays, searchQuery);
       return;
     }
 
@@ -2244,7 +2247,7 @@
       <th>രക്ഷിതാക്കൾ സൂചിപ്പിച്ച പ്രധാന കാര്യങ്ങൾ / ഡിസ്ക്രിപ്ഷൻ</th>
     `;
 
-    const selectedDate = document.getElementById("historyDateSelect").value;
+    const selectedDate = selectedVal;
     const tbody = document.getElementById("historyBody");
     const countBox = document.getElementById("historyCountBox");
 
