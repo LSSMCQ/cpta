@@ -1929,8 +1929,7 @@
       });
 
       const calledOnlyCount = filtered.filter(l => String(l.attended || "").toUpperCase() === "YES").length;
-      const arabicCallsCount = filtered.filter(l => ["frc", "whc"].includes(String(l.updatedBy || "").toLowerCase())).length;
-      summary.textContent = `തീയതി: ${rDate} | വിളിച്ചവർ: ${calledOnlyCount} | ആകെ എൻട്രികൾ: ${filtered.length} (അറബിക് ടീച്ചർ: ${arabicCallsCount})`;
+      summary.textContent = `തീയതി: ${rDate} | വിളിച്ചവർ: ${calledOnlyCount} | ആകെ എൻട്രികൾ: ${filtered.length}`;
       thead.innerHTML = `<tr><th>ക്രമം</th><th>ക്ലാസ്സ്</th><th>കുട്ടിയുടെ പേര്</th><th>ഫോൺ</th><th>വിളിച്ചോ?</th><th>Timestamp</th><th>രക്ഷിതാക്കളുടെ ഫീഡ്ബാക്ക് / ഡിസ്ക്രിപ്ഷൻ</th><th>രേഖപ്പെടുത്തിയത്</th></tr>`;
       tbody.innerHTML = currentReportRows.length
         ? currentReportRows.map(r => {
