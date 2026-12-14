@@ -224,6 +224,7 @@
       -webkit-overflow-scrolling: touch;
     }
     table { width: 100%; border-collapse: collapse; margin-top: 12px; border-radius: 10px; overflow: hidden; min-width: 820px; }
+    table.compact-summary-table { min-width: 680px; margin-top: 8px; }
     th, td {
       border: 1px solid #fbcfe8;
       padding: 9px;
@@ -238,6 +239,11 @@
     }
     tr:nth-child(even) td { background: #fffafd; }
     tr.not-active-row td { background: #fef2f2; opacity: 0.9; }
+    tr.total-row td {
+      background: linear-gradient(90deg, #dbeafe, #fce7f3) !important;
+      font-weight: 800;
+      color: var(--blue-dark);
+    }
     .not-active-badge {
       display: inline-block;
       background: #fee2e2;
@@ -300,6 +306,20 @@
       margin: 12px 0;
       font-weight: 700;
       color: var(--blue-dark);
+    }
+    .summary-card-box {
+      margin: 14px 0 18px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: #fffafd;
+      border: 1.5px solid #f472b6;
+    }
+    .uncalled-box {
+      margin-top: 22px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: #fef2f2;
+      border: 1.5px solid #fca5a5;
     }
     @media (max-width: 600px) {
       .card { padding: 16px; border-radius: 14px; }
@@ -508,9 +528,9 @@
       </div>
     </div>
 
-    <!-- TAB 4: ADMIN & MONITOR REPORTS + LIVE TEACHER / ARABIC TICKS / FEEDBACK + TIMESTAMP -->
+    <!-- TAB 4: ADMIN & MONITOR REPORTS + CLASS SUMMARY + UNCALLED LIST + PDF -->
     <div id="reportsSection" class="card hidden">
-      <h3 style="margin-top:0; color:var(--blue-dark);">റിപ്പോർട്ട് വ്യൂ — ഓരോ ക്ലാസ്സിലെയും ഫോൺവിളി, ഫീഡ്ബാക്ക് &amp; Timestamp</h3>
+      <h3 style="margin-top:0; color:var(--blue-dark);">റിപ്പോർട്ട് വ്യൂ — ക്ലാസ്സ് സംഗ്രഹം, ഫോൺവിളി, ഫീഡ്ബാക്ക് &amp; വിളിക്കാത്തവർ</h3>
 
       <div class="grid-2">
         <div>
@@ -534,6 +554,28 @@
         </div>
       </div>
 
+      <!-- CLASS-WISE SUMMARY TABLE (1A - 5C) -->
+      <div id="classSummarySection" class="summary-card-box">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <h4 id="classSummaryTitle" style="margin:0; color:var(--blue-dark);">ക്ലാസ്സ് തിരിച്ചുള്ള സംഗ്രഹം (1A - 5C)</h4>
+          <span style="font-size:0.82rem; color:#6b7280; font-weight:600;">Active കുട്ടികളുടെ കണക്ക് അടിസ്ഥാനമാക്കി</span>
+        </div>
+        <div class="table-wrap">
+          <table class="compact-summary-table">
+            <thead>
+              <tr>
+                <th>ക്ലാസ്സ്</th>
+                <th>Active കുട്ടികൾ</th>
+                <th id="sumColCalledHeader">വിളിച്ചവർ</th>
+                <th>ഫീഡ്ബാക്ക് ലഭിച്ചവർ</th>
+                <th id="sumColUncalledHeader">വിളിക്കാത്തവർ</th>
+              </tr>
+            </thead>
+            <tbody id="classSummaryBody"></tbody>
+          </table>
+        </div>
+      </div>
+
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-top:8px;">
         <div id="reportSummaryStrip" class="summary-strip"></div>
         <div style="display:flex; gap:10px; flex-wrap:wrap;">
@@ -543,11 +585,34 @@
         </div>
       </div>
 
+      <h4 id="mainReportSectionHeading" style="margin:14px 0 4px; color:var(--blue-dark);">വിളിച്ചവരുടെ വിശദാംശങ്ങൾ</h4>
       <div class="table-wrap">
         <table>
           <thead id="reportTableHead"></thead>
           <tbody id="reportTableBody"></tbody>
         </table>
+      </div>
+
+      <!-- MONTHLY UNCALLED STUDENTS LIST (NOT CALLED EVEN ONCE IN THE SELECTED MONTH) -->
+      <div id="monthlyUncalledSection" class="uncalled-box hidden">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <h4 id="uncalledHeading" style="margin:0; color:var(--red-dark);">ഈ മാസം ഒരു തവണ പോലും വിളിക്കാത്ത കുട്ടികളുടെ ലിസ്റ്റ്</h4>
+          <span id="uncalledCountBadge" class="not-active-badge">0 കുട്ടികൾ</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:55px;">ക്രമം</th>
+                <th>ക്ലാസ്സ്</th>
+                <th>കുട്ടിയുടെ പേര്</th>
+                <th>ഫോൺ നമ്പർ</th>
+                <th>നില</th>
+              </tr>
+            </thead>
+            <tbody id="uncalledTableBody"></tbody>
+          </table>
+        </div>
       </div>
     </div>
   </div>
@@ -1119,6 +1184,7 @@
   let currentReportRows = [];
   let currentReportColumns = [];
   let currentReportTitle = "";
+  let currentUncalledRows = [];
 
   function isArabicTeacher() {
     return Boolean(currentUser && String(currentUser.role || "").trim().toLowerCase() === "arabic_teacher");
@@ -1886,6 +1952,92 @@
     return fallbackPhone || "-";
   }
 
+  function renderClassWiseSummary(activeLogs, mode, rDate, rMonth, classFilter) {
+    const summaryTitle = document.getElementById("classSummaryTitle");
+    const colCalledHeader = document.getElementById("sumColCalledHeader");
+    const colUncalledHeader = document.getElementById("sumColUncalledHeader");
+    const summaryBody = document.getElementById("classSummaryBody");
+
+    const targetClasses = classFilter === "ALL"
+      ? CLASS_LIST
+      : CLASS_LIST.filter(c => c.code === classFilter);
+
+    if (mode === "daily") {
+      summaryTitle.textContent = `ക്ലാസ്സ് തിരിച്ചുള്ള സംഗ്രഹം — തീയതി: ${rDate}`;
+      colCalledHeader.textContent = "വിളിച്ചവർ";
+      colUncalledHeader.textContent = "വിളിക്കാത്തവർ";
+    } else {
+      summaryTitle.textContent = `ക്ലാസ്സ് തിരിച്ചുള്ള സംഗ്രഹം — മാസം: ${rMonth}`;
+      colCalledHeader.textContent = "വിളിച്ചവർ (കുട്ടികൾ)";
+      colUncalledHeader.textContent = "ഒരു തവണ പോലും വിളിക്കാത്തവർ";
+    }
+
+    let totStudents = 0;
+    let totCalled = 0;
+    let totFeedback = 0;
+    let totUncalled = 0;
+
+    const rowsHtml = targetClasses.map(cls => {
+      const clsStudents = appData.students.filter(
+        s => String(s.classCode).trim().toUpperCase() === cls.code && !s.isTC
+      );
+      const studentIdsSet = new Set(clsStudents.map(s => String(s.id)));
+
+      const periodLogs = activeLogs.filter(l => {
+        const lCls = String(l.classCode || "").trim().toUpperCase();
+        const dStr = String(l.date || "").slice(0, 10);
+        const matchPeriod = mode === "daily" ? (dStr === rDate) : (dStr.slice(0, 7) === rMonth);
+        return lCls === cls.code && matchPeriod;
+      });
+
+      const calledStudentIds = new Set();
+      const feedbackStudentIds = new Set();
+
+      periodLogs.forEach(l => {
+        const sid = String(l.studentId || "");
+        if (!studentIdsSet.has(sid)) return;
+        if (String(l.attended || "").toUpperCase() === "YES") {
+          calledStudentIds.add(sid);
+        }
+        if (String(l.description || "").trim() !== "") {
+          feedbackStudentIds.add(sid);
+        }
+      });
+
+      const activeCount = clsStudents.length;
+      const calledCount = calledStudentIds.size;
+      const feedbackCount = feedbackStudentIds.size;
+      const uncalledCount = Math.max(0, activeCount - calledCount);
+
+      totStudents += activeCount;
+      totCalled += calledCount;
+      totFeedback += feedbackCount;
+      totUncalled += uncalledCount;
+
+      return `
+        <tr>
+          <td><strong>${cls.label}</strong></td>
+          <td>${activeCount}</td>
+          <td><span class="active-badge">${calledCount}</span></td>
+          <td><span class="arabic-badge">${feedbackCount}</span></td>
+          <td><span class="${uncalledCount > 0 ? "not-active-badge" : "active-badge"}">${uncalledCount}</span></td>
+        </tr>
+      `;
+    }).join("");
+
+    const totalRowHtml = `
+      <tr class="total-row">
+        <td>ആകെ (Total)</td>
+        <td>${totStudents}</td>
+        <td>${totCalled}</td>
+        <td>${totFeedback}</td>
+        <td>${totUncalled}</td>
+      </tr>
+    `;
+
+    summaryBody.innerHTML = rowsHtml + totalRowHtml;
+  }
+
   function generateReport() {
     const type = document.getElementById("reportType").value;
     const classFilter = document.getElementById("reportClassFilter").value;
@@ -1895,6 +2047,11 @@
     const thead = document.getElementById("reportTableHead");
     const tbody = document.getElementById("reportTableBody");
     const summary = document.getElementById("reportSummaryStrip");
+    const mainHeading = document.getElementById("mainReportSectionHeading");
+    const uncalledSection = document.getElementById("monthlyUncalledSection");
+    const uncalledBody = document.getElementById("uncalledTableBody");
+    const uncalledHeading = document.getElementById("uncalledHeading");
+    const uncalledBadge = document.getElementById("uncalledCountBadge");
 
     const activeLogs = appData.logs.filter(l => {
       const notActive = Boolean(l.isTC) || String(l.status || "").toLowerCase() === "not active" || isStudentNotActiveById(l.studentId);
@@ -1903,8 +2060,16 @@
       return !notActive && (isCalled || hasFeedback);
     });
 
+    const rDate = document.getElementById("reportDate").value || todayStr();
+    const rMonth = document.getElementById("reportMonth").value || currentMonthStr();
+
+    renderClassWiseSummary(activeLogs, type, rDate, rMonth, classFilter);
+
     if (type === "daily") {
-      const rDate = document.getElementById("reportDate").value || todayStr();
+      uncalledSection.classList.add("hidden");
+      currentUncalledRows = [];
+      mainHeading.textContent = "ദിവസത്തെ ഫോൺവിളി & ഫീഡ്ബാക്ക് ലിസ്റ്റ്";
+
       const filtered = activeLogs.filter(l =>
         String(l.date).slice(0, 10) === rDate &&
         (classFilter === "ALL" || String(l.classCode).trim().toUpperCase() === classFilter)
@@ -1953,17 +2118,26 @@
           }).join("")
         : `<tr><td colspan="8" style="text-align:center; color:#6b7280;">ഈ തീയതിയിൽ വിളിച്ചു സേവ് ചെയ്ത വിവരങ്ങൾ ലഭ്യമല്ല.</td></tr>`;
     } else {
-      const rMonth = document.getElementById("reportMonth").value || currentMonthStr();
+      uncalledSection.classList.remove("hidden");
+      mainHeading.textContent = "മാസത്തെ റിപ്പോർട്ട് — വിളിച്ച കുട്ടികളുടെ ലിസ്റ്റ് (വിളിച്ച തവണകൾ ഉൾപ്പെടെ)";
+
       const monthLogs = activeLogs.filter(l =>
         String(l.date).slice(0, 7) === rMonth &&
         (classFilter === "ALL" || String(l.classCode).trim().toUpperCase() === classFilter)
       );
 
       const mapByStudent = {};
+      const calledStudentIdsInMonth = new Set();
+
       monthLogs.forEach(l => {
-        const key = `${String(l.studentId)}_${String(l.updatedBy || "cls").toLowerCase()}`;
-        const phoneVal = getLatestPhoneForStudent(l.studentId, l.phone);
+        const sid = String(l.studentId || "");
         const isCalled = String(l.attended || "").toUpperCase() === "YES";
+        if (isCalled && sid) {
+          calledStudentIdsInMonth.add(sid);
+        }
+
+        const key = `${sid}_${String(l.updatedBy || "cls").toLowerCase()}`;
+        const phoneVal = getLatestPhoneForStudent(l.studentId, l.phone);
         if (!mapByStudent[key]) {
           mapByStudent[key] = {
             classLabel: String(l.classLabel || l.classCode),
@@ -1988,6 +2162,38 @@
       const list = Object.values(mapByStudent);
       const totalCalls = list.reduce((acc, item) => acc + item.count, 0);
 
+      // Students in selected class filter who are Active and NOT called even once in the selected month
+      const uncalledStudents = appData.students.filter(s => {
+        if (s.isTC) return false;
+        const sCls = String(s.classCode).trim().toUpperCase();
+        if (classFilter !== "ALL" && sCls !== classFilter) return false;
+        return !calledStudentIdsInMonth.has(String(s.id));
+      });
+
+      uncalledHeading.textContent =
+        `${rMonth} മാസത്തിൽ ഒരു തവണ പോലും വിളിക്കാത്ത കുട്ടികളുടെ ലിസ്റ്റ് (${classFilter === "ALL" ? "എല്ലാ ക്ലാസ്സുകളും" : getClassLabel(classFilter)})`;
+      uncalledBadge.textContent = `${uncalledStudents.length} കുട്ടികൾ`;
+
+      currentUncalledRows = uncalledStudents.map((s, idx) => [
+        String(idx + 1),
+        getClassLabel(s.classCode),
+        String(s.name),
+        String(s.phone || "-"),
+        "Not Called"
+      ]);
+
+      uncalledBody.innerHTML = currentUncalledRows.length
+        ? currentUncalledRows.map(r => `
+            <tr class="not-active-row">
+              <td>${r[0]}</td>
+              <td><strong>${r[1]}</strong></td>
+              <td><strong>${r[2]}</strong></td>
+              <td><strong>${r[3]}</strong></td>
+              <td><span class="not-active-badge">വിളിച്ചിട്ടില്ല</span></td>
+            </tr>
+          `).join("")
+        : `<tr><td colspan="5" style="text-align:center; color:#15803d; font-weight:700;">ഈ മാസം തിരഞ്ഞെടുത്ത ക്ലാസ്സിലെ എല്ലാ കുട്ടികളെയും വിളിച്ചിട്ടുണ്ട് ✓</td></tr>`;
+
       currentReportTitle = `Monthly Cumulative Call Report - ${rMonth} (${classFilter === "ALL" ? "All Classes" : getClassLabel(classFilter)})`;
       currentReportColumns = ["Sl No", "Class", "Student Name", "Phone", "Times Called", "Latest Timestamp", "Dates, Timestamps & Feedback"];
       currentReportRows = list.map((item, i) => [
@@ -2000,7 +2206,8 @@
         item.details.join(" | ")
       ]);
 
-      summary.textContent = `മാസം: ${rMonth} | എൻട്രികൾ: ${list.length} | ആകെ വിളികൾ: ${totalCalls}`;
+      summary.textContent =
+        `മാസം: ${rMonth} | വിളിച്ച കുട്ടികൾ: ${calledStudentIdsInMonth.size} | ആകെ വിളികൾ: ${totalCalls} | ഒരു തവണ പോലും വിളിക്കാത്തവർ: ${uncalledStudents.length}`;
       thead.innerHTML = `<tr><th>ക്രമം</th><th>ക്ലാസ്സ്</th><th>കുട്ടിയുടെ പേര്</th><th>ഫോൺ</th><th>വിളിച്ച തവണകൾ</th><th>Latest Timestamp</th><th>തീയതികളും സമയവും ഫീഡ്ബാക്കും</th></tr>`;
       tbody.innerHTML = currentReportRows.length
         ? currentReportRows.map(r => `
@@ -2011,7 +2218,7 @@
   }
 
   function downloadReportPDF() {
-    if (!currentReportRows.length) {
+    if (!currentReportRows.length && !currentUncalledRows.length) {
       alert("PDF ആയി ഡൗൺലോഡ് ചെയ്യാൻ റിപ്പോർട്ടിൽ വിവരങ്ങൾ ഇല്ല.");
       return;
     }
@@ -2023,29 +2230,68 @@
     doc.setFontSize(11);
     doc.text(currentReportTitle, 14, 23);
 
-    doc.autoTable({
-      startY: 28,
-      head: [currentReportColumns],
-      body: currentReportRows,
-      styles: { fontSize: 8.5, cellPadding: 3 },
-      headStyles: { fillColor: [236, 72, 153] }
-    });
+    let nextY = 28;
+    if (currentReportRows.length) {
+      doc.autoTable({
+        startY: nextY,
+        head: [currentReportColumns],
+        body: currentReportRows,
+        styles: { fontSize: 8.5, cellPadding: 3 },
+        headStyles: { fillColor: [236, 72, 153] }
+      });
+      nextY = doc.lastAutoTable.finalY + 10;
+    }
+
+    if (currentUncalledRows.length) {
+      doc.setFontSize(11);
+      doc.text("Not Called Even Once (Monthly List):", 14, nextY);
+      doc.autoTable({
+        startY: nextY + 4,
+        head: [["Sl No", "Class", "Student Name", "Phone", "Status"]],
+        body: currentUncalledRows,
+        styles: { fontSize: 8.5, cellPadding: 3 },
+        headStyles: { fillColor: [220, 38, 38] }
+      });
+    }
 
     doc.save("AMLPS_Karippur_Chirayil_Call_Report.pdf");
   }
 
   function printReportAsPDF() {
-    if (!currentReportRows.length) {
+    if (!currentReportRows.length && !currentUncalledRows.length) {
       alert("പ്രിന്റ് ചെയ്യാൻ റിപ്പോർട്ടിൽ വിവരങ്ങൾ ഇല്ല.");
       return;
     }
 
-    const printWin = window.open("", "_blank");
+    const summaryTableHtml = document.getElementById("classSummaryBody").innerHTML;
+    const summaryHeadersHtml = `
+      <tr>
+        <th>ക്ലാസ്സ്</th>
+        <th>Active കുട്ടികൾ</th>
+        <th>${document.getElementById("sumColCalledHeader").textContent}</th>
+        <th>ഫീഡ്ബാക്ക് ലഭിച്ചവർ</th>
+        <th>${document.getElementById("sumColUncalledHeader").textContent}</th>
+      </tr>
+    `;
+
     const headersHtml = currentReportColumns.map(h => `<th>${h}</th>`).join("");
     const rowsHtml = currentReportRows.map(row =>
       `<tr>${row.map(cell => `<td>${cell}</td>`).join("")}</tr>`
     ).join("");
 
+    const uncalledHtmlBlock = currentUncalledRows.length
+      ? `
+        <h3 style="margin-top:22px; color:#991b1b;">${document.getElementById("uncalledHeading").textContent}</h3>
+        <table>
+          <thead><tr><th>ക്രമം</th><th>ക്ലാസ്സ്</th><th>കുട്ടിയുടെ പേര്</th><th>ഫോൺ നമ്പർ</th><th>നില</th></tr></thead>
+          <tbody>
+            ${currentUncalledRows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join("")}</tr>`).join("")}
+          </tbody>
+        </table>
+      `
+      : "";
+
+    const printWin = window.open("", "_blank");
     printWin.document.write(`
       <!DOCTYPE html>
       <html lang="ml">
@@ -2056,21 +2302,27 @@
           body { font-family: "Noto Sans Malayalam", "Meera", "Rachana", sans-serif; padding: 24px; color: #111827; }
           h2 { margin: 0 0 6px; color: #1d4ed8; }
           p { margin: 0 0 16px; font-weight: 600; color: #be185d; }
-          table { width: 100%; border-collapse: collapse; }
+          h3 { color: #1e3a8a; margin: 16px 0 8px; }
+          table { width: 100%; border-collapse: collapse; margin-bottom: 14px; }
           th, td { border: 1px solid #f472b6; padding: 8px; text-align: left; font-size: 13px; vertical-align: top; }
           th { background: #fce7f3; color: #1e3a8a; }
-          @media print {
-            button { display: none; }
-          }
+          tr.total-row td { background: #eff6ff; font-weight: 700; }
         </style>
       </head>
       <body>
         <h2>A.M.L.P SCHOOL KARIPPUR CHIRAYIL</h2>
         <p>${currentReportTitle}</p>
+        <h3>${document.getElementById("classSummaryTitle").textContent}</h3>
+        <table>
+          <thead>${summaryHeadersHtml}</thead>
+          <tbody>${summaryTableHtml}</tbody>
+        </table>
+        <h3>വിളിച്ചവരുടെ വിശദാംശങ്ങൾ</h3>
         <table>
           <thead><tr>${headersHtml}</tr></thead>
           <tbody>${rowsHtml}</tbody>
         </table>
+        ${uncalledHtmlBlock}
         <script>
           window.onload = function() {
             window.print();
