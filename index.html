@@ -381,7 +381,7 @@
         </div>
       </div>
 
-      <!-- ARABIC TEACHER CLASS ALLOTMENT BOX (MONITOR LOGIN ONLY) -->
+      <!-- ARABIC TEACHER CLASS ALLOTMENT BOX (SRG കൺവീനർ LOGIN ONLY) -->
       <div id="arabicAllotBox" class="allot-box hidden">
         <div style="font-weight:700; color:var(--blue-dark); font-size:0.98rem;">
           അറബിക് ടീച്ചർ ക്ലാസ്സ് അലോട്ട്‌മെന്റ് (frc &amp; whc — ഒന്നിലധികം ക്ലാസ്സുകൾ തിരഞ്ഞെടുക്കാം)
@@ -401,7 +401,7 @@
         <div id="allotStatus" class="status-msg"></div>
       </div>
 
-      <!-- CLASS SELECTOR FOR MONITOR / ADMIN / ARABIC TEACHER -->
+      <!-- CLASS SELECTOR FOR SRG കൺവീനർ / ADMIN / ARABIC TEACHER -->
       <div id="classSwitcherBox" class="hidden" style="margin-bottom:14px;">
         <label for="classSelect" id="classSelectLabel">ക്ലാസ്സ് തിരഞ്ഞെടുക്കുക:</label>
         <select id="classSelect" onchange="onClassSwitch()" style="max-width:320px;"></select>
@@ -539,7 +539,7 @@
       </div>
     </div>
 
-    <!-- TAB 4: ADMIN & MONITOR REPORTS + CLASS SUMMARY + UNCALLED LIST + PDF -->
+    <!-- TAB 4: ADMIN & SRG കൺവീനർ REPORTS + CLASS SUMMARY + UNCALLED LIST + PDF -->
     <div id="reportsSection" class="card hidden">
       <h3 style="margin-top:0; color:var(--blue-dark);">റിപ്പോർട്ട് വ്യൂ — ക്ലാസ്സ് സംഗ്രഹം, ഫോൺവിളി, ഫീഡ്ബാക്ക് &amp; വിളിക്കാത്തവർ</h3>
 
@@ -671,7 +671,7 @@
     { username: "5c", password: "123", role: "teacher", classCode: "5C", classLabel: "5C - AS" },
     { username: "frc", password: "123", role: "arabic_teacher", classCode: "ALL", classLabel: "Arabic Teacher (frc)" },
     { username: "whc", password: "123", role: "arabic_teacher", classCode: "ALL", classLabel: "Arabic Teacher (whc)" },
-    { username: "monitor", password: "123", role: "monitor", classCode: "ALL", classLabel: "All Classes" },
+    { username: "srg", password: "321", role: "monitor", classCode: "ALL", classLabel: "All Classes" },
     { username: "hm", password: "321", role: "admin", classCode: "ALL", classLabel: "All Classes" }
   ];
 
@@ -1163,6 +1163,9 @@
         if (/^t[1-5][a-c]$/.test(uname)) {
           uname = uname.slice(1);
         }
+        if (uname === "monitor") {
+          uname = "srg";
+        }
         if (uname === "admin") {
           return;
         }
@@ -1170,11 +1173,14 @@
         if (uname === "frc" || uname === "whc") {
           role = "arabic_teacher";
         }
+        if (uname === "srg") {
+          role = "monitor";
+        }
         const classCode = String(ru.classCode || (role === "arabic_teacher" ? "ALL" : uname.toUpperCase())).trim().toUpperCase();
         const defaultMatch = mapByUsername[uname];
         mapByUsername[uname] = {
           username: uname,
-          password: uname === "hm" ? "321" : String(ru.password || (defaultMatch ? defaultMatch.password : "123")).trim(),
+          password: uname === "hm" || uname === "srg" ? "321" : String(ru.password || (defaultMatch ? defaultMatch.password : "123")).trim(),
           role: uname === "hm" ? "admin" : role,
           classCode: classCode,
           classLabel: String(ru.classLabel || (defaultMatch ? defaultMatch.classLabel : "")).trim()
@@ -1296,7 +1302,7 @@
 
   async function saveArabicAllotment(tUser) {
     if (!isMonitorUser()) {
-      alert("അറബിക് ടീച്ചർക്ക് ക്ലാസ്സ് അലോട്ട് ചെയ്യാനുള്ള സൗകര്യം മോണിറ്റർ ലോഗിനിൽ മാത്രമേയുള്ളൂ.");
+      alert("അറബിക് ടീച്ചർക്ക് ക്ലാസ്സ് അലോട്ട് ചെയ്യാനുള്ള സൗകര്യം SRG കൺവീനർ ലോഗിനിൽ മാത്രമേയുള്ളൂ.");
       return;
     }
 
@@ -1480,7 +1486,7 @@
       historyClassFilterWrap.classList.remove("hidden");
       historyClassSelect.value = activeClassCode;
       document.getElementById("tabReports").classList.remove("hidden");
-      document.getElementById("roleTitle").textContent = `മോണിറ്റർ ലോഗിൻ (${currentUser.username})`;
+      document.getElementById("roleTitle").textContent = `SRG കൺവീനർ ലോഗിൻ (${currentUser.username.toUpperCase()})`;
       callDateEl.removeAttribute("min");
       callDateEl.removeAttribute("max");
       callDateEl.disabled = false;
@@ -1687,7 +1693,7 @@
 
   async function clearClassAttendanceForDate() {
     if (!isMonitorUser()) {
-      alert("ഈ സൗകര്യം മോണിറ്റർ ലോഗിനിൽ മാത്രമേ ലഭ്യമാകൂ.");
+      alert("ഈ സൗകര്യം SRG കൺവീനർ ലോഗിനിൽ മാത്രമേ ലഭ്യമാകൂ.");
       return;
     }
 
@@ -2478,7 +2484,7 @@
               <div class="sig-line">ക്ലാസ്സ് ടീച്ചർ<br/><span style="font-weight:500; font-size:11px; color:#4b5563;">ഒപ്പ് &amp; തീയതി</span></div>
             </div>
             <div class="sig-box">
-              <div class="sig-line">മോണിറ്റർ<br/><span style="font-weight:500; font-size:11px; color:#4b5563;">ഒപ്പ് &amp; തീയതി</span></div>
+              <div class="sig-line">SRG കൺവീനർ<br/><span style="font-weight:500; font-size:11px; color:#4b5563;">ഒപ്പ് &amp; തീയതി</span></div>
             </div>
             <div class="sig-box">
               <div class="sig-line">ഹെഡ്മാസ്റ്റർ / അഡ്മിൻ<br/><span style="font-weight:500; font-size:11px; color:#4b5563;">ഒപ്പ് &amp; സീൽ</span></div>
