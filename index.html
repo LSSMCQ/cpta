@@ -226,9 +226,14 @@
       cursor: pointer;
       font-size: 0.92rem;
       box-shadow: 0 3px 10px rgba(220, 38, 38, 0.2);
-      transition: transform 0.15s, opacity 0.2s;
+      transition: transform 0.15s, opacity 0.2s, background 0.2s;
     }
     button:hover { opacity: 0.94; transform: translateY(-1px); }
+    button.saved-btn {
+      background: linear-gradient(90deg, #16a34a, #15803d);
+      color: #ffffff;
+      box-shadow: 0 3px 10px rgba(21, 128, 61, 0.28);
+    }
     button.secondary-btn {
       background: linear-gradient(90deg, #374151, #1e3a8a);
       box-shadow: none;
@@ -1338,6 +1343,34 @@
   let currentUncalledRows = [];
   let currentCallPercentage = "0.0%";
 
+  // Tracks per-row save state ("saved" | "dirty") keyed by `<date>__<classCode>__<studentId>`
+  const rowSaveStateMap = {};
+
+  function getRowStateKey(dateStrVal, clsCode, studentId) {
+    return `${dateStrVal}__${String(clsCode || "").toUpperCase()}__${studentId}`;
+  }
+
+  function setRowSaveButtonVisual(studentId, isSaved) {
+    const btn = document.getElementById(`saveBtn_${studentId}`);
+    if (!btn) return;
+    if (isSaved) {
+      btn.textContent = "Saved";
+      btn.classList.add("saved-btn");
+    } else {
+      btn.textContent = "സേവ്";
+      btn.classList.remove("saved-btn");
+    }
+  }
+
+  function markRowDirty(studentId) {
+    const selectedDate = (currentUser && currentUser.role === "teacher")
+      ? todayStr()
+      : (document.getElementById("callDate").value || todayStr());
+    const key = getRowStateKey(selectedDate, activeClassCode, studentId);
+    rowSaveStateMap[key] = "dirty";
+    setRowSaveButtonVisual(studentId, false);
+  }
+
   function isHmAdmin() {
     return Boolean(currentUser && String(currentUser.role || "").trim().toLowerCase() === "admin");
   }
@@ -1885,13 +1918,19 @@
       else uncalledCount++;
       if (hasFeedback) feedbackCount++;
 
+      const stateKey = getRowStateKey(selectedDate, activeClassCode, stu.id);
+      const explicitState = rowSaveStateMap[stateKey];
+      const hasExistingRecord = Boolean(existingLog);
+      const isRowSaved = explicitState === "dirty" ? false : (explicitState === "saved" || hasExistingRecord);
+
       return {
         stu,
         idx,
         isChecked,
         hasFeedback,
         descVal,
-        phoneDisplay
+        phoneDisplay,
+        isRowSaved
       };
     });
 
@@ -1907,34 +1946,36 @@
     if (!filteredRows.length) {
       tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:#6b7280; font-weight:600;">തിരഞ്ഞെടുത്ത ഫിൽട്ടർ / തിരയൽ അനുസരിച്ച് കുട്ടികൾ ഇല്ല.</td></tr>`;
     } else {
-      filteredRows.forEach(({ stu, idx, isChecked, descVal, phoneDisplay }) => {
+      filteredRows.forEach(({ stu, idx, isChecked, descVal, phoneDisplay, isRowSaved }) => {
         const safeName = String(stu.name || "").replace(/"/g, "&quot;");
         const safePhone = String(phoneDisplay || "").replace(/"/g, "&quot;");
         const phoneInputId = `phone_${stu.id}`;
+        const btnClass = isRowSaved ? "saved-btn" : "";
+        const btnLabel = isRowSaved ? "Saved" : "സേവ്";
 
         const tr = document.createElement("tr");
         tr.innerHTML = `
           <td>${idx + 1}</td>
           <td>
-            <input type="text" id="name_${stu.id}" class="cell-input" value="${safeName}" />
+            <input type="text" id="name_${stu.id}" class="cell-input" value="${safeName}" oninput="markRowDirty('${stu.id}')" />
           </td>
           <td>
             <div class="phone-cell-box">
-              <input type="text" id="${phoneInputId}" class="cell-input" value="${safePhone}" placeholder="ഫോൺ നമ്പർ" />
+              <input type="text" id="${phoneInputId}" class="cell-input" value="${safePhone}" placeholder="ഫോൺ നമ്പർ" oninput="markRowDirty('${stu.id}')" />
               ${renderTelLinkHtml(phoneDisplay, phoneInputId)}
             </div>
           </td>
           <td>
             <label style="display:flex; align-items:center; gap:6px; margin:0; cursor:pointer;">
-              <input type="checkbox" id="chk_${stu.id}" ${isChecked ? "checked" : ""} style="width:auto; margin:0;" />
+              <input type="checkbox" id="chk_${stu.id}" ${isChecked ? "checked" : ""} style="width:auto; margin:0;" onchange="markRowDirty('${stu.id}')" />
               <span>വിളിച്ചു</span>
             </label>
           </td>
           <td>
-            <textarea id="desc_${stu.id}" placeholder="രക്ഷിതാക്കൾ സൂചിപ്പിച്ച പ്രധാന കാര്യങ്ങൾ...">${descVal}</textarea>
+            <textarea id="desc_${stu.id}" placeholder="രക്ഷിതാക്കൾ സൂചിപ്പിച്ച പ്രധാന കാര്യങ്ങൾ..." oninput="markRowDirty('${stu.id}')">${descVal}</textarea>
           </td>
           <td>
-            <button onclick="saveStudentLog('${stu.id}')">സേവ്</button>
+            <button id="saveBtn_${stu.id}" class="${btnClass}" onclick="saveStudentLog('${stu.id}')">${btnLabel}</button>
           </td>
         `;
         tbody.appendChild(tr);
@@ -1967,6 +2008,12 @@
       l => !(String(l.classCode || "").trim().toUpperCase() === activeClassCode && String(l.date || "").trim() === selectedDate)
     );
     saveLogsOverride(appData.logs);
+
+    Object.keys(rowSaveStateMap).forEach(k => {
+      if (k.startsWith(`${selectedDate}__${activeClassCode}__`)) {
+        delete rowSaveStateMap[k];
+      }
+    });
 
     renderAttendanceTable();
     populateDatesAndRender();
@@ -2182,7 +2229,10 @@
     }
     saveLogsOverride(appData.logs);
 
-    renderAttendanceTable();
+    const stateKey = getRowStateKey(selectedDate, activeClassCode, studentId);
+    rowSaveStateMap[stateKey] = "saved";
+    setRowSaveButtonVisual(studentId, true);
+
     populateDatesAndRender();
     renderStudentsList();
     if (hasAdminPrivileges()) generateReport();
