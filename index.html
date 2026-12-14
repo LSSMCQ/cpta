@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AMLPS KARIPPUR CHIRAYIL - Phone Call Tracker</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#1d4ed8" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
   <style>
@@ -1343,7 +1345,6 @@
   let currentUncalledRows = [];
   let currentCallPercentage = "0.0%";
 
-  // Tracks per-row save state ("saved" | "dirty") keyed by `<date>__<classCode>__<studentId>`
   const rowSaveStateMap = {};
 
   function getRowStateKey(dateStrVal, clsCode, studentId) {
@@ -2853,6 +2854,12 @@
     </html>
     `);
     printWin.document.close();
+  }
+
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    });
   }
 </script>
 </body>
