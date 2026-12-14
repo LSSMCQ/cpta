@@ -121,6 +121,95 @@
       padding: 7px 9px;
       font-size: 0.88rem;
     }
+    .phone-cell-box {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .tel-call-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 4px 8px;
+      border-radius: 8px;
+      background: #dcfce7;
+      color: #15803d;
+      border: 1px solid #86efac;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-decoration: none;
+      width: fit-content;
+      transition: background 0.15s, transform 0.15s;
+    }
+    .tel-call-btn:hover {
+      background: #bbf7d0;
+      transform: translateY(-1px);
+    }
+    .tel-call-btn.disabled-tel {
+      background: #f3f4f6;
+      color: #9ca3af;
+      border-color: #e5e7eb;
+      pointer-events: none;
+    }
+    .toolbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin: 12px 0 8px;
+      padding: 12px 14px;
+      background: #fdf2f8;
+      border: 1px solid #f9a8d4;
+      border-radius: 12px;
+    }
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .filter-pill {
+      background: #ffffff;
+      color: var(--blue-dark);
+      border: 1px solid #f472b6;
+      box-shadow: none;
+      padding: 7px 12px;
+      font-size: 0.84rem;
+      border-radius: 999px;
+    }
+    .filter-pill.active {
+      background: linear-gradient(90deg, var(--blue), var(--pink), var(--red));
+      color: #fff;
+      border-color: transparent;
+    }
+    .search-box-wrap {
+      flex: 1 1 250px;
+      max-width: 360px;
+      position: relative;
+    }
+    .search-box-wrap input {
+      margin-bottom: 0;
+      padding-right: 34px;
+      background: #fff;
+    }
+    .clear-search-btn {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: transparent;
+      color: #6b7280;
+      box-shadow: none;
+      padding: 2px 6px;
+      font-size: 0.85rem;
+      line-height: 1;
+    }
+    .clear-search-btn:hover {
+      color: var(--red-dark);
+      transform: translateY(-50%);
+    }
     input:focus, select:focus, textarea:focus {
       outline: none;
       border-color: var(--blue);
@@ -430,6 +519,25 @@
         </div>
       </div>
 
+      <!-- QUICK FILTERS & SEARCH BAR -->
+      <div class="toolbar-row">
+        <div class="filter-group" id="attendanceFilterGroup">
+          <button type="button" class="filter-pill active" data-filter="ALL" onclick="setAttendanceFilter('ALL')">എല്ലാവരും</button>
+          <button type="button" class="filter-pill" data-filter="UNCALLED" onclick="setAttendanceFilter('UNCALLED')">വിളിക്കാത്തവർ മാത്രം</button>
+          <button type="button" class="filter-pill" data-filter="CALLED" onclick="setAttendanceFilter('CALLED')">വിളിച്ചവർ മാത്രം</button>
+          <button type="button" class="filter-pill" data-filter="FEEDBACK" onclick="setAttendanceFilter('FEEDBACK')">ഫീഡ്ബാക്ക് ഉള്ളവർ മാത്രം</button>
+        </div>
+        <div class="search-box-wrap">
+          <input
+            type="text"
+            id="attendanceSearchInput"
+            placeholder="പേര്, Adm No അല്ലെങ്കിൽ ഫോൺ നമ്പർ തിരയുക..."
+            oninput="renderAttendanceTable()"
+          />
+          <button type="button" class="clear-search-btn" title="തിരയൽ മായ്ക്കുക" onclick="clearAttendanceSearch()">✕</button>
+        </div>
+      </div>
+
       <div id="monitorClearBox" class="hidden" style="margin:12px 0; padding:12px 14px; background:#fef2f2; border:1.5px solid #fca5a5; border-radius:12px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
         <span style="font-size:0.88rem; color:#991b1b; font-weight:600;">
           ട്രയൽ എൻട്രികൾ ഒഴിവാക്കാൻ: തിരഞ്ഞെടുത്ത ക്ലാസ്സിന്റെയും തീയതിയുടെയും ഹാജർ &amp; ഫീഡ്ബാക്ക് ക്ലിയർ ചെയ്യാം.
@@ -443,7 +551,7 @@
             <tr>
               <th style="width:55px;">ക്രമം</th>
               <th style="min-width:210px;">കുട്ടിയുടെ പേര് (Edit ചെയ്യാം)</th>
-              <th style="width:145px;">ഫോൺ നമ്പർ</th>
+              <th style="width:165px;">ഫോൺ നമ്പർ &amp; Call</th>
               <th style="width:110px;">വിളിച്ചോ?</th>
               <th>രക്ഷിതാക്കൾ സൂചിപ്പിച്ച പ്രധാന കാര്യങ്ങൾ / ഡിസ്ക്രിപ്ഷൻ</th>
               <th style="width:95px;">സേവ്</th>
@@ -475,13 +583,31 @@
         </div>
       </div>
 
+      <div class="toolbar-row">
+        <div class="filter-group" id="historyFilterGroup">
+          <button type="button" class="filter-pill active" data-filter="ALL" onclick="setHistoryFilter('ALL')">എല്ലാവരും</button>
+          <button type="button" class="filter-pill" data-filter="UNCALLED" onclick="setHistoryFilter('UNCALLED')">വിളിക്കാത്തവർ മാത്രം</button>
+          <button type="button" class="filter-pill" data-filter="CALLED" onclick="setHistoryFilter('CALLED')">വിളിച്ചവർ മാത്രം</button>
+          <button type="button" class="filter-pill" data-filter="FEEDBACK" onclick="setHistoryFilter('FEEDBACK')">ഫീഡ്ബാക്ക് ഉള്ളവർ മാത്രം</button>
+        </div>
+        <div class="search-box-wrap">
+          <input
+            type="text"
+            id="historySearchInput"
+            placeholder="പേര്, Adm No അല്ലെങ്കിൽ ഫോൺ നമ്പർ തിരയുക..."
+            oninput="renderHistoryTable()"
+          />
+          <button type="button" class="clear-search-btn" title="തിരയൽ മായ്ക്കുക" onclick="clearHistorySearch()">✕</button>
+        </div>
+      </div>
+
       <div class="table-wrap">
         <table>
           <thead>
             <tr>
               <th style="width:55px;">ക്രമം</th>
               <th>കുട്ടിയുടെ പേര്</th>
-              <th>ഫോൺ നമ്പർ</th>
+              <th style="width:165px;">ഫോൺ നമ്പർ &amp; Call</th>
               <th style="width:115px;">നില</th>
               <th style="width:110px;">വിളിച്ചോ?</th>
               <th style="width:120px;">രേഖപ്പെടുത്തിയത്</th>
@@ -529,7 +655,7 @@
               <th style="width:55px;">ക്രമം</th>
               <th style="width:90px;">Adm No</th>
               <th>കുട്ടിയുടെ പേര്</th>
-              <th style="width:140px;">ഫോൺ നമ്പർ</th>
+              <th style="width:165px;">ഫോൺ നമ്പർ &amp; Call</th>
               <th style="width:130px;">നില</th>
               <th style="width:155px;">TC / നില മാറ്റുക</th>
             </tr>
@@ -1199,11 +1325,66 @@
   };
   let currentUser = null;
   let activeClassCode = "1A";
+  let currentAttendanceFilter = "ALL";
+  let currentHistoryFilter = "ALL";
   let currentReportRows = [];
   let currentReportColumns = [];
   let currentReportTitle = "";
   let currentUncalledRows = [];
   let currentCallPercentage = "0.0%";
+
+  function sanitizeTelHref(rawPhone) {
+    const cleaned = String(rawPhone || "").replace(/[^\d+]/g, "");
+    if (!cleaned || cleaned.length < 6) return "";
+    return `tel:${cleaned}`;
+  }
+
+  function renderTelLinkHtml(phoneStr, inputIdToSync) {
+    const href = sanitizeTelHref(phoneStr);
+    if (!href) {
+      return `<span class="tel-call-btn disabled-tel">📞 Call</span>`;
+    }
+    const syncAttr = inputIdToSync
+      ? `onclick="const el=document.getElementById('${inputIdToSync}'); if(el && el.value.trim()){ const h='tel:'+el.value.trim().replace(/[^\\d+]/g,''); if(h.length>=7) this.href=h; }"`
+      : "";
+    return `<a class="tel-call-btn" href="${href}" ${syncAttr} title="നേരിട്ട് വിളിക്കുക">📞 Call</a>`;
+  }
+
+  function matchesSearchQuery(stu, phoneShown, extraText, query) {
+    const q = String(query || "").trim().toLowerCase();
+    if (!q) return true;
+    const nameMatch = String(stu.name || "").toLowerCase().includes(q);
+    const admMatch = String(stu.admNo || "").toLowerCase().includes(q);
+    const phoneMatch = String(phoneShown || "").toLowerCase().includes(q);
+    const extraMatch = String(extraText || "").toLowerCase().includes(q);
+    return nameMatch || admMatch || phoneMatch || extraMatch;
+  }
+
+  function setAttendanceFilter(filterKey) {
+    currentAttendanceFilter = filterKey;
+    document.querySelectorAll("#attendanceFilterGroup .filter-pill").forEach(btn => {
+      btn.classList.toggle("active", btn.getAttribute("data-filter") === filterKey);
+    });
+    renderAttendanceTable();
+  }
+
+  function clearAttendanceSearch() {
+    document.getElementById("attendanceSearchInput").value = "";
+    renderAttendanceTable();
+  }
+
+  function setHistoryFilter(filterKey) {
+    currentHistoryFilter = filterKey;
+    document.querySelectorAll("#historyFilterGroup .filter-pill").forEach(btn => {
+      btn.classList.toggle("active", btn.getAttribute("data-filter") === filterKey);
+    });
+    renderHistoryTable();
+  }
+
+  function clearHistorySearch() {
+    document.getElementById("historySearchInput").value = "";
+    renderHistoryTable();
+  }
 
   function isArabicTeacher() {
     return Boolean(currentUser && String(currentUser.role || "").trim().toLowerCase() === "arabic_teacher");
@@ -1660,49 +1841,83 @@
     const activeStudents = appData.students.filter(
       s => String(s.classCode).trim().toUpperCase() === activeClassCode && !s.isTC
     );
-    tbody.innerHTML = "";
+    const searchQuery = document.getElementById("attendanceSearchInput")?.value || "";
 
     let calledCount = 0;
+    let uncalledCount = 0;
+    let feedbackCount = 0;
 
-    activeStudents.forEach((stu, idx) => {
+    const preparedRows = activeStudents.map((stu, idx) => {
       const existingLog = findLogForAttendanceRow(selectedDate, stu.id);
       const isChecked = existingLog && String(existingLog.attended).toUpperCase() === "YES";
-      if (isChecked) calledCount++;
-
       const descVal = existingLog ? (existingLog.description || "") : "";
+      const hasFeedback = descVal.trim() !== "";
       const phoneDisplay = getLatestPhoneFromAnySource(stu, existingLog);
-      const safeName = String(stu.name || "").replace(/"/g, "&quot;");
-      const safePhone = String(phoneDisplay || "").replace(/"/g, "&quot;");
 
-      const tr = document.createElement("tr");
-      tr.innerHTML = `
-        <td>${idx + 1}</td>
-        <td>
-          <input type="text" id="name_${stu.id}" class="cell-input" value="${safeName}" />
-        </td>
-        <td>
-          <input type="text" id="phone_${stu.id}" class="cell-input" value="${safePhone}" placeholder="ഫോൺ നമ്പർ" />
-        </td>
-        <td>
-          <label style="display:flex; align-items:center; gap:6px; margin:0; cursor:pointer;">
-            <input type="checkbox" id="chk_${stu.id}" ${isChecked ? "checked" : ""} style="width:auto; margin:0;" />
-            <span>വിളിച്ചു</span>
-          </label>
-        </td>
-        <td>
-          <textarea id="desc_${stu.id}" placeholder="രക്ഷിതാക്കൾ സൂചിപ്പിച്ച പ്രധാന കാര്യങ്ങൾ...">${descVal}</textarea>
-        </td>
-        <td>
-          <button onclick="saveStudentLog('${stu.id}')">സേവ്</button>
-        </td>
-      `;
-      tbody.appendChild(tr);
+      if (isChecked) calledCount++;
+      else uncalledCount++;
+      if (hasFeedback) feedbackCount++;
+
+      return {
+        stu,
+        idx,
+        isChecked,
+        hasFeedback,
+        descVal,
+        phoneDisplay
+      };
     });
+
+    const filteredRows = preparedRows.filter(item => {
+      if (currentAttendanceFilter === "CALLED" && !item.isChecked) return false;
+      if (currentAttendanceFilter === "UNCALLED" && item.isChecked) return false;
+      if (currentAttendanceFilter === "FEEDBACK" && !item.hasFeedback) return false;
+      return matchesSearchQuery(item.stu, item.phoneDisplay, item.descVal, searchQuery);
+    });
+
+    tbody.innerHTML = "";
+
+    if (!filteredRows.length) {
+      tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:#6b7280; font-weight:600;">തിരഞ്ഞെടുത്ത ഫിൽട്ടർ / തിരയൽ അനുസരിച്ച് കുട്ടികൾ ഇല്ല.</td></tr>`;
+    } else {
+      filteredRows.forEach(({ stu, idx, isChecked, descVal, phoneDisplay }) => {
+        const safeName = String(stu.name || "").replace(/"/g, "&quot;");
+        const safePhone = String(phoneDisplay || "").replace(/"/g, "&quot;");
+        const phoneInputId = `phone_${stu.id}`;
+
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${idx + 1}</td>
+          <td>
+            <input type="text" id="name_${stu.id}" class="cell-input" value="${safeName}" />
+          </td>
+          <td>
+            <div class="phone-cell-box">
+              <input type="text" id="${phoneInputId}" class="cell-input" value="${safePhone}" placeholder="ഫോൺ നമ്പർ" />
+              ${renderTelLinkHtml(phoneDisplay, phoneInputId)}
+            </div>
+          </td>
+          <td>
+            <label style="display:flex; align-items:center; gap:6px; margin:0; cursor:pointer;">
+              <input type="checkbox" id="chk_${stu.id}" ${isChecked ? "checked" : ""} style="width:auto; margin:0;" />
+              <span>വിളിച്ചു</span>
+            </label>
+          </td>
+          <td>
+            <textarea id="desc_${stu.id}" placeholder="രക്ഷിതാക്കൾ സൂചിപ്പിച്ച പ്രധാന കാര്യങ്ങൾ...">${descVal}</textarea>
+          </td>
+          <td>
+            <button onclick="saveStudentLog('${stu.id}')">സേവ്</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
 
     const pctText = formatPercentage(calledCount, activeStudents.length);
     const roleTag = isArabicTeacher() ? ` [Arabic: ${currentUser.username}]` : "";
     document.getElementById("dailyCountBox").textContent =
-      `${getClassLabel(activeClassCode)}${roleTag} | തീയതി: ${selectedDate} | വിളിച്ചവർ: ${calledCount} / ${activeStudents.length} (${pctText})`;
+      `${getClassLabel(activeClassCode)}${roleTag} | തീയതി: ${selectedDate} | വിളിച്ചവർ: ${calledCount} / ${activeStudents.length} (${pctText}) | ബാക്കി: ${uncalledCount} | ഫീഡ്ബാക്ക്: ${feedbackCount}`;
   }
 
   async function clearClassAttendanceForDate() {
@@ -1761,16 +1976,25 @@
 
     const dates = Array.from(datesSet).sort().reverse();
     const selectEl = document.getElementById("historyDateSelect");
+    const searchQuery = document.getElementById("historySearchInput")?.value || "";
 
     if (!dates.length) {
       selectEl.innerHTML = `<option value="">രേഖകൾ ലഭ്യമല്ല</option>`;
-      const students = appData.students.filter(s => String(s.classCode).trim().toUpperCase() === targetCls);
+      const students = appData.students
+        .filter(s => String(s.classCode).trim().toUpperCase() === targetCls)
+        .filter(s => matchesSearchQuery(s, s.phone, "", searchQuery));
+
       document.getElementById("historyBody").innerHTML = students.length
         ? students.map((stu, idx) => `
             <tr class="${stu.isTC ? "not-active-row" : ""}">
               <td>${idx + 1}</td>
               <td><strong>${stu.name}</strong></td>
-              <td><strong>${stu.phone || "-"}</strong></td>
+              <td>
+                <div class="phone-cell-box">
+                  <strong>${stu.phone || "-"}</strong>
+                  ${renderTelLinkHtml(stu.phone || "", "")}
+                </div>
+              </td>
               <td>${stu.isTC ? `<span class="not-active-badge">Not Active</span>` : `<span class="active-badge">Active</span>`}</td>
               <td><span style="color:#6b7280;">ഇല്ല (No)</span></td>
               <td>-</td>
@@ -1797,6 +2021,7 @@
     const selectedDate = document.getElementById("historyDateSelect").value;
     const tbody = document.getElementById("historyBody");
     const countBox = document.getElementById("historyCountBox");
+    const searchQuery = document.getElementById("historySearchInput")?.value || "";
 
     if (!selectedDate) {
       return;
@@ -1806,7 +2031,7 @@
     const activeTotal = students.filter(s => !s.isTC).length;
     let calledCount = 0;
 
-    tbody.innerHTML = students.map((stu, idx) => {
+    const prepared = students.map((stu, idx) => {
       const dayLogs = appData.logs.filter(
         l => String(l.date).slice(0, 10) === selectedDate && String(l.studentId) === String(stu.id)
       );
@@ -1814,6 +2039,7 @@
       const called = calledLogs.length > 0;
       if (called) calledCount++;
 
+      const hasFeedback = dayLogs.some(l => String(l.description || "").trim() !== "");
       const latestLog = dayLogs.length ? dayLogs[dayLogs.length - 1] : null;
       const notes = dayLogs.map(l => {
         const byTag = l.updatedBy ? `[${l.updatedBy}] ` : "";
@@ -1828,19 +2054,44 @@
       const ts = latestLog && latestLog.timestamp ? latestLog.timestamp : "-";
       const phoneShown = getLatestPhoneFromAnySource(stu, latestLog) || "-";
 
-      return `
-        <tr class="${stu.isTC ? "not-active-row" : ""}">
-          <td>${idx + 1}</td>
-          <td><strong>${stu.name}</strong></td>
-          <td><strong>${phoneShown}</strong></td>
-          <td>${stu.isTC ? `<span class="not-active-badge">Not Active</span>` : `<span class="active-badge">Active</span>`}</td>
-          <td>${called ? "<strong style='color:#15803d;'>വിളിച്ചു (Yes)</strong>" : "<span style='color:#6b7280;'>ഇല്ല (No)</span>"}</td>
-          <td>${uniqueBy}</td>
-          <td>${renderTimestampBadgeHtml(ts)}</td>
-          <td>${notes}</td>
-        </tr>
-      `;
-    }).join("");
+      return {
+        stu,
+        idx,
+        called,
+        hasFeedback,
+        notes,
+        uniqueBy,
+        ts,
+        phoneShown
+      };
+    });
+
+    const filtered = prepared.filter(item => {
+      if (currentHistoryFilter === "CALLED" && !item.called) return false;
+      if (currentHistoryFilter === "UNCALLED" && item.called) return false;
+      if (currentHistoryFilter === "FEEDBACK" && !item.hasFeedback) return false;
+      return matchesSearchQuery(item.stu, item.phoneShown, item.notes, searchQuery);
+    });
+
+    tbody.innerHTML = filtered.length
+      ? filtered.map(({ stu, idx, called, notes, uniqueBy, ts, phoneShown }) => `
+          <tr class="${stu.isTC ? "not-active-row" : ""}">
+            <td>${idx + 1}</td>
+            <td><strong>${stu.name}</strong></td>
+            <td>
+              <div class="phone-cell-box">
+                <strong>${phoneShown}</strong>
+                ${renderTelLinkHtml(phoneShown, "")}
+              </div>
+            </td>
+            <td>${stu.isTC ? `<span class="not-active-badge">Not Active</span>` : `<span class="active-badge">Active</span>`}</td>
+            <td>${called ? "<strong style='color:#15803d;'>വിളിച്ചു (Yes)</strong>" : "<span style='color:#6b7280;'>ഇല്ല (No)</span>"}</td>
+            <td>${uniqueBy}</td>
+            <td>${renderTimestampBadgeHtml(ts)}</td>
+            <td>${notes}</td>
+          </tr>
+        `).join("")
+      : `<tr><td colspan="8" style="text-align:center; color:#6b7280; font-weight:600;">തിരഞ്ഞെടുത്ത ഫിൽട്ടർ / തിരയൽ അനുസരിച്ച് വിവരങ്ങൾ ലഭ്യമല്ല.</td></tr>`;
 
     const pctText = formatPercentage(calledCount, activeTotal);
     countBox.textContent =
@@ -2006,7 +2257,12 @@
         <td>${i + 1}</td>
         <td>${s.admNo || "-"}</td>
         <td><strong>${s.name}</strong></td>
-        <td>${s.phone || "-"}</td>
+        <td>
+          <div class="phone-cell-box">
+            <strong>${s.phone || "-"}</strong>
+            ${renderTelLinkHtml(s.phone || "", "")}
+          </div>
+        </td>
         <td>${s.isTC ? `<span class="not-active-badge">Not Active</span>` : `<span class="active-badge">Active</span>`}</td>
         <td>
           <button class="secondary-btn" style="padding:6px 10px; font-size:0.82rem;" onclick="toggleStudentTC('${s.id}')">
