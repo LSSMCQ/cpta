@@ -1622,6 +1622,19 @@
     );
   }
 
+  function getLatestPhoneFromAnySource(stu, existingLog) {
+    if (stu && String(stu.phone || "").trim() !== "") {
+      return String(stu.phone).trim();
+    }
+    if (existingLog && String(existingLog.phone || "").trim() !== "") {
+      return String(existingLog.phone).trim();
+    }
+    const matchingLogs = appData.logs
+      .filter(l => String(l.studentId) === String(stu.id) && String(l.phone || "").trim() !== "")
+      .sort((a, b) => String(b.timestamp || "").localeCompare(String(a.timestamp || "")));
+    return matchingLogs.length ? String(matchingLogs[0].phone).trim() : "";
+  }
+
   function renderAttendanceTable() {
     const monitorClearBox = document.getElementById("monitorClearBox");
     if (isMonitorUser()) {
@@ -1657,8 +1670,9 @@
       if (isChecked) calledCount++;
 
       const descVal = existingLog ? (existingLog.description || "") : "";
+      const phoneDisplay = getLatestPhoneFromAnySource(stu, existingLog);
       const safeName = String(stu.name || "").replace(/"/g, "&quot;");
-      const safePhone = String(stu.phone || "").replace(/"/g, "&quot;");
+      const safePhone = String(phoneDisplay || "").replace(/"/g, "&quot;");
 
       const tr = document.createElement("tr");
       tr.innerHTML = `
@@ -1803,18 +1817,22 @@
       const latestLog = dayLogs.length ? dayLogs[dayLogs.length - 1] : null;
       const notes = dayLogs.map(l => {
         const byTag = l.updatedBy ? `[${l.updatedBy}] ` : "";
-        return l.description ? `${byTag}${l.description}` : (String(l.attended).toUpperCase() === "YES" ? `${byTag}വിളിച്ചു` : "");
+        if (l.description) return `${byTag}${l.description}`;
+        if (String(l.attended).toUpperCase() === "YES") return `${byTag}വിളിച്ചു`;
+        if (l.phone) return `${byTag}ഫോൺ: ${l.phone}`;
+        return "";
       }).filter(Boolean).join(" | ") || "-";
 
       const byLabel = dayLogs.map(l => String(l.updatedBy || "").trim()).filter(Boolean);
       const uniqueBy = Array.from(new Set(byLabel)).join(", ") || "-";
       const ts = latestLog && latestLog.timestamp ? latestLog.timestamp : "-";
+      const phoneShown = getLatestPhoneFromAnySource(stu, latestLog) || "-";
 
       return `
         <tr class="${stu.isTC ? "not-active-row" : ""}">
           <td>${idx + 1}</td>
           <td><strong>${stu.name}</strong></td>
-          <td><strong>${stu.phone || "-"}</strong></td>
+          <td><strong>${phoneShown}</strong></td>
           <td>${stu.isTC ? `<span class="not-active-badge">Not Active</span>` : `<span class="active-badge">Active</span>`}</td>
           <td>${called ? "<strong style='color:#15803d;'>വിളിച്ചു (Yes)</strong>" : "<span style='color:#6b7280;'>ഇല്ല (No)</span>"}</td>
           <td>${uniqueBy}</td>
@@ -1871,7 +1889,8 @@
       attended: attended ? "YES" : "NO",
       description,
       updatedBy: actor,
-      isArabicEntry: arabicMode
+      isArabicEntry: arabicMode,
+      hasPhoneUpdateOnly: !attended && !description && Boolean(updatedPhone)
     };
 
     const existingIdx = appData.logs.findIndex(
