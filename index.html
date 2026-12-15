@@ -277,12 +277,15 @@
       font-weight: 700;
       font-size: 1rem;
     }
-    .allot-box {
-      margin: 14px 0;
-      padding: 14px 16px;
-      border-radius: 12px;
-      background: #eff6ff;
-      border: 1.5px solid #93c5fd;
+    .allot-header-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1.5px solid #f9a8d4;
     }
     .allot-grid {
       display: grid;
@@ -291,25 +294,25 @@
       margin-top: 10px;
     }
     .allot-card {
-      background: #ffffff;
-      border: 1px solid #bfdbfe;
+      background: #fdf2f8;
+      border: 1.5px solid #f472b6;
       border-radius: 12px;
-      padding: 12px;
+      padding: 14px;
     }
     .class-checks {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
-      margin: 8px 0 12px;
+      margin: 10px 0 12px;
     }
     .class-check-item {
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      background: #fdf2f8;
+      background: #ffffff;
       border: 1px solid #f9a8d4;
       border-radius: 8px;
-      padding: 4px 8px;
+      padding: 5px 9px;
       font-size: 0.84rem;
       font-weight: 600;
       color: var(--blue-dark);
@@ -478,30 +481,10 @@
           <span id="activeClassBadge" class="class-badge"></span>
         </div>
         <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
-          <button id="backToAdminDashBtn" class="back-dash-btn hidden" onclick="returnToAdminDashboard()">↩ അഡ്മിൻ ഡാഷ്‌ബോർഡിലേക്ക്</button>
+          <button id="backToAdminDashBtn" class="back-dash-btn hidden" onclick="returnToAdminDashboard()">↩ ഡാഷ്‌ബോർഡിലേക്ക്</button>
           <button class="secondary-btn" onclick="refreshData()">പുതുക്കുക (Sync)</button>
           <button class="secondary-btn" onclick="logout()">ലോഗ് ഔട്ട്</button>
         </div>
-      </div>
-
-      <!-- ARABIC TEACHER CLASS ALLOTMENT BOX (SRG കൺവീനർ LOGIN ONLY) -->
-      <div id="arabicAllotBox" class="allot-box hidden">
-        <div style="font-weight:700; color:var(--blue-dark); font-size:0.98rem;">
-          അറബിക് ടീച്ചർ ക്ലാസ്സ് അലോട്ട്‌മെന്റ് (frc &amp; whc — ഒന്നിലധികം ക്ലാസ്സുകൾ തിരഞ്ഞെടുക്കാം)
-        </div>
-        <div class="allot-grid">
-          <div class="allot-card">
-            <div style="font-weight:700; color:var(--red-dark); margin-bottom:4px;">അറബിക് ടീച്ചർ: frc</div>
-            <div id="allotChecks_frc" class="class-checks"></div>
-            <button onclick="saveArabicAllotment('frc')">frc അലോട്ട് സേവ് ചെയ്യുക</button>
-          </div>
-          <div class="allot-card">
-            <div style="font-weight:700; color:var(--red-dark); margin-bottom:4px;">അറബിക് ടീച്ചർ: whc</div>
-            <div id="allotChecks_whc" class="class-checks"></div>
-            <button onclick="saveArabicAllotment('whc')">whc അലോട്ട് സേവ് ചെയ്യുക</button>
-          </div>
-        </div>
-        <div id="allotStatus" class="status-msg"></div>
       </div>
 
       <!-- CLASS SELECTOR FOR SRG കൺവീനർ / ADMIN / ARABIC TEACHER -->
@@ -516,6 +499,37 @@
         <button id="tabHistory" class="tab-btn" onclick="switchTab('history')">കഴിഞ്ഞ ദിവസങ്ങൾ (View)</button>
         <button id="tabStudents" class="tab-btn" onclick="switchTab('students')">കുട്ടികളുടെ ലിസ്റ്റ് &amp; പുതിയ കുട്ടിയെ ചേർക്കുക</button>
         <button id="tabReports" class="tab-btn hidden" onclick="switchTab('reports')">അഡ്മിൻ റിപ്പോർട്ട് &amp; ഫീഡ്ബാക്ക് (PDF)</button>
+        <button id="tabAllotment" class="tab-btn hidden" onclick="switchTab('allotment')">ക്ലാസ്സ് അലോട്ട്മെന്റ്</button>
+      </div>
+    </div>
+
+    <!-- ARABIC TEACHER CLASS ALLOTMENT VIEW (SHOWN ONLY WHEN "ക്ലാസ്സ് അലോട്ട്മെന്റ്" IS CLICKED BY SRG) -->
+    <div id="allotmentSection" class="card hidden">
+      <div class="allot-header-bar">
+        <div>
+          <h3 style="margin:0; color:var(--blue-dark); font-size:1.1rem;">
+            അറബിക് ടീച്ചർ ക്ലാസ്സ് അലോട്ട്മെന്റ് (frc &amp; whc — ഒന്നിലധികം ക്ലാസ്സുകൾ തിരഞ്ഞെടുക്കാം)
+          </h3>
+        </div>
+        <button class="back-dash-btn" onclick="returnFromAllotmentToDashboard()">↩ ഡാഷ്‌ബോർഡിലേക്ക് വരുക</button>
+      </div>
+
+      <div class="allot-grid">
+        <div class="allot-card">
+          <div style="font-weight:700; color:var(--red-dark); margin-bottom:4px; font-size:1rem;">അറബിക് ടീച്ചർ: frc</div>
+          <div id="allotChecks_frc" class="class-checks"></div>
+          <button onclick="saveArabicAllotment('frc')">frc അലോട്ട് സേവ് ചെയ്യുക</button>
+        </div>
+        <div class="allot-card">
+          <div style="font-weight:700; color:var(--red-dark); margin-bottom:4px; font-size:1rem;">അറബിക് ടീച്ചർ: whc</div>
+          <div id="allotChecks_whc" class="class-checks"></div>
+          <button onclick="saveArabicAllotment('whc')">whc അലോട്ട് സേവ് ചെയ്യുക</button>
+        </div>
+      </div>
+      <div id="allotStatus" class="status-msg"></div>
+
+      <div style="margin-top:18px; display:flex; justify-content:flex-end;">
+        <button class="back-dash-btn" onclick="returnFromAllotmentToDashboard()">↩ തിരിച്ചു ഡാഷ്‌ബോർഡിലേക്ക്</button>
       </div>
     </div>
 
@@ -1399,6 +1413,11 @@
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
+  function returnFromAllotmentToDashboard() {
+    switchTab("reports");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
   function sanitizeTelHref(rawPhone) {
     const cleaned = String(rawPhone || "").replace(/[^\d+]/g, "");
     if (!cleaned || cleaned.length < 6) return "";
@@ -1697,7 +1716,7 @@
     const classSelectLabel = document.getElementById("classSelectLabel");
     const reportClassFilter = document.getElementById("reportClassFilter");
     const monitorClearBox = document.getElementById("monitorClearBox");
-    const arabicAllotBox = document.getElementById("arabicAllotBox");
+    const tabAllotment = document.getElementById("tabAllotment");
     const historyClassFilterWrap = document.getElementById("historyClassFilterWrap");
     const historyClassSelect = document.getElementById("historyClassSelect");
 
@@ -1713,7 +1732,7 @@
       activeClassCode = matchedClass ? matchedClass.code : CLASS_LIST[0].code;
       switcher.classList.add("hidden");
       monitorClearBox.classList.add("hidden");
-      arabicAllotBox.classList.add("hidden");
+      tabAllotment.classList.add("hidden");
       historyClassFilterWrap.classList.add("hidden");
       document.getElementById("tabReports").classList.add("hidden");
       document.getElementById("roleTitle").textContent = `ടീച്ചർ ലോഗിൻ (${currentUser.username})`;
@@ -1731,7 +1750,7 @@
       classSelect.value = allowed.length ? activeClassCode : "";
       switcher.classList.remove("hidden");
       monitorClearBox.classList.add("hidden");
-      arabicAllotBox.classList.add("hidden");
+      tabAllotment.classList.add("hidden");
       historyClassFilterWrap.classList.remove("hidden");
       historyClassSelect.value = allowed.length ? activeClassCode : CLASS_LIST[0].code;
       document.getElementById("tabReports").classList.add("hidden");
@@ -1747,7 +1766,7 @@
       classSelect.value = activeClassCode;
       switcher.classList.remove("hidden");
       monitorClearBox.classList.remove("hidden");
-      arabicAllotBox.classList.remove("hidden");
+      tabAllotment.classList.remove("hidden");
       historyClassFilterWrap.classList.remove("hidden");
       historyClassSelect.value = activeClassCode;
       document.getElementById("tabReports").classList.remove("hidden");
@@ -1763,7 +1782,7 @@
       classSelect.value = activeClassCode;
       switcher.classList.remove("hidden");
       monitorClearBox.classList.add("hidden");
-      arabicAllotBox.classList.add("hidden");
+      tabAllotment.classList.add("hidden");
       historyClassFilterWrap.classList.remove("hidden");
       historyClassSelect.value = activeClassCode;
       document.getElementById("tabReports").classList.remove("hidden");
@@ -1820,18 +1839,25 @@
   }
 
   function switchTab(tabName) {
+    if (tabName === "allotment" && !isMonitorUser()) {
+      tabName = "reports";
+    }
+
     document.getElementById("attendanceSection").classList.toggle("hidden", tabName !== "attendance");
     document.getElementById("historySection").classList.toggle("hidden", tabName !== "history");
     document.getElementById("studentsSection").classList.toggle("hidden", tabName !== "students");
     document.getElementById("reportsSection").classList.toggle("hidden", tabName !== "reports");
+    document.getElementById("allotmentSection").classList.toggle("hidden", tabName !== "allotment");
 
     document.getElementById("tabAttendance").classList.toggle("active", tabName === "attendance");
     document.getElementById("tabHistory").classList.toggle("active", tabName === "history");
     document.getElementById("tabStudents").classList.toggle("active", tabName === "students");
     document.getElementById("tabReports").classList.toggle("active", tabName === "reports");
+    document.getElementById("tabAllotment").classList.toggle("active", tabName === "allotment");
 
     updateBackToAdminDashboardButton(tabName);
 
+    if (tabName === "allotment") renderArabicAllotmentControls();
     if (tabName === "history") populateDatesAndRender();
     if (tabName === "reports") generateReport();
   }
