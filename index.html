@@ -1016,7 +1016,16 @@
       ["5874", "MUHAMMED RIZAN P"],
       ["5813", "MUHAMMED SHEHIN C"],
       ["5814", "MUHAMMED ZAYAAN T K"],
-      ["5815", "MUHAMMED ZAYED P T"]
+      ["5815", "MUHAMMED ZAYED P T"],
+      ["5790", "AMNA FATHIMA K T"],
+      ["5793", "FATHIMA AMANA THUPPILIKKADAN"],
+      ["5799", "FATHIMA SANHA K"],
+      ["5822", "FATHIMA ZIYA T K"],
+      ["5805", "LUTHUFIYA N H"],
+      ["5816", "RUSHDA NAJIYA K"],
+      ["5817", "SALMINA SALEEM V P"],
+      ["5800", "FAYAD P"],
+      ["5811", "MUHAMMED HISHAM CHEMBAN"]
     ],
     "5A": [
       ["5724", "BISHARA BAHJA N"],
@@ -1254,7 +1263,7 @@
         const cleanName = String(rs.name).trim();
         const baseName = stripClassTag(cleanName);
         const matchDefault = defaults.find(
-          d => stripClassTag(d.name) === baseName && (d.classCode === cls || (cls === "4B" && d.classCode === "4A"))
+          d => stripClassTag(d.name) === baseName && d.classCode === cls
         );
         const id = matchDefault ? matchDefault.id : String(rs.id || `${cls}_${cleanName}`);
         mapById[id] = {
