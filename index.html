@@ -246,10 +246,6 @@
       background: linear-gradient(90deg, #be185d, #1d4ed8);
       box-shadow: 0 3px 10px rgba(29, 78, 216, 0.25);
     }
-    button.danger-btn {
-      background: linear-gradient(90deg, #b91c1c, #dc2626);
-      box-shadow: 0 3px 10px rgba(185, 28, 28, 0.25);
-    }
     button.pdf-btn {
       background: linear-gradient(90deg, var(--red), var(--pink));
     }
@@ -564,13 +560,6 @@
           />
           <button type="button" class="clear-search-btn" title="തിരയൽ മായ്ക്കുക" onclick="clearAttendanceSearch()">✕</button>
         </div>
-      </div>
-
-      <div id="monitorClearBox" class="hidden" style="margin:12px 0; padding:12px 14px; background:#fef2f2; border:1.5px solid #fca5a5; border-radius:12px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
-        <span style="font-size:0.88rem; color:#991b1b; font-weight:600;">
-          ട്രയൽ എൻട്രികൾ ഒഴിവാക്കാൻ: തിരഞ്ഞെടുത്ത ക്ലാസ്സിന്റെയും തീയതിയുടെയും ഹാജർ &amp; ഫീഡ്ബാക്ക് ക്ലിയർ ചെയ്യാം.
-        </span>
-        <button class="danger-btn" onclick="clearClassAttendanceForDate()">Clear Attendance &amp; Feedback</button>
       </div>
 
       <div class="table-wrap">
@@ -1209,12 +1198,6 @@
     saveClearedKeys(current);
   }
 
-  function addClearedKey(key) {
-    const set = new Set(loadClearedKeys());
-    set.add(key);
-    saveClearedKeys(Array.from(set));
-  }
-
   function getLogEntryKey(entry) {
     const d = String(entry.date || "").trim().slice(0, 10);
     const sid = String(entry.studentId || entry.studentName || "").trim();
@@ -1715,7 +1698,6 @@
     const classSelect = document.getElementById("classSelect");
     const classSelectLabel = document.getElementById("classSelectLabel");
     const reportClassFilter = document.getElementById("reportClassFilter");
-    const monitorClearBox = document.getElementById("monitorClearBox");
     const tabAllotment = document.getElementById("tabAllotment");
     const historyClassFilterWrap = document.getElementById("historyClassFilterWrap");
     const historyClassSelect = document.getElementById("historyClassSelect");
@@ -1731,7 +1713,6 @@
       const matchedClass = CLASS_LIST.find(c => c.code === currentUser.classCode);
       activeClassCode = matchedClass ? matchedClass.code : CLASS_LIST[0].code;
       switcher.classList.add("hidden");
-      monitorClearBox.classList.add("hidden");
       tabAllotment.classList.add("hidden");
       historyClassFilterWrap.classList.add("hidden");
       document.getElementById("tabReports").classList.add("hidden");
@@ -1749,7 +1730,6 @@
         : `<option value="">അലോട്ട് ചെയ്ത ക്ലാസ്സുകൾ: 0</option>`;
       classSelect.value = allowed.length ? activeClassCode : "";
       switcher.classList.remove("hidden");
-      monitorClearBox.classList.add("hidden");
       tabAllotment.classList.add("hidden");
       historyClassFilterWrap.classList.remove("hidden");
       historyClassSelect.value = allowed.length ? activeClassCode : CLASS_LIST[0].code;
@@ -1765,7 +1745,6 @@
       classSelect.innerHTML = CLASS_LIST.map(c => `<option value="${c.code}">${c.label}</option>`).join("");
       classSelect.value = activeClassCode;
       switcher.classList.remove("hidden");
-      monitorClearBox.classList.remove("hidden");
       tabAllotment.classList.remove("hidden");
       historyClassFilterWrap.classList.remove("hidden");
       historyClassSelect.value = activeClassCode;
@@ -1781,7 +1760,6 @@
       classSelect.innerHTML = CLASS_LIST.map(c => `<option value="${c.code}">${c.label}</option>`).join("");
       classSelect.value = activeClassCode;
       switcher.classList.remove("hidden");
-      monitorClearBox.classList.add("hidden");
       tabAllotment.classList.add("hidden");
       historyClassFilterWrap.classList.remove("hidden");
       historyClassSelect.value = activeClassCode;
@@ -1863,13 +1841,6 @@
   }
 
   function renderCurrentClassView() {
-    const monitorClearBox = document.getElementById("monitorClearBox");
-    if (isMonitorUser()) {
-      monitorClearBox.classList.remove("hidden");
-    } else {
-      monitorClearBox.classList.add("hidden");
-    }
-
     if (isArabicTeacher()) {
       const allowed = getAllowedClassesForCurrentUser();
       const classSelect = document.getElementById("classSelect");
@@ -1932,13 +1903,6 @@
   }
 
   function renderAttendanceTable() {
-    const monitorClearBox = document.getElementById("monitorClearBox");
-    if (isMonitorUser()) {
-      monitorClearBox.classList.remove("hidden");
-    } else {
-      monitorClearBox.classList.add("hidden");
-    }
-
     const tbody = document.getElementById("attendanceBody");
     if (isArabicTeacher()) {
       const allowed = getAllowedClassesForCurrentUser();
@@ -2041,55 +2005,6 @@
     const roleTag = isArabicTeacher() ? ` [Arabic: ${currentUser.username}]` : "";
     document.getElementById("dailyCountBox").textContent =
       `${getClassLabel(activeClassCode)}${roleTag} | തീയതി: ${selectedDate} | വിളിച്ചവർ: ${calledCount} / ${activeStudents.length} (${pctText}) | ബാക്കി: ${uncalledCount} | ഫീഡ്ബാക്ക്: ${feedbackCount}`;
-  }
-
-  async function clearClassAttendanceForDate() {
-    if (!isMonitorUser()) {
-      alert("ഈ സൗകര്യം SRG കൺവീനർ ലോഗിനിൽ മാത്രമേ ലഭ്യമാകൂ.");
-      return;
-    }
-
-    const selectedDate = document.getElementById("callDate").value || todayStr();
-    const clsLabel = getClassLabel(activeClassCode);
-    const confirmed = confirm(
-      `${clsLabel} ക്ലാസ്സിലെ ${selectedDate} തീയതിയിലെ എല്ലാ ഫോൺവിളി ഹാജരും ഫീഡ്ബാക്കും ക്ലിയർ ചെയ്യണോ?`
-    );
-    if (!confirmed) return;
-
-    const classDateKey = `${activeClassCode}__${selectedDate}`;
-    addClearedKey(classDateKey);
-
-    appData.logs = appData.logs.filter(
-      l => !(String(l.classCode || "").trim().toUpperCase() === activeClassCode && String(l.date || "").trim() === selectedDate)
-    );
-    saveLogsOverride(appData.logs);
-
-    Object.keys(rowSaveStateMap).forEach(k => {
-      if (k.startsWith(`${selectedDate}__${activeClassCode}__`)) {
-        delete rowSaveStateMap[k];
-      }
-    });
-
-    renderAttendanceTable();
-    populateDatesAndRender();
-    if (hasAdminPrivileges()) generateReport();
-
-    document.getElementById("attendanceStatus").textContent =
-      `${clsLabel} (${selectedDate}) ക്ലിയർ ചെയ്തു.`;
-
-    try {
-      await fetch(API_URL, {
-        method: "POST",
-        mode: "no-cors",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          action: "clearCallLogs",
-          classCode: activeClassCode,
-          date: selectedDate,
-          clearedBy: currentUser.username
-        })
-      });
-    } catch (e) {}
   }
 
   function populateDatesAndRender() {
