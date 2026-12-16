@@ -259,6 +259,14 @@
     button.pdf-btn {
       background: linear-gradient(90deg, var(--red), var(--pink));
     }
+    .summary-footer-actions {
+      margin-top: 12px;
+      display: flex;
+      justify-content: flex-start;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
     .topbar {
       display: flex;
       flex-wrap: wrap;
@@ -718,11 +726,11 @@
         </div>
       </div>
 
-      <!-- CLASS-WISE SUMMARY TABLE (1A - 5C) -->
+      <!-- CLASS-WISE SUMMARY TABLE (DEFAULT LAST 7 DAYS + TOGGLE TO MONTHLY SUMMARY) -->
       <div id="classSummarySection" class="summary-card-box">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-          <h4 id="classSummaryTitle" style="margin:0; color:var(--blue-dark);">ക്ലാസ്സ് തിരിച്ചുള്ള സംഗ്രഹം (1A - 5C)</h4>
-          <span style="font-size:0.82rem; color:#6b7280; font-weight:600;">Active കുട്ടികളുടെ കണക്ക് അടിസ്ഥാനമാക്കി</span>
+          <h4 id="classSummaryTitle" style="margin:0; color:var(--blue-dark);">ക്ലാസ്സ് തിരിച്ചുള്ള സംഗ്രഹം — ലാസ്റ്റ് ഒരാഴ്ച (Last 7 Days)</h4>
+          <span id="classSummarySubNote" style="font-size:0.82rem; color:#6b7280; font-weight:600;">Active കുട്ടികളുടെ കണക്ക് അടിസ്ഥാനമാക്കി</span>
         </div>
         <div class="table-wrap">
           <table class="compact-summary-table">
@@ -730,7 +738,7 @@
               <tr>
                 <th>ക്ലാസ്സ്</th>
                 <th>Active കുട്ടികൾ</th>
-                <th id="sumColCalledHeader">വിളിച്ചവർ</th>
+                <th id="sumColCalledHeader">വിളിച്ചവർ (7 ദിവസം)</th>
                 <th>ഫീഡ്ബാക്ക് ലഭിച്ചവർ</th>
                 <th id="sumColUncalledHeader">വിളിക്കാത്തവർ</th>
                 <th>വിളിച്ച ശതമാനം (%)</th>
@@ -738,6 +746,10 @@
             </thead>
             <tbody id="classSummaryBody"></tbody>
           </table>
+        </div>
+        <div class="summary-footer-actions">
+          <button type="button" id="btnMonthlySummary" onclick="toggleSummaryMode('MONTH')">ഒരു മാസത്തെ സംഗ്രഹം</button>
+          <button type="button" id="btnWeeklySummary" class="secondary-btn hidden" onclick="toggleSummaryMode('WEEK')">ലാസ്റ്റ് ഒരാഴ്ചത്തെ സംഗ്രഹം</button>
         </div>
       </div>
 
@@ -1263,7 +1275,6 @@
       mapById[s.id] = { ...s };
     });
 
-    // Collect any phone numbers saved by name/admNo so class moves never lose phones
     const phoneByBaseName = {};
     const phoneByAdm = {};
     const recordPhone = (item) => {
@@ -1382,6 +1393,8 @@
   let activeClassCode = "1A";
   let currentAttendanceFilter = "ALL";
   let currentHistoryFilter = "ALL";
+  // Default class-wise summary to LAST 7 DAYS ("WEEK"); toggled to "MONTH" when button clicked
+  let currentSummaryMode = "WEEK";
   let currentReportRows = [];
   let currentReportColumns = [];
   let currentReportTitle = "";
@@ -1389,6 +1402,19 @@
   let currentCallPercentage = "0.0%";
 
   const rowSaveStateMap = {};
+
+  function toggleSummaryMode(mode) {
+    currentSummaryMode = mode === "MONTH" ? "MONTH" : "WEEK";
+    const btnMonth = document.getElementById("btnMonthlySummary");
+    const btnWeek = document.getElementById("btnWeeklySummary");
+    if (btnMonth && btnWeek) {
+      btnMonth.classList.toggle("hidden", currentSummaryMode === "MONTH");
+      btnWeek.classList.toggle("hidden", currentSummaryMode === "WEEK");
+    }
+    if (hasAdminPrivileges()) {
+      generateReport();
+    }
+  }
 
   function getRowStateKey(dateStrVal, clsCode, studentId) {
     return `${dateStrVal}__${String(clsCode || "").toUpperCase()}__${studentId}`;
@@ -1523,14 +1549,21 @@
     return `${y}-${m}-${d}`;
   }
 
-  function getCutoffDateStr(daysCount) {
-    const dt = new Date();
-    dt.setHours(0, 0, 0, 0);
+  function getCutoffDateFromEndStr(endDateStr, daysCount) {
+    const parts = String(endDateStr || todayStr()).split("-");
+    const y0 = parseInt(parts[0], 10);
+    const m0 = parseInt(parts[1], 10) - 1;
+    const d0 = parseInt(parts[2], 10);
+    const dt = new Date(y0, m0, d0);
     dt.setDate(dt.getDate() - Math.max(0, daysCount - 1));
     const y = dt.getFullYear();
     const m = String(dt.getMonth() + 1).padStart(2, "0");
     const d = String(dt.getDate()).padStart(2, "0");
     return `${y}-${m}-${d}`;
+  }
+
+  function getCutoffDateStr(daysCount) {
+    return getCutoffDateFromEndStr(todayStr(), daysCount);
   }
 
   function parsePeriodDaysFromValue(val) {
@@ -1728,6 +1761,11 @@
     callDateEl.value = today;
     document.getElementById("reportDate").value = today;
     document.getElementById("reportMonth").value = currentMonthStr();
+
+    // Always default class-wise summary to Last 7 Days on login
+    currentSummaryMode = "WEEK";
+    document.getElementById("btnMonthlySummary")?.classList.remove("hidden");
+    document.getElementById("btnWeeklySummary")?.classList.add("hidden");
 
     const switcher = document.getElementById("classSwitcherBox");
     const classSelect = document.getElementById("classSelect");
@@ -2487,12 +2525,10 @@
     const oldCls = String(stu.classCode || "").trim().toUpperCase();
     if (oldCls === targetCls) return;
 
-    // Preserve phone number across class change
     const preservedPhone = getLatestPhoneFromAnySource(stu, null);
     stu.phone = preservedPhone;
     stu.classCode = targetCls;
 
-    // Update classCode/classLabel/phone on existing logs for this student while preserving their studentId
     appData.logs = appData.logs.map(l => {
       if (String(l.studentId) === String(stu.id)) {
         return {
@@ -2614,8 +2650,9 @@
     return fallbackPhone || "-";
   }
 
-  function renderClassWiseSummary(activeLogs, mode, rDate, rMonth, classFilter) {
+  function renderClassWiseSummary(activeLogs, rDate, rMonth, classFilter) {
     const summaryTitle = document.getElementById("classSummaryTitle");
+    const summarySubNote = document.getElementById("classSummarySubNote");
     const colCalledHeader = document.getElementById("sumColCalledHeader");
     const colUncalledHeader = document.getElementById("sumColUncalledHeader");
     const summaryBody = document.getElementById("classSummaryBody");
@@ -2624,14 +2661,19 @@
       ? CLASS_LIST
       : CLASS_LIST.filter(c => c.code === classFilter);
 
-    if (mode === "daily") {
-      summaryTitle.textContent = `ക്ലാസ്സ് തിരിച്ചുള്ള സംഗ്രഹം — തീയതി: ${rDate}`;
-      colCalledHeader.textContent = "വിളിച്ചവർ";
-      colUncalledHeader.textContent = "വിളിക്കാത്തവർ";
-    } else {
+    const anchorEndDate = rDate || todayStr();
+    const weekStartDate = getCutoffDateFromEndStr(anchorEndDate, 7);
+
+    if (currentSummaryMode === "MONTH") {
       summaryTitle.textContent = `ക്ലാസ്സ് തിരിച്ചുള്ള സംഗ്രഹം — മാസം: ${rMonth}`;
+      summarySubNote.textContent = `ഒരു മാസത്തെ (${rMonth}) Active കുട്ടികളുടെ കണക്ക് അടിസ്ഥാനമാക്കി`;
       colCalledHeader.textContent = "വിളിച്ചവർ (കുട്ടികൾ)";
       colUncalledHeader.textContent = "ഒരു തവണ പോലും വിളിക്കാത്തവർ";
+    } else {
+      summaryTitle.textContent = `ക്ലാസ്സ് തിരിച്ചുള്ള സംഗ്രഹം — ലാസ്റ്റ് ഒരാഴ്ച (${weekStartDate} മുതൽ ${anchorEndDate} വരെ)`;
+      summarySubNote.textContent = `കഴിഞ്ഞ 7 ദിവസത്തെ Active കുട്ടികളുടെ കണക്ക് അടിസ്ഥാനമാക്കി`;
+      colCalledHeader.textContent = "വിളിച്ചവർ (7 ദിവസം)";
+      colUncalledHeader.textContent = "വിളിക്കാത്തവർ (7 ദിവസം)";
     }
 
     let totStudents = 0;
@@ -2648,7 +2690,9 @@
       const periodLogs = activeLogs.filter(l => {
         const lCls = String(l.classCode || "").trim().toUpperCase();
         const dStr = String(l.date || "").slice(0, 10);
-        const matchPeriod = mode === "daily" ? (dStr === rDate) : (dStr.slice(0, 7) === rMonth);
+        const matchPeriod = currentSummaryMode === "MONTH"
+          ? (dStr.slice(0, 7) === rMonth)
+          : (dStr >= weekStartDate && dStr <= anchorEndDate);
         return lCls === cls.code && matchPeriod;
       });
 
@@ -2731,7 +2775,7 @@
     const rDate = document.getElementById("reportDate").value || todayStr();
     const rMonth = document.getElementById("reportMonth").value || currentMonthStr();
 
-    renderClassWiseSummary(activeLogs, type, rDate, rMonth, classFilter);
+    renderClassWiseSummary(activeLogs, rDate, rMonth, classFilter);
 
     const eligibleStudents = appData.students.filter(s => {
       if (s.isTC) return false;
@@ -2755,7 +2799,6 @@
           .map(l => String(l.studentId || ""))
       );
       const pctText = formatPercentage(calledUniqueIds.size, eligibleStudents.length);
-      currentCallPercentage = pctText;
 
       currentReportTitle = `Daily Call Report - ${rDate} (${classFilter === "ALL" ? "All Classes" : getClassLabel(classFilter)})`;
       currentReportColumns = ["Sl No", "Class", "Student Name", "Phone", "Called", "Timestamp & Slot", "Parent Feedback / Description", "Updated By"];
@@ -2850,7 +2893,6 @@
       const list = Object.values(mapByStudent);
       const totalCalls = list.reduce((acc, item) => acc + item.count, 0);
       const pctText = formatPercentage(calledStudentIdsInMonth.size, eligibleStudents.length);
-      currentCallPercentage = pctText;
 
       const uncalledStudents = eligibleStudents.filter(s => !calledStudentIdsInMonth.has(String(s.id)));
 
@@ -2920,7 +2962,7 @@
     doc.setFontSize(15);
     doc.text("AMLPS KARIPPUR CHIRAYIL", 14, 15);
     doc.setFontSize(11);
-    doc.text(`${currentReportTitle} | Overall Called: ${currentCallPercentage}`, 14, 23);
+    doc.text(`${currentReportTitle} | Summary Called: ${currentCallPercentage}`, 14, 23);
 
     let nextY = 28;
     if (currentReportRows.length) {
@@ -3063,7 +3105,7 @@
           <div>
             <h2 class="print-school-name">A.M.L.P SCHOOL KARIPPUR CHIRAYIL</h2>
             <div class="print-sub">${currentReportTitle}</div>
-            <div class="print-meta">ആകെ വിളിച്ച ശതമാനം: <strong>${currentCallPercentage}</strong> &nbsp;|&nbsp; തയ്യാറാക്കിയ സമയം: ${printedAtStr}</div>
+            <div class="print-meta">സംഗ്രഹ ശതമാനം: <strong>${currentCallPercentage}</strong> &nbsp;|&nbsp; തയ്യാറാക്കിയ സമയം: ${printedAtStr}</div>
           </div>
         </div>
 
