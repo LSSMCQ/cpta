@@ -113,6 +113,16 @@
       background: #fff;
       transition: border-color 0.2s, box-shadow 0.2s;
     }
+    .inline-class-select {
+      width: auto;
+      min-width: 84px;
+      padding: 5px 8px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      margin-bottom: 0;
+      color: var(--blue-dark);
+      background: #fdf2f8;
+    }
     input[readonly], input:disabled {
       background: #f3f4f6;
       color: #374151;
@@ -637,7 +647,7 @@
       </div>
     </div>
 
-    <!-- TAB 3: ADD NEW STUDENT & STUDENT LIST (TC / NOT ACTIVE MANAGED HERE) -->
+    <!-- TAB 3: ADD NEW STUDENT & STUDENT LIST (TC / NOT ACTIVE & SRG CLASS CHANGE MANAGED HERE) -->
     <div id="studentsSection" class="card hidden">
       <h3 style="margin-top:0; color:var(--blue-dark);">പുതിയ കുട്ടിയെ ചേർക്കുക (<span id="studentFormClassLabel"></span>)</h3>
       <div class="grid-2">
@@ -664,11 +674,11 @@
       <button onclick="addStudent()">സേവ് ചെയ്യുക</button>
       <div id="studentStatus" class="status-msg"></div>
 
-      <h4 style="margin-top:24px; color:var(--red-dark);">ഈ ക്ലാസ്സിലെ കുട്ടികളുടെ ലിസ്റ്റ് (TC / Not Active മാറ്റാം)</h4>
+      <h4 style="margin-top:24px; color:var(--red-dark);">ഈ ക്ലാസ്സിലെ കുട്ടികളുടെ ലിസ്റ്റ് (SRG-ക്ക് ക്ലാസ്സ് മാറ്റാം &amp; TC / നില മാറ്റാം)</h4>
       <div class="table-wrap">
         <table>
           <thead>
-            <tr>
+            <tr id="classStudentsHeadRow">
               <th style="width:55px;">ക്രമം</th>
               <th style="width:90px;">Adm No</th>
               <th>കുട്ടിയുടെ പേര്</th>
@@ -1107,7 +1117,7 @@
   };
 
   function stripClassTag(name) {
-    return String(name || "").replace(/\s*\(4B\)\s*$/i, "").trim().toUpperCase();
+    return String(name || "").replace(/\s*\([1-5][A-C]\)\s*$/i, "").trim().toUpperCase();
   }
 
   function buildDefaultStudents() {
@@ -1253,7 +1263,20 @@
       mapById[s.id] = { ...s };
     });
 
+    // Collect any phone numbers saved by name/admNo so class moves never lose phones
+    const phoneByBaseName = {};
+    const phoneByAdm = {};
+    const recordPhone = (item) => {
+      const ph = String(item && item.phone ? item.phone : "").trim();
+      if (!ph) return;
+      const bn = stripClassTag(item.name);
+      if (bn) phoneByBaseName[bn] = ph;
+      const adm = String(item.admNo || "").trim();
+      if (adm) phoneByAdm[adm] = ph;
+    };
+
     if (Array.isArray(remoteStudents)) {
+      remoteStudents.forEach(recordPhone);
       remoteStudents.forEach(rs => {
         if (!rs || !rs.name) return;
         const cls = String(rs.classCode || "").trim().toUpperCase();
@@ -1263,30 +1286,42 @@
           d => stripClassTag(d.name) === baseName && d.classCode === cls
         );
         const id = matchDefault ? matchDefault.id : String(rs.id || `${cls}_${cleanName}`);
+        const inheritedPhone = String(rs.phone || "").trim()
+          || phoneByAdm[String(rs.admNo || "").trim()]
+          || phoneByBaseName[baseName]
+          || "";
         mapById[id] = {
           id,
           admNo: String(rs.admNo || (matchDefault ? matchDefault.admNo : "")).trim(),
-          classCode: matchDefault ? matchDefault.classCode : cls,
+          classCode: cls || (matchDefault ? matchDefault.classCode : "1A"),
           name: matchDefault ? matchDefault.name : cleanName,
-          phone: String(rs.phone || "").trim(),
+          phone: inheritedPhone,
           isTC: Boolean(rs.isTC) || String(rs.status || "").toUpperCase().includes("NOT ACTIVE") || String(rs.status || "").toUpperCase() === "TC"
         };
       });
     }
 
     if (Array.isArray(localOverride)) {
+      localOverride.forEach(recordPhone);
       localOverride.forEach(ls => {
         if (!ls || !ls.id) return;
+        const bn = stripClassTag(ls.name || (mapById[ls.id] ? mapById[ls.id].name : ""));
+        const adm = String(ls.admNo || (mapById[ls.id] ? mapById[ls.id].admNo : "")).trim();
+        const bestPhone = (ls.phone !== undefined && String(ls.phone).trim() !== "")
+          ? String(ls.phone).trim()
+          : (mapById[ls.id] && mapById[ls.id].phone) || phoneByAdm[adm] || phoneByBaseName[bn] || "";
+
         if (mapById[ls.id]) {
           mapById[ls.id] = {
             ...mapById[ls.id],
+            classCode: ls.classCode ? String(ls.classCode).trim().toUpperCase() : mapById[ls.id].classCode,
             name: ls.name !== undefined ? String(ls.name) : mapById[ls.id].name,
-            phone: ls.phone !== undefined ? String(ls.phone) : mapById[ls.id].phone,
+            phone: bestPhone,
             isTC: ls.isTC !== undefined ? Boolean(ls.isTC) : mapById[ls.id].isTC,
             admNo: ls.admNo !== undefined ? String(ls.admNo) : mapById[ls.id].admNo
           };
         } else {
-          mapById[ls.id] = { ...ls };
+          mapById[ls.id] = { ...ls, phone: bestPhone };
         }
       });
     }
@@ -1896,8 +1931,13 @@
     if (existingLog && String(existingLog.phone || "").trim() !== "") {
       return String(existingLog.phone).trim();
     }
+    const targetNameNorm = stripClassTag(stu ? stu.name : "");
     const matchingLogs = appData.logs
-      .filter(l => String(l.studentId) === String(stu.id) && String(l.phone || "").trim() !== "")
+      .filter(l => {
+        const sameId = stu && String(l.studentId) === String(stu.id);
+        const sameName = targetNameNorm && stripClassTag(l.studentName) === targetNameNorm;
+        return (sameId || sameName) && String(l.phone || "").trim() !== "";
+      })
       .sort((a, b) => String(b.timestamp || "").localeCompare(String(a.timestamp || "")));
     return matchingLogs.length ? String(matchingLogs[0].phone).trim() : "";
   }
@@ -2038,7 +2078,7 @@
       }
       const students = appData.students
         .filter(s => String(s.classCode).trim().toUpperCase() === targetCls)
-        .filter(s => matchesSearchQuery(s, s.phone, "", searchQuery));
+        .filter(s => matchesSearchQuery(s, getLatestPhoneFromAnySource(s, null), "", searchQuery));
 
       document.getElementById("historyTableHeadRow").innerHTML = `
         <th style="width:55px;">ക്രമം</th>
@@ -2051,14 +2091,16 @@
         <th>രക്ഷിതാക്കൾ സൂചിപ്പിച്ച പ്രധാന കാര്യങ്ങൾ / ഡിസ്ക്രിപ്ഷൻ</th>
       `;
       document.getElementById("historyBody").innerHTML = students.length
-        ? students.map((stu, idx) => `
+        ? students.map((stu, idx) => {
+            const phShown = getLatestPhoneFromAnySource(stu, null) || "-";
+            return `
             <tr class="${stu.isTC ? "not-active-row" : ""}">
               <td>${idx + 1}</td>
               <td><strong>${stu.name}</strong></td>
               <td>
                 <div class="phone-cell-box">
-                  <strong>${stu.phone || "-"}</strong>
-                  ${renderTelLinkHtml(stu.phone || "", "")}
+                  <strong>${phShown}</strong>
+                  ${renderTelLinkHtml(phShown, "")}
                 </div>
               </td>
               <td>${stu.isTC ? `<span class="not-active-badge">Not Active</span>` : `<span class="active-badge">Active</span>`}</td>
@@ -2067,7 +2109,8 @@
               <td>-</td>
               <td>-</td>
             </tr>
-          `).join("")
+          `;
+          }).join("")
         : `<tr><td colspan="8" style="text-align:center; color:#6b7280;">ഈ ക്ലാസ്സിൽ വിവരങ്ങൾ ലഭ്യമല്ല.</td></tr>`;
       document.getElementById("historyCountBox").textContent =
         `${getClassLabel(targetCls)} | രേഖപ്പെടുത്തിയ ദിവസങ്ങൾ: 0 | കുട്ടികൾ: ${students.length}`;
@@ -2430,28 +2473,133 @@
       `${stu.name}-ന്റെ നില "${stu.isTC ? "Not Active" : "Active"}" എന്ന് മാറ്റി.`;
   }
 
+  async function changeStudentClass(studentId, newClassCode) {
+    if (!isMonitorUser()) {
+      alert("ഓരോ കുട്ടിയെയും ക്ലാസ്സ് മാറ്റാനുള്ള സൗകര്യം SRG ലോഗിനിൽ മാത്രമേയുള്ളൂ.");
+      return;
+    }
+    const targetCls = String(newClassCode || "").trim().toUpperCase();
+    if (!targetCls) return;
+
+    const stu = appData.students.find(s => String(s.id) === String(studentId));
+    if (!stu) return;
+
+    const oldCls = String(stu.classCode || "").trim().toUpperCase();
+    if (oldCls === targetCls) return;
+
+    // Preserve phone number across class change
+    const preservedPhone = getLatestPhoneFromAnySource(stu, null);
+    stu.phone = preservedPhone;
+    stu.classCode = targetCls;
+
+    // Update classCode/classLabel/phone on existing logs for this student while preserving their studentId
+    appData.logs = appData.logs.map(l => {
+      if (String(l.studentId) === String(stu.id)) {
+        return {
+          ...l,
+          classCode: targetCls,
+          classLabel: getClassLabel(targetCls),
+          phone: preservedPhone || l.phone || ""
+        };
+      }
+      return l;
+    });
+
+    saveStudentsOverride(appData.students);
+    saveLogsOverride(appData.logs);
+
+    renderAttendanceTable();
+    populateDatesAndRender();
+    renderStudentsList();
+    if (hasAdminPrivileges()) generateReport();
+
+    const phoneMsg = preservedPhone ? ` (ഫോൺ: ${preservedPhone})` : "";
+    document.getElementById("studentStatus").textContent =
+      `${stu.name} — ${oldCls} ക്ലാസ്സിൽ നിന്ന് ${getClassLabel(targetCls)} ക്ലാസ്സിലേക്ക് മാറ്റി${phoneMsg}.`;
+
+    try {
+      await fetch(API_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "changeStudentClass",
+          studentId: stu.id,
+          admNo: stu.admNo || "",
+          studentName: stu.name,
+          oldClassCode: oldCls,
+          newClassCode: targetCls,
+          phone: preservedPhone || "",
+          updatedBy: currentUser.username
+        })
+      });
+    } catch (e) {}
+  }
+
   function renderStudentsList() {
+    const canMoveClass = isMonitorUser();
+    const headRow = document.getElementById("classStudentsHeadRow");
+    headRow.innerHTML = canMoveClass
+      ? `
+        <th style="width:55px;">ക്രമം</th>
+        <th style="width:90px;">Adm No</th>
+        <th>കുട്ടിയുടെ പേര്</th>
+        <th style="width:165px;">ഫോൺ നമ്പർ &amp; Call</th>
+        <th style="width:120px;">ക്ലാസ്സ് മാറ്റുക</th>
+        <th style="width:120px;">നില</th>
+        <th style="width:155px;">TC / നില മാറ്റുക</th>
+      `
+      : `
+        <th style="width:55px;">ക്രമം</th>
+        <th style="width:90px;">Adm No</th>
+        <th>കുട്ടിയുടെ പേര്</th>
+        <th style="width:165px;">ഫോൺ നമ്പർ &amp; Call</th>
+        <th style="width:130px;">നില</th>
+        <th style="width:155px;">TC / നില മാറ്റുക</th>
+      `;
+
     const students = appData.students.filter(s => String(s.classCode).trim().toUpperCase() === activeClassCode);
     const tbody = document.getElementById("classStudentsBody");
-    tbody.innerHTML = students.map((s, i) => `
-      <tr class="${s.isTC ? "not-active-row" : ""}">
-        <td>${i + 1}</td>
-        <td>${s.admNo || "-"}</td>
-        <td><strong>${s.name}</strong></td>
-        <td>
-          <div class="phone-cell-box">
-            <strong>${s.phone || "-"}</strong>
-            ${renderTelLinkHtml(s.phone || "", "")}
-          </div>
-        </td>
-        <td>${s.isTC ? `<span class="not-active-badge">Not Active</span>` : `<span class="active-badge">Active</span>`}</td>
-        <td>
-          <button class="secondary-btn" style="padding:6px 10px; font-size:0.82rem;" onclick="toggleStudentTC('${s.id}')">
-            ${s.isTC ? "Active ആക്കുക" : "TC (Not Active)"}
-          </button>
-        </td>
-      </tr>
-    `).join("");
+    const colspanCount = canMoveClass ? 7 : 6;
+
+    if (!students.length) {
+      tbody.innerHTML = `<tr><td colspan="${colspanCount}" style="text-align:center; color:#6b7280; font-weight:600;">ഈ ക്ലാസ്സിൽ കുട്ടികൾ ഇല്ല.</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = students.map((s, i) => {
+      const phShown = getLatestPhoneFromAnySource(s, null) || "-";
+      const classMoveCell = canMoveClass
+        ? `
+          <td>
+            <select class="inline-class-select" onchange="changeStudentClass('${s.id}', this.value)" title="ക്ലാസ്സ് മാറ്റുക">
+              ${CLASS_LIST.map(c => `<option value="${c.code}" ${c.code === String(s.classCode).toUpperCase() ? "selected" : ""}>${c.code}</option>`).join("")}
+            </select>
+          </td>
+        `
+        : "";
+
+      return `
+        <tr class="${s.isTC ? "not-active-row" : ""}">
+          <td>${i + 1}</td>
+          <td>${s.admNo || "-"}</td>
+          <td><strong>${s.name}</strong></td>
+          <td>
+            <div class="phone-cell-box">
+              <strong>${phShown}</strong>
+              ${renderTelLinkHtml(phShown, "")}
+            </div>
+          </td>
+          ${classMoveCell}
+          <td>${s.isTC ? `<span class="not-active-badge">Not Active</span>` : `<span class="active-badge">Active</span>`}</td>
+          <td>
+            <button class="secondary-btn" style="padding:6px 10px; font-size:0.82rem;" onclick="toggleStudentTC('${s.id}')">
+              ${s.isTC ? "Active ആക്കുക" : "TC (Not Active)"}
+            </button>
+          </td>
+        </tr>
+      `;
+    }).join("");
   }
 
   function isStudentNotActiveById(studentId) {
@@ -2461,7 +2609,8 @@
 
   function getLatestPhoneForStudent(studentId, fallbackPhone) {
     const stu = appData.students.find(s => String(s.id) === String(studentId));
-    if (stu && stu.phone) return stu.phone;
+    const resolved = getLatestPhoneFromAnySource(stu, null);
+    if (resolved) return resolved;
     return fallbackPhone || "-";
   }
 
@@ -2713,7 +2862,7 @@
         String(idx + 1),
         getClassLabel(s.classCode),
         String(s.name),
-        String(s.phone || "-"),
+        String(getLatestPhoneFromAnySource(s, null) || "-"),
         "Not Called"
       ]);
 
